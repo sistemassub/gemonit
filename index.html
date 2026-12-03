@@ -2384,8 +2384,8 @@ function secInst(cod,ro){
 function iniResumo(g){ const e0=g.ents[0]||{}; const P=g.ents.map(e=>({e,p:previsto(e)})); const cm=P.filter(x=>x.p.meta);
   const pct=cm.length?Math.round(cm.reduce((s,x)=>s+Math.min(100,100*x.e.fisAc/x.p.meta),0)/cm.length):null;
   const alc=cm.filter(x=>x.e.fisAc>=x.p.meta).length; const dot=P.reduce((s,x)=>s+(x.p.dot||0),0), liq=g.ents.reduce((s,e)=>s+(e.liq||0),0); const loc=g.ents.reduce((s,e)=>s+(e.nloc||0),0);
-  return `<div class="ini-res"><dl><div class="w2"><dt>Programa</dt><dd>${e0.prog?`${e0.prog} · ${esc(e0.pnome)}`:'—'}</dd></div><div class="w2"><dt>Iniciativa</dt><dd>${g.ini} · ${esc(g.nome)}</dd></div></dl>
-    <div class="ir-k"><div><b>${pct==null?'—':pct+'%'}</b><small>do pactuado foi entregue${cm.length?` (média de ${cm.length} entrega${cm.length>1?'s':''} com meta${loc?`, somando ${nf0.format(loc)} municípios/localidades`:''})`:' · importe o print para ter a meta'}</small></div>
+  return `<div class="ini-res"><dl><div class="w2"><dt>Programa</dt><dd>${e0.prog?`${e0.prog} · ${esc(e0.pnome)}`:'—'}</dd></div><div class="w2"><dt>Iniciativa</dt><dd>${g.ini} · ${esc(g.nome)}</dd></div>${[['uexec','Unidade executora'],['respIni','Responsável pela iniciativa'],['preench','Responsável pelo preenchimento'],['anexo','Arquivo anexo']].filter(([k])=>iniTexto(g.ini,k)).map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(iniTexto(g.ini,k))}</dd></div>`).join('')}</dl>
+    <div class="ir-k"><div><b>${pct==null?'—':pct+'%'}</b><small>do pactuado foi entregue${cm.length?` (média de ${cm.length} entrega${cm.length>1?'s':''} com meta)`:' · sem meta pactuada na planilha'}</small></div>
     <div><b>${cm.length?`${alc}/${cm.length}`:'—'}</b><small>metas alcançadas</small></div>
     <div><b>${dot?Math.round(100*liq/dot)+'%':liq?brlC(liq):'—'}</b><small>${dot?`liquidado (${brlC(liq)} de ${brlC(dot)})`:liq?'liquidado':'sem dotação importada'}</small></div></div></div>`; }
 function secIni(cod,g,ro){
@@ -2393,15 +2393,14 @@ function secIni(cod,g,ro){
   const ns=nivelStatus('ini',g.ini); const fin=g.ents.filter(e=>S.an[e.cod]?.fin).length;
   return `<div class="card sec">${secHead(`Iniciativa ${g.ini}`,esc(g.nome),ns.d+fin,INI_F.length+g.ents.length,ro?'':`<button class="btn sm" data-act="imp:${cod}:${g.ini}">${ic('db',13)} Importar planilha</button>`)}
     ${iniResumo(g)}
-    ${(()=>{ const gs=gestaoDe(g.ents); if(!gs) return `<div class="sub-l">Entregas · ${fin} de ${g.ents.length} finalizadas <small>Qualitativa, quantitativa e finalizada</small></div><div class="alist">${g.ents.map(e=>entRow(e,ro)).join('')}</div>`;
-      const lig=g.ents.filter(e=>e!==gs);
-      return `<div class="sub-l">Entregas · ${fin} de ${g.ents.length} finalizadas</div>
-      <div class="gst-box"><div class="gst-h">${ic('ent',14)} <b>Gestão da iniciativa</b><small>Concentra a execução financeira (${p0(gs)}). As entregas abaixo são serviços ligados a ela.</small></div>
-        <div class="alist">${entRow(gs,ro)}</div>
-        ${lig.length?`<div class="gst-l"><div class="gst-lh">↳ Serviços ligados a essa gestão · ${lig.length}</div><div class="alist">${lig.map(e=>entRow(e,ro)).join('')}</div></div>`:''}</div>`; })()}
+    ${(()=>{ const tree=arvore(g.ents); const temPai=tree.some(t=>t.filhos.length);
+      if(!temPai) return `<div class="sub-l">Entregas · ${fin} de ${g.ents.length} finalizadas</div><div class="alist">${g.ents.map(e=>entRow(e,ro)).join('')}</div>`;
+      return `<div class="sub-l">Entregas · ${fin} de ${g.ents.length} finalizadas</div>${tree.map(t=>t.filhos.length?`<div class="gst-box"><div class="gst-h">${ic('ent',14)} <b>Entrega de gestão</b><small>${t.e.liq||previsto(t.e).dot?`Concentra a execução financeira (${p0(t.e)}). `:''}Os itens abaixo são serviços vinculados a ela.</small></div>
+        <div class="alist">${entRow(t.e,ro)}</div>
+        <div class="gst-l"><div class="gst-lh">↳ Serviços vinculados · ${t.filhos.length}</div><div class="alist">${t.filhos.map(e=>entRow(e,ro)).join('')}</div></div></div>`:`<div class="alist" style="margin-bottom:12px">${entRow(t.e,ro)}</div>`).join('')}`; })()}
     <div class="sub-l">Resultado / impacto e observações da iniciativa</div>
     <div class="alist">${INI_F.map(f=>fieldRow(cod,'ini',g.ini,f,ro)).join('')}</div>
-    <p class="srcnote">${ic('db',12)} Realizado: relatório do SIPLAM. Previsto (meta e dotação): print do SIPLAM ou planilha.</p>
+    <p class="srcnote">${ic('db',12)} Dados: planilha de iniciativas do SIPLAM (Descrição Analítica de Iniciativa).</p>
   </div>`;
 }
 /* ----- Análise institucional ----- */
@@ -2556,6 +2555,10 @@ const AN_L2={ql:'Texto do ajuste',qt:'Observação sobre os números',adeq:'Adeq
 function entParts(e){ const a=S.an[e.cod]||{}; const dec=a.fin?(a.aj?'aj':'ok'):'';
   return [['Texto do órgão',!!entTexto(e)],['Qualitativa',!!(a.ql&&a.ql.trim())],['Quantitativa',!!(a.qt&&a.qt.trim())],['Decisão',!!dec]]; }
 const X_OCULTO=/^(LOCALIDADES?|REGIAO LOCALIDADE|REGIÃO LOCALIDADE|ESTIMADO PPA|DATA INICIO ENTREGA|DATA INÍCIO ENTREGA|DATA FIM ENTREGA|ESTRAT[ÉE]GIA DE MONITORAMENTO|PER[IÍ]ODO|REGIONALIZA[ÇC][ÃA]O)$/i;
+function arvore(ents){ const set=new Set(ents.map(e=>e.cod)); let pais=ents.filter(e=>!(e.pai&&set.has(e.pai)));
+  if(!ents.some(e=>e.pai&&set.has(e.pai))){ const gs=gestaoDe(ents); if(gs) return [{e:gs,filhos:ents.filter(e=>e!==gs)}]; return ents.map(e=>({e,filhos:[]})); }
+  return pais.map(p=>({e:p,filhos:ents.filter(e=>e.pai===p.cod)})); }
+function paiDe(e){ if(e.pai&&EBY[e.pai]) return EBY[e.pai]; if(E.some(x=>x.pai===e.cod&&x.org===e.org)) return e; return gestaoDe(E.filter(x=>x.ini===e.ini&&x.org===e.org)); }
 function gestaoDe(ents){ if(!ents||ents.length<2) return null; return ents.find(e=>semAcento(String(e.cls||'')).toUpperCase().trim()==='GESTAO')||null; }
 const p0=e=>{ const d=previsto(e).dot; return d?`${brlC(e.liq)} de ${brlC(d)} liquidado`:`${brlC(e.liq)} liquidado`; };
 function entRow(e,ro){
@@ -2570,28 +2573,28 @@ function entDet(e,a,dec,ro){
   const txt=entTexto(e); const pv=SEED.anPrev[e.cod]; const dis=ro?'disabled':''; const p=previsto(e); const k=String(e.cod);
   const pm=p.meta?Math.round(100*e.fisAc/p.meta):null, pl=p.dot?Math.round(100*e.liq/p.dot):null;
   const fis=(e.fis||[]).slice(0,S.cyc), mx=Math.max(1,...fis);
-  const gs=gestaoDe(E.filter(x=>x.ini===e.ini&&x.org===e.org));
+  const gs=paiDe(e);
   const fmtX=(k,v)=>/^-?\d+(\.\d+)?$/.test(String(v))&&!/EXERC/i.test(k)?(/FINANC|SALDO|LIQUID|VALOR|DOTA/i.test(k)?brl(+v):nf.format(+v)):String(v);
   const cap=t=>/\./.test(t)?t:t.charAt(0)+t.slice(1).toLowerCase();
   const dados=[
-    ...(gs?[['Papel na iniciativa',gs===e?'Gestão da iniciativa: concentra a execução financeira':`Serviço ligado à gestão ${gs.cod} · ${gs.nome}`]]:[]),
+    ...(gs?[['Papel na iniciativa',gs===e?'Entrega de gestão, com serviços vinculados':`Serviço vinculado à entrega ${gs.sip||gs.cod} · ${gs.nome}`]]:[]),
     ['Programa',e.prog?`${e.prog} · ${e.pnome}`:'—'],['Iniciativa',`${e.ini} · ${e.inome}`],
-    ['Tipo',[e.cls,e.tipo].filter(Boolean).map(cap).join(' · ')||'—'],['Unidade de medida',umTxt(e.um,2)||'—'],['Meta acumulativa',e.acum==='S'?'Sim (soma dos meses)':'Não (vale a posição mais alta no ano)'],['Status do monitoramento',cap(e.stm||'—')],
-    ...(p.acao?[['Ação orçamentária',p.acao]]:[]),
-    ...(p.realInf||p.real?[['Realizado na consolidação',nf.format(p.real||0)+((p.real||0)===e.fisAc?' (confere com o relatório do SIPLAM)':` (relatório do SIPLAM: ${nf.format(e.fisAc)})`)]]:[]),
+    ...([e.cls,e.tipo].some(Boolean)?[['Tipo',[e.cls,e.tipo].filter(Boolean).map(cap).join(' · ')]]:[]),['Unidade de medida',umTxt(e.um,2)||'—'],['Meta acumulativa',e.acum==='S'?'Sim (soma dos meses)':'Não (vale a posição mais alta no ano)'],...(e.stm?[['Status do monitoramento',cap(e.stm)]]:[]),
+    ...(p.acoes?p.acoes.map((a,i)=>[i?'':'Ações orçamentárias',`${a.acao}\nLiquidado no exercício: ${brl(a.ex)} · exercícios anteriores: ${brl(a.ant)}`]):p.acao?[['Ação orçamentária',p.acao]]:[]),
+    ...(!e.semMes&&(p.realInf||p.real)?[['Realizado na consolidação',nf.format(p.real||0)+((p.real||0)===e.fisAc?' (confere com o relatório do SIPLAM)':` (relatório do SIPLAM: ${nf.format(e.fisAc)})`)]]:[]),
     ...Object.entries(p.x||{}).filter(([kk])=>!X_OCULTO.test(kk)).map(([kk,v])=>[cap(kk),fmtX(kk,v)])];
   const finTxt=p.dot?{v:brlC(e.liq),s:`liquidado de ${brlC(p.dot)} de dotação`,pct:pl}
     :e.liq>0?{v:brlC(e.liq),s:'liquidado · dotação própria não informada'}
-    :gs&&gs!==e?{v:'R$ 0',s:`próprio · o financeiro está na gestão ${gs.cod} (${p0(gs)})`}:{v:'R$ 0',s:'sem dotação própria'};
+    :gs&&gs!==e?{v:'R$ 0',s:`próprio · o financeiro está na entrega ${gs.sip||gs.cod} (${p0(gs)})`}:{v:'R$ 0',s:'sem dotação própria'};
   return `<div class="adet ficha3">
    <section class="f3"><h6>Números até ${MESESL[S.cyc-1].toLowerCase()}</h6>
      <div class="f3-k">
        <div><small>Físico realizado</small><b>${nf.format(e.fisAc)}</b><span>${esc(umTxt(e.um,e.fisAc))}</span></div>
        <div><small>Meta pactuada</small>${p.meta?`<b>${nf.format(p.meta)}</b><span class="${pm<100?'twn':'tok'}">${pm}% entregue</span><i class="mbar ${pm<100?'w':''}"><i style="width:${Math.min(100,pm)}%"></i></i>`:`<b class="nd">—</b><span>não informada</span>`}</div>
        <div><small>Financeiro</small><b>${finTxt.v}</b><span>${esc(finTxt.s)}</span>${finTxt.pct!=null?`<i class="mbar ${finTxt.pct<90?'w':''}"><i style="width:${Math.min(100,finTxt.pct)}%"></i></i>`:''}</div>
-       ${e.saldo>0||p.liqm?`<div><small>${e.saldo>0?'Saldo a distribuir':'Liquidações monitoradas'}</small><b>${brlC(e.saldo>0?e.saldo:p.liqm)}</b><span>${e.saldo>0?'nos meses':'no exercício'}</span></div>`:''}
+       ${e.saldo>0||(p.liqm&&Math.abs(p.liqm-e.liq)>1)?`<div><small>${e.saldo>0?'Saldo a distribuir':'Liquidações monitoradas'}</small><b>${brlC(e.saldo>0?e.saldo:p.liqm)}</b><span>${e.saldo>0?'nos meses':'no exercício'}</span></div>`:''}
      </div>
-     ${fis.length?`<div class="f3-m"><small>Físico mês a mês</small><div class="f3-bars" style="grid-template-columns:repeat(${fis.length},1fr)">${fis.map((v,i)=>`<div title="${MESESL[i]}: ${nf.format(v)}"><em>${v?(v>=10000?nf.format(Math.round(v/1000))+' mil':nf.format(v)):''}</em><i style="height:${v?Math.max(4,Math.round(40*v/mx)):2}px;${v?'':'opacity:.25'}"></i><span>${MESES[i]}</span></div>`).join('')}</div></div>`:''}
+     ${fis.length&&!e.semMes?`<div class="f3-m"><small>Físico mês a mês</small><div class="f3-bars" style="grid-template-columns:repeat(${fis.length},1fr)">${fis.map((v,i)=>`<div title="${MESESL[i]}: ${nf.format(v)}"><em>${v?(v>=10000?nf.format(Math.round(v/1000))+' mil':nf.format(v)):''}</em><i style="height:${v?Math.max(4,Math.round(40*v/mx)):2}px;${v?'':'opacity:.25'}"></i><span>${MESES[i]}</span></div>`).join('')}</div></div>`:''}
    </section>
    <section class="f3"><h6>Resultado das entregas/ações <small>texto do órgão no SIPLAM</small></h6>
      <div class="f3-txt">${txt?esc(txt):'<span class="t-sub">Sem texto. Importe a planilha do órgão.</span>'}</div>
@@ -3119,7 +3122,7 @@ function impIni(sh){
     let o=porOrg.get(oc); if(!o){ o={ent:new Map(),txt:{},prev:{}}; porOrg.set(oc,o); }
     const [ec0,en]=impCn(g(r,'ENTREGA')); if(!ec0) continue; const ec=chave(ec0,oc); let e=o.ent.get(ec);
     if(!e){ const [ic2,inm]=impCn(g(r,'INICIATIVA')), [pc,pnm]=impCn(g(r,'PROGRAMA'));
-      e={cod:ec,...(ec!==ec0?{sip:ec0}:{}),nome:en.toUpperCase(),org:oc,ini:ic2,inome:inm.toUpperCase(),prog:pc,pnome:pnm.toUpperCase(),um:String(g(r,'UNIDADE MEDIDA')),cls:String(g(r,'CLASSIFICACAO PRODUTO')),tipo:String(g(r,'TIPO DO PRODUTO')),acum:/^S/i.test(String(g(r,'ACUMULA META FISICA ANO')).trim())?'S':'N',estr:'',liq:numBR(g(r,'LIQUIDADO TOTAL')),saldo:numBR(g(r,'SALDO DISTRIBUIR')),fis:Array(12).fill(0),fin:Array(12).fill(0),stm:String(g(r,'STATUS MONITORAMENTO')),nloc:0,dini:'',dfim:'',origem:'planilha',_x:{}};
+      e={cod:ec,...(ec!==ec0?{sip:ec0}:{}),nome:en.toUpperCase(),org:oc,ini:ic2,inome:inm.toUpperCase(),prog:pc,pnome:pnm.toUpperCase(),um:String(g(r,'UNIDADE MEDIDA')),cls:String(g(r,'CLASSIFICACAO PRODUTO')),tipo:String(g(r,'TIPO DO PRODUTO')),acum:/^S/i.test(String(g(r,'ACUMULA META FISICA ANO')).trim())?'S':'N',estr:'',liq:numBR(g(r,'LIQUIDADO TOTAL')),saldo:numBR(g(r,'SALDO DISTRIBUIR')),fis:Array(12).fill(0),fin:Array(12).fill(0),stm:String(g(r,'STATUS MONITORAMENTO')),nloc:0,dini:'',dfim:'',origem:'planilha',semMes:false,_x:{}};
       o.ent.set(ec,e);
       const pv={meta:numBR(g(r,'PREVISTO')),dot:numBR(g(r,'DOTACAO AUTORIZADA')),liqm:numBR(g(r,'LIQUIDACOES MONITORADAS')),real:numBR(g(r,'REALIZADO')),acao:String(g(r,'ACAO ORCAMENTARIA')).trim()};
       Object.keys(pv).forEach(k=>{ if(!pv[k]) delete pv[k]; });
@@ -3138,6 +3141,37 @@ function impIni(sh){
   porOrg.forEach((o,oc)=>{ const novas=[], upd=[];
     o.ent.forEach(e=>{ e.fis=e.fis.map(x=>Math.round(x*100)/100); e.fin=e.fin.map(x=>Math.round(x*100)/100); const x=e._x; delete e._x; if(Object.keys(x).length) o.prev[e.cod]={...(o.prev[e.cod]||{}),x}; (EBY[e.cod]?upd:novas).push(e); });
     out.set(oc,{novas,upd,txt:o.txt,prev:o.prev,n:o.ent.size}); });
+  return {out,fora};
+}
+
+
+/* planilha "Descrição Analítica de Iniciativa" do SIPLAM: Órgão > Iniciativa > Entrega > Serviço vinculado, uma linha por ação orçamentária */
+function impIniDA(sh){
+  const {rows,hi,H}=sh; const g=(r,k)=>k in H?r[H[k]]:''; const t=(r,k)=>String(g(r,k)??'').trim(); const fora=new Set(); const porOrg=new Map();
+  const dono=new Map(); E.forEach(e=>{ if(!e.sip) dono.set(e.cod,e.org); });
+  const chave=(ec,oc)=>{ if(EBY[oc*1000000+ec]) return oc*1000000+ec; const d=dono.get(ec); if(d==null){ dono.set(ec,oc); return ec; } return d===oc?ec:oc*1000000+ec; };
+  const INI_K=[['impacto','RESULTADO / IMPACTO DA INICIATIVA'],['obs','OBSERVACOES'],['uexec','UNIDADE EXECUTORA DA INICIATIVA'],['respIni','RESPONSAVEL PELA INICIATIVA'],['preench','RESPONSAVEL PELO PREENCHIMENTO'],['anexo','NOME DO ARQUIVO DE ANEXO DA INICIATIVA']];
+  for(const r of rows.slice(hi+1)){ const rawO=t(r,'ORGAO'); if(!rawO) continue;
+    let [oc]=impCn(rawO); oc=ORG_ALIAS[oc]||oc; if(!OB[oc]){ fora.add(rawO); continue; }
+    let o=porOrg.get(oc); if(!o){ o={it:new Map(),txt:{},iniOk:new Set()}; porOrg.set(oc,o); }
+    const [ic2,inm]=impCn(g(r,'INICIATIVA')), [pc,pnm]=impCn(g(r,'PROGRAMA'));
+    INI_K.forEach(([id,k])=>{ const v=t(r,k); const kk=`ini:${ic2}:${id}`; if(v&&!o.txt[kk]) o.txt[kk]=v; });
+    const [ec0,en]=impCn(g(r,'ENTREGA')); if(!ec0) continue;
+    const novo=(c0,nome,pai)=>{ const key=chave(c0,oc); let e=o.it.get(key); if(!e){ e={cod:key,...(key!==c0?{sip:c0}:{}),nome:nome.toUpperCase(),org:oc,ini:ic2,inome:inm.toUpperCase(),prog:pc,pnome:pnm.toUpperCase(),um:'',cls:'',tipo:'',acum:'N',estr:'',liq:0,saldo:0,fis:Array(12).fill(0),fin:Array(12).fill(0),stm:'',nloc:1,dini:'',dfim:'',origem:'planilha',semMes:true,...(pai?{pai}:{}),_v:{acoes:[]}}; o.it.set(key,e); } return e; };
+    const pai=novo(ec0,en,null); const [sc0,sn]=impCn(g(r,'SERVICO VINCULADO')); const e=sc0?novo(sc0,sn,pai.cod):pai;
+    const v=e._v; const first=(k,val)=>{ if(v[k]==null&&String(val??'').trim()!=='') v[k]=val; };
+    first('um',t(r,'UNIDADE DE MEDIDA')); first('acum',t(r,'ACUMULATIVO')); first('meta',g(r,'FISICO PREVISTO')); first('real',g(r,'FISICO REALIZADO')); first('dot',g(r,'DOTACAO AUTORIZADA')); first('liqm',g(r,'LIQUIDACOES MONITORADAS')); first('res',t(r,'RESULTADO DAS ENTREGAS / ACOES'));
+    const ac=t(r,'ACOES ORCAMENTARIAS'); if(ac&&!v.acoes.some(x=>x.acao===ac)) v.acoes.push({acao:ac,ex:numBR(g(r,'LIQUIDACAO NO EXERCICIO DA ACAO ORCAMENTARIA')),ant:numBR(g(r,'LIQUIDACAO EXERCICIOS ANTERIORES DA ACAO ORCAMENTARIA'))});
+  }
+  const out=new Map();
+  porOrg.forEach((o,oc)=>{ const novas=[], upd=[], prev={};
+    o.it.forEach(e=>{ const v=e._v; delete e._v;
+      e.um=v.um||''; e.acum=/^S/i.test(v.acum||'')?'S':'N'; const real=numBR(v.real); e.fis[CUR-1]=real; e.liq=numBR(v.liqm);
+      const p={meta:numBR(v.meta),dot:numBR(v.dot),liqm:numBR(v.liqm),real}; Object.keys(p).forEach(k=>{ if(!p[k]) delete p[k]; });
+      if(v.dot!=null) p.dotInf=true; if(v.real!=null) p.realInf=true; if(v.acoes.length) p.acoes=v.acoes;
+      if(Object.keys(p).length) prev[e.cod]=p; if(v.res) o.txt['ent:'+e.cod]=v.res;
+      (EBY[e.cod]?upd:novas).push(e); });
+    out.set(oc,{novas,upd,txt:o.txt,prev,n:o.it.size}); });
   return {out,fora};
 }
 
@@ -3168,8 +3202,8 @@ async function impFile(f){
   if(!sh) return err('Não encontrei a coluna <b>ÓRGÃO</b> na planilha.');
   const temEnt='ENTREGA' in sh.H;
   if(u.tipo==='ini'&&!temEnt) return err(`Esta planilha não tem a coluna <b>ENTREGA</b>.${sh.inst.length?' Ela parece ser a <b>institucional</b>: troque o tipo acima.':''}`);
-  if(u.tipo==='inst'&&!sh.inst.length) return err(`Não encontrei os campos do institucional (gestor, aspectos gerais, PEI…).${temEnt?' Ela parece ser a de <b>iniciativas</b>: troque o tipo acima.':''}`);
-  const {out,fora}=u.tipo==='ini'?impIni(sh):impInst(sh);
+  if(u.tipo==='inst'&&!sh.inst.some(x=>['gestor','sintese','entregas','premios','pei'].includes(x.id))) return err(`Não encontrei os campos do institucional (gestor, aspectos gerais, PEI…).${temEnt?' Ela parece ser a de <b>iniciativas</b>: troque o tipo acima.':''}`);
+  const {out,fora}=u.tipo==='ini'?(('SERVICO VINCULADO' in sh.H||'FISICO REALIZADO' in sh.H)?impIniDA(sh):impIni(sh)):impInst(sh);
   const lista=[], semPerm=[], outros=[];
   out.forEach((r,oc)=>{ if(u.esc==='um'&&oc!==u.cod){ outros.push(oc); return; } if(!canEdit(oc)){ semPerm.push(oc); return; } r.extra=u.tipo==='ini'?`${r.n} entrega(s)`:`institucional`; lista.push({cod:oc,r,d:impDiff(r)}); });
   lista.sort((a,b)=>OB[a.cod].sig.localeCompare(OB[b.cod].sig,'pt-BR'));
@@ -3190,8 +3224,9 @@ function impDiff(r){ const list=[]; const nov=new Set((r.novas||[]).map(e=>e.cod
     Object.entries(IMP_NUM).forEach(([k,l])=>{ if(ne[k]!=null&&ne[k]!==''&&String(ne[k])!==String(e[k]??'')) add(ne.cod,l,e[k]??'',ne[k]); });
     ['fis','fin'].forEach(k=>ne[k].forEach((v,i)=>{ const o=(e[k]||[])[i]||0; if(Math.abs(v-o)>0.004) add(ne.cod,`${k==='fis'?'Físico':'Financeiro'} ${MESESL[i].toLowerCase()}`,o,v); })); });
   Object.entries(r.prev||{}).forEach(([cod,v])=>{ const o=S.prevImp[cod]||{}; Object.entries(IMP_PREV).forEach(([k,l])=>{ if(v[k]!=null&&String(v[k])!==String(o[k]??'')) add(+cod,l,o[k]??'',v[k]); });
+    if(v.acoes&&JSON.stringify(v.acoes)!==JSON.stringify(o.acoes||[])) add(+cod,'Ações orçamentárias',(o.acoes||[]).map(a=>a.acao).join('; '),v.acoes.map(a=>a.acao).join('; '));
     Object.entries(v.x||{}).forEach(([k,val])=>{ if(String(val)!==String((o.x||{})[k]??'')) add(+cod,k,(o.x||{})[k]??'',val); }); });
-  Object.entries(r.txt||{}).forEach(([k,v])=>{ if(v!==S.txtImp[k]) add(k,k.startsWith('inst:')?'Institucional · '+(INST_F.find(f=>f.id===k.split(':')[2])?.t||''):k.startsWith('ini:')?'Descrição analítica da iniciativa':'Resultado das entregas (texto do órgão)',S.txtImp[k]??'',v); });
+  Object.entries(r.txt||{}).forEach(([k,v])=>{ if(v!==S.txtImp[k]) add(k,k.startsWith('inst:')?'Institucional · '+(INST_F.find(f=>f.id===k.split(':')[2])?.t||''):k.startsWith('ini:')?({impacto:'Resultado / impacto da iniciativa',obs:'Observações da iniciativa',uexec:'Unidade executora',respIni:'Responsável pela iniciativa',preench:'Responsável pelo preenchimento',anexo:'Arquivo anexo da iniciativa'}[k.split(':')[2]]||'Iniciativa'):'Resultado das entregas (texto do órgão)',S.txtImp[k]??'',v); });
   return {list,n:list.length}; }
 
 function impApplyOrg(cod,r,d){ const sig=OB[cod].sig; const fmt=v=>typeof v==='number'?nf.format(v):String(v??'');
