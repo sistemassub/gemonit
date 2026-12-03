@@ -2137,7 +2137,7 @@ async function admAdd(){
 const MESES_UP=['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
 const numBR=v=>{ if(typeof v==='number') return v; const s=String(v??'').trim(); if(!s) return 0; return +(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s)||0; };
 const codNome=v=>{ const s=String(v??'').trim(); const i=s.indexOf(' - '); return i<0?[+s||0,s]:[+s.slice(0,i)||0,s.slice(i+3).trim()]; };
-const ORG_ALIAS={2907:2900};
+const ORG_ALIAS={};
 async function baseImport(f){
   const box=$('#admImp'); box.innerHTML=`<p class="t-sub">${ic('clock',13)} Lendo ${esc(f.name)}…</p>`;
   try{
@@ -3073,7 +3073,7 @@ const SHEET_ALIAS={'CASA CIVIL':['CASA_CIVIL'],'VICE-GOV':['VICE_GOV'],'LAGO AZU
 /* ===== Importação: só duas escolhas — tipo (Institucional | Iniciativas) e órgãos (Todos | Um) ===== */
 const impN=x=>semAcento(String(x??'')).toUpperCase().replace(/\s+/g,' ').trim();
 const impCn=v=>{ const s=String(v??'').replace(/\s+/g,' ').trim(); const m=s.match(/^(\d{2,6})\s*-\s*(.*)$/)||s.match(/^(\d{2,6})\s+(.*)$/); return m?[+m[1],m[2].trim()]:[+s||0,s]; };
-const INST_COLS=[['gestor',/GESTOR/],['entregas',/ENTREGAS RELEVANTES|^2\.2\b/],['sintese',/ASPECTOS GERAIS|SINTESE|^2\.1\b/],['premios',/PREMIA|DESTAQUE|^2\.3\b/],['pei',/\bPEI\b|PLANEJAMENTO ESTRATEGICO INSTITUCIONAL|^2\.4\b/],['instr',/OUTROS INSTRUMENTOS|^2\.5\b/],['indic',/INDICADORES|^2\.6\b/],['resp',/RESPONSAVEL/]];
+const INST_COLS=[['peiArq',/ARQUIVO|ANEXO DO PEI/],['preench',/PREENCHIMENTO/],['gestor',/GESTOR/],['entregas',/ENTREGAS RELEVANTES|^2\.2\b/],['sintese',/ASPECTOS GERAIS|SINTESE|^2\.1\b/],['premios',/PREMIA|DESTAQUE|^2\.3\b/],['pei',/\bPEI\b|PLANEJAMENTO ESTRATEGICO INSTITUCIONAL|^2\.4\b/],['instr',/OUTROS INSTRUMENTOS|^2\.5\b/],['indic',/INDICADORES|^2\.6\b/],['resp',/RESPONSAVEL/]];
 const impOrgs=()=>S.orgs.filter(o=>canEdit(o.cod)).slice().sort((a,b)=>a.sig.localeCompare(b.sig,'pt-BR'));
 
 function openImport(cod){
@@ -3141,15 +3141,22 @@ function impIni(sh){
   return {out,fora};
 }
 
-/* planilha institucional: uma linha por órgão */
+/* planilha institucional: pode vir com várias linhas por órgão (um instrumento por linha); o sistema junta tudo em um registro */
 function impInst(sh){
-  const {rows,hi,H}=sh; const out=new Map(), fora=new Set();
+  const {rows,hi,H}=sh; const acc=new Map(), fora=new Set();
   for(const r of rows.slice(hi+1)){ const raw=String(r[H.ORGAO]??'').trim(); if(!raw) continue;
     let [oc]=impCn(raw); oc=ORG_ALIAS[oc]||oc;
-    if(!OB[oc]){ const o=S.orgs.find(x=>impN(x.sig)===impN(raw)||impN(x.nome)===impN(raw)); if(o) oc=o.cod; else { fora.add(raw); continue; } }
-    const txt={}; sh.inst.forEach(({id,k})=>{ const v=String(r[H[k]]??'').trim(); if(v) txt[`inst:${oc}:${id}`]=v; });
-    const sit=impN(r[H['SITUACAO DO INSTITUCIONAL']]??r[H['SITUACAO']]??'');
-    out.set(oc,{novas:[],upd:[],txt,prev:{},n:Object.keys(txt).length,inst:sit?(/PARCIAL/.test(sit)?'Parcial':/^OK|COMPLET/.test(sit)?'Completo':'Não preenchido'):null}); }
+    if(!OB[oc]){ const o=S.orgs.find(x=>impN(x.sig)===impN(raw)||impN(x.nome)===impN(raw)); if(o) oc=o.cod; else { if(sh.inst.some(({k})=>String(r[H[k]]??'').trim())) fora.add(raw); else fora.add(raw+' (linha vazia)'); continue; } }
+    let a=acc.get(oc); if(!a){ a={}; acc.set(oc,a); }
+    sh.inst.forEach(({id,k})=>{ const v=String(r[H[k]]??'').trim(); if(!v) return; (a[id]=a[id]||[]); if(!a[id].includes(v)) a[id].push(v); });
+    const sit=impN(r[H['SITUACAO DO INSTITUCIONAL']]??''); if(sit) a._sit=sit; }
+  const out=new Map();
+  acc.forEach((a,oc)=>{ const txt={}; const j=(id,sep)=>(a[id]||[]).join(sep);
+    ['gestor','sintese','entregas','premios','indic'].forEach(id=>{ if(a[id]) txt[`inst:${oc}:${id}`]=j(id,'\n\n'); });
+    if(a.instr) txt[`inst:${oc}:instr`]=j('instr','; ');
+    if(a.pei){ const v=j('pei',' / '); txt[`inst:${oc}:pei`]=a.peiArq?`${v} · arquivo anexado: ${j('peiArq','; ')}`:(/^SIM/i.test(v)?`${v} (nenhum arquivo anexado)`:v); }
+    if(a.resp||a.preench){ txt[`inst:${oc}:resp`]=[a.resp?j('resp','; '):'',a.preench&&impN(j('preench','; '))!==impN(a.resp?j('resp','; '):'')?`Responsável pelo preenchimento: ${j('preench','; ')}`:''].filter(Boolean).join('\n'); }
+    const sit=a._sit; out.set(oc,{novas:[],upd:[],txt,prev:{},n:Object.keys(txt).length,inst:sit?(/PARCIAL/.test(sit)?'Parcial':/^OK|COMPLET/.test(sit)?'Completo':'Não preenchido'):null}); });
   return {out,fora};
 }
 
