@@ -1722,6 +1722,8 @@ body:not(.out){zoom:var(--z)}
 .f3-an{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.f3-an textarea{min-height:110px}
 .f3-me{border-color:var(--ink)}
 @media(max-width:640px){.f3-t{grid-template-columns:1fr}.f3-t dt{border-bottom:0;padding-bottom:0}}
+.imp-op{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.imp-op>span{font-size:12.5px;font-weight:600;color:var(--muted);min-width:120px}.imp-op select{flex:1;min-width:220px}
+.imp-t{width:100%;border-collapse:collapse;font-size:13px}.imp-t th,.imp-t td{padding:6px 8px;border-bottom:1px solid var(--line-2);text-align:left}.imp-t .r{text-align:right}
 .lg-load{color:#fff;opacity:.8;font-size:14px;text-align:center;margin-top:40vh}
 </style>
 </head>
@@ -2098,10 +2100,10 @@ function pgAdmin(){
      <div class="fgrid"><div class="fld"><label for="admCic">Mês analisado (${ANO})</label><select id="admCic" ${ges?'':'disabled'}>${mesOpt}</select></div>
      <div class="fld"><label for="admPrazo">Prazo da análise</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}" ${ges?'':'disabled'}></div></div>
      ${ges?`<div class="act" style="margin-top:12px"><button class="btn pri" data-act="admCfg">Salvar ciclo</button></div>`:''}</div></div>
-   <div class="card"><div class="card-h"><h3>Base de entregas do SIPLAM</h3></div><div class="card-b">
-     ${bi?`<div class="adm-k"><div><b>${nf0.format(bi.n)}</b><small>entregas</small></div><div><b>${nf0.format(new Set(E.map(e=>e.org)).size)}</b><small>órgãos com entregas</small></div><div><b>${fdate(String(bi.em||'').slice(0,10))}</b><small>importado por ${esc(bi.por||'—')}</small></div></div><p class="t-sub">Arquivo: ${esc(bi.fonte||'—')}</p>`:`<div class="banner">${ic('info',16)}<span>Nenhuma base importada ainda. Importe o relatório de monitoramento do SIPLAM (uma linha por localidade) para começar.</span></div>`}
-     ${ges?`<label class="btn ${bi?'':'pri'}" style="margin-top:12px">${ic('plus',14)} ${bi?'Atualizar base':'Importar relatório do SIPLAM'}<input type="file" accept=".xls,.xlsx,.csv,.xml" data-baseimp="1" hidden></label>`:''}
-     <div id="admImp"></div></div></div></div>
+   <div class="card"><div class="card-h"><h3>Importar planilhas</h3></div><div class="card-b">
+     <p class="t-sub" style="margin-top:0">Planilha <b>Institucional</b> (uma linha por órgão) ou de <b>Iniciativas</b> (uma linha por entrega), para todos os órgãos ou para um órgão. A planilha mais nova atualiza os dados do SIPLAM; a análise dos monitores não muda.</p>
+     <div class="adm-k"><div><b>${nf0.format(E.length)}</b><small>entregas no sistema</small></div><div><b>${nf0.format(new Set(E.map(e=>e.org)).size)}</b><small>órgãos com entregas</small></div></div>
+     ${ges?`<button class="btn pri" data-act="impAll">${ic('db',14)} Importar planilha</button>`:''}</div></div></div>
    <div class="card"><div class="card-h"><h3>Pessoas com acesso</h3><small class="t-sub">O login é o mesmo do HUB. Quem não está nesta lista não entra.</small></div>
     <div class="tw"><table class="adm-t"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Nome na distribuição</th><th>Situação</th></tr></thead><tbody>${membros}</tbody></table></div>
     ${adm?`<div class="card-b" style="border-top:1px solid var(--line)"><div class="fgrid"><div class="fld"><label for="admNovo">Liberar acesso para</label><select id="admNovo"><option value="">${ADM.hub?'Escolha uma pessoa do HUB':'Carregando…'}</option>${(ADM.hub||[]).filter(u=>!MEMBROS.some(m=>m.usuario===u.nome_usuario)).map(u=>`<option value="${esc(u.nome_usuario)}" data-nome="${esc(u.nome_completo)}">${esc(u.nome_completo)} · ${esc(u.unidade||'')}</option>`).join('')}</select></div>
@@ -2303,7 +2305,7 @@ function pgOrg(cod){
   const fi=FLOW.indexOf(c.st);
   const filled=INST_F.filter(f=>instTexto(o,f.id)).length; const gs=iniciativas(cod); const ents=EBO[cod]||[]; const entF=ents.filter(e=>entTexto(e)).length;
   let body='';
-  if(t==='pen') body=penOrgTab(cod,ro); if(t==='acomp') body=acompTab(cod,ro); if(t==='anx') body=`<div style="padding:16px 20px 20px">${anxBox('org:'+cod,ro,'Anexos do órgão')}${(EBO[cod]||[]).filter(e=>ANX['ent:'+e.cod]?.length).map(e=>`<div style="margin-top:12px">${anxBox('ent:'+e.cod,true,`Entrega ${e.cod}`)}</div>`).join('')}</div>`;
+  if(t==='pen') body=penOrgTab(cod,ro); if(t==='acomp') body=acompTab(cod,ro); if(t==='anx') body=`<div style="padding:16px 20px 20px">${anxBox('org:'+cod,ro,'Anexos do órgão')}${(EBO[cod]||[]).filter(e=>ANX['ent:'+e.cod]?.length).map(e=>`<div style="margin-top:12px">${anxBox('ent:'+e.cod,true,`Entrega ${e.sip||e.cod}`)}</div>`).join('')}</div>`;
   page(`
   <div class="ohd2"><span>Código <b class="mono">${o.cod}</b></span><span>Responsável <b>${esc(o.mon)}</b></span><span>Ponto focal <b>${esc(o.focal)}</b></span><button class="btn ghost sm" data-act="editPerfil:${cod}">${ic(ro?'eye':'edit',13)} Perfil do órgão</button>${ro?'':`<button class="btn ghost sm" data-act="print:${cod}">${ic('image',13)} Importar print</button><button class="btn ghost sm" data-act="imp:${cod}">${ic('db',13)} Importar planilha</button>`}${isGer()?`<button class="btn ghost sm" data-act="editOrg:${cod}">${ic('edit',13)} Redistribuir</button>`:''}</div>
   ${ro?`<div class="banner">${ic('eye',16)}<span><b>Somente leitura.</b> Este órgão é acompanhado por ${esc(o.mon)}. Você pode consultar, mas não alterar.</span></div>`:''}
@@ -2361,7 +2363,7 @@ function pgAnaliseLista(base){
   const pend=rows.filter(r=>['analise','reanalise'].includes(r.c.st)&&r.p.done<r.p.n);
   let page2='';
   const top=`${!isGer()&&pend.length?`<div class="al-next">${pend.slice(0,3).map(r=>`<a class="al-n" href="#analise-${r.o.cod}"><span class="a2-k">${ic('doc',13)} ${r.p.done?'Continuar':'Começar'}</span><b>${esc(r.o.sig)}</b><small>${r.p.n-r.p.done} itens para analisar</small><span class="al-g">${ring2(r.pc,46,ST_COL[r.c.st])}</span></a>`).join('')}</div>`:''}
-  <div class="card toolbar tb2">${sel('al-org',base.slice().sort((a,b)=>a.sig.localeCompare(b.sig)).map(o=>[o.cod,o.sig]),f.org||'','Todos os órgãos','Órgão')}${isGer()?sel('al-mon',MON,f.mon,'Toda a equipe','Monitor'):''}${sel('al-sit',SIT_ORDER.filter(k=>k!=='encerrado').map(k=>[k,SIT[k].l]),f.sit,'Todas','Situação')}<span class="t-sub" style="align-self:center;margin-left:auto">${rows.length} órgão(s)</span></div>`;
+  <div class="card toolbar tb2">${sel('al-org',base.slice().sort((a,b)=>a.sig.localeCompare(b.sig)).map(o=>[o.cod,o.sig]),f.org||'','Todos os órgãos','Órgão')}${isGer()?sel('al-mon',MON,f.mon,'Toda a equipe','Monitor'):''}${sel('al-sit',SIT_ORDER.filter(k=>k!=='encerrado').map(k=>[k,SIT[k].l]),f.sit,'Todas','Situação')}${ME&&ME.papel!=='consulta'?`<button class="btn sm" style="align-self:center;margin-left:auto" data-act="impAll">${ic('db',13)} Importar planilha</button>`:''}<span class="t-sub" style="align-self:center;margin-left:12px">${rows.length} órgão(s)</span></div>`;
   const cols=isGer()?'algrid':'algrid nm';
   page2=`<div class="card al-l"><div class="al-r al-h ${cols}"><span>Órgão</span>${isGer()?'<span>Monitor</span>':''}<span>Situação</span><span>Institucional</span><span>Análise do ciclo</span><span class="r">Com ajuste</span><span></span></div>
   ${rows.map(r=>`<a class="al-r ${cols}" href="#analise-${r.o.cod}"><span class="al-o"><b>${esc(r.o.sig)}</b><small>${esc(r.o.nome)}</small></span>${isGer()?`<span class="eq-n sm">${av(r.o.mon)}${esc(r.o.mon)}</span>`:''}<span>${sitPill(r.c.st)}</span><span class="num">${r.ins.d}/${r.ins.n} campos</span><span class="al-p"><span class="eq-p"><span class="hr-t"><i style="width:${r.pc}%"></i></span><b>${r.pc}%</b></span><small class="t-sub">${r.p.done} de ${r.p.n} itens</small></span><span class="r num ${r.p.aj?'twn':''}">${r.p.aj||'—'}</span><span class="r"><span class="btn sm">${canEdit(r.o.cod)?'Analisar':'Ver'}</span></span></a>`).join('')||'<div class="empty">Nenhum órgão.</div>'}</div>`;
@@ -2435,7 +2437,7 @@ function iniTab(cod,ro){
   const st=g=>{ const ns=nivelStatus('ini',g.ini); const d=ns.d+g.ents.filter(e=>S.an[e.cod]?.fin).length, n=INI_F.length+g.ents.length; return {d,n,aj:ns.aj+g.ents.filter(e=>S.an[e.cod]?.aj).length}; };
   const s=st(cur); const qk=`${S.cyc}|${cod}|ini|${cur.ini}`;
   const qrows=cur.ents.map(e=>{ const p=previsto(e); const pm=(p.meta?Math.round(100*e.fisAc/(p.meta||1)):(e.fisAc>0?100:0)), pl=p.dot?Math.round(100*e.liq/p.dot):null; const a=S.an[e.cod]||{};
-    return `<article class="qe"><header><span class="mono">${e.cod} · ${esc((e.stm||'').toLowerCase())}</span><b title="${esc(e.nome)}">${esc(e.nome)}</b></header>
+    return `<article class="qe"><header><span class="mono">${e.sip||e.cod} · ${esc((e.stm||'').toLowerCase())}</span><b title="${esc(e.nome)}">${esc(e.nome)}</b></header>
       <details class="eres-d"><summary>${ic('book',13)} Resumo da entrega no SIPLAM</summary>${entResumo(e,true)}</details>
       <div class="qe-m"><div class="qe-k"><span>Físico <small>(${esc(e.um.toLowerCase())})</small></span><b>${nf.format(e.fisAc)} <em>de ${fmtMeta(p.meta)}</em></b><span class="mbar ${pm<100?'w':''}"><i style="width:${Math.min(100,pm)}%"></i></span><small class="${pm<100?'twn':'tok'}">${p.meta?`${pm}% do pactuado entregue`:'meta pactuada não importada'}${e.nloc>1?` · soma dos ${e.nloc} municípios/localidades`:''}</small></div>
         <div class="qe-k"><span>Financeiro</span>${p.dot?`<dl class="qe-dl"><div><dt>Dotação autorizada</dt><dd>${brlC(p.dot)}</dd></div><div><dt>Liquidado</dt><dd>${brlC(e.liq)}</dd></div>${e.saldo>0?`<div><dt>Saldo a distribuir</dt><dd class="twn">${brlC(e.saldo)}</dd></div>`:''}</dl><span class="mbar ${pl<90?'w':''}"><i style="width:${Math.min(100,pl)}%"></i></span><small class="${pl<90?'twn':'tok'}">${pl}% liquidado</small>`:`<b class="t-sub" style="font-size:14px">Sem dotação própria</b>`}</div></div>
@@ -2559,7 +2561,7 @@ const p0=e=>{ const d=previsto(e).dot; return d?`${brlC(e.liq)} de ${brlC(d)} li
 function entRow(e,ro){
   const a=S.an[e.cod]||{}; const dec=a.fin?(a.aj?'aj':'ok'):''; const open=ui.openKey===e.cod; const p=previsto(e); const pm=(p.meta?Math.round(100*e.fisAc/(p.meta||1)):(e.fisAc>0?100:0));
   const parts=entParts(e);
-  return `<div class="arow erow ${open?'open':''} ${dec}" data-open="${e.cod}">${sDot(dec)}<div class="amain"><span class="aname"><span class="mono">${e.cod}</span> ${esc(e.nome)}</span>${iaChip(String(e.cod))}
+  return `<div class="arow erow ${open?'open':''} ${dec}" data-open="${e.cod}">${sDot(dec)}<div class="amain"><span class="aname"><span class="mono">${e.sip||e.cod}</span> ${esc(e.nome)}</span>${iaChip(String(e.cod))}
 </div>${decBtns(`data-edec2="${e.cod}" data-v`,dec,ro)}</div>
   ${open?entDet(e,a,dec,ro):''}`;
 }
@@ -3068,86 +3070,139 @@ function impParse(rows,cod,ini){
   const prev={}; Object.entries(ux).forEach(([k,x])=>prev[k]={x}); return {ok,ign,novas,inst,prev};
 }
 const SHEET_ALIAS={'CASA CIVIL':['CASA_CIVIL'],'VICE-GOV':['VICE_GOV'],'LAGO AZUL':['LAGO_AZUL'],PMGO:['PM'],CBMGO:['CBM'],PCGO:['PC'],MPGO:['MP'],'DPE-GO':['DEFENSORIA'],TJGO:['TJ'],'TCM-GO':['TCM'],'TCE-GO':['TCE']};
-function openImport(cod,ini){
-  const o=OB[cod]; ui.imp={cod,ini:ini||null,res:null};
+/* ===== Importação: só duas escolhas — tipo (Institucional | Iniciativas) e órgãos (Todos | Um) ===== */
+const impN=x=>semAcento(String(x??'')).toUpperCase().replace(/\s+/g,' ').trim();
+const impCn=v=>{ const s=String(v??'').replace(/\s+/g,' ').trim(); const m=s.match(/^(\d{2,6})\s*-\s*(.*)$/)||s.match(/^(\d{2,6})\s+(.*)$/); return m?[+m[1],m[2].trim()]:[+s||0,s]; };
+const INST_COLS=[['gestor',/GESTOR/],['entregas',/ENTREGAS RELEVANTES|^2\.2\b/],['sintese',/ASPECTOS GERAIS|SINTESE|^2\.1\b/],['premios',/PREMIA|DESTAQUE|^2\.3\b/],['pei',/\bPEI\b|PLANEJAMENTO ESTRATEGICO INSTITUCIONAL|^2\.4\b/],['instr',/OUTROS INSTRUMENTOS|^2\.5\b/],['indic',/INDICADORES|^2\.6\b/],['resp',/RESPONSAVEL/]];
+const impOrgs=()=>S.orgs.filter(o=>canEdit(o.cod)).slice().sort((a,b)=>a.sig.localeCompare(b.sig,'pt-BR'));
+
+function openImport(cod){
+  const orgs=impOrgs(); if(!orgs.length){ toast('Seu perfil não importa planilhas.'); return; }
+  const c=cod&&canEdit(+cod)?+cod:null;
+  ui.imp={tipo:ui.imp?.tipo||'ini',esc:c?'um':'todos',cod:c||orgs[0].cod,res:null,file:null};
+  impModal();
+}
+function impModal(){
+  const u=ui.imp, orgs=impOrgs(); const ger=ME&&['admin','gerente'].includes(ME.papel);
+  const seg=(act,cur,ops)=>`<div class="seg">${ops.map(([k,l])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}:${k}">${l}</button>`).join('')}</div>`;
   $('#modalBox').className='mb lg';
-  $('#modalBox').innerHTML=`<h3>${ic('db',18)} Importar planilha · ${esc(o.sig)}${ini?` · iniciativa ${ini}`:''}</h3>
-   <p>Envie a <b>planilha do órgão</b>: uma aba, uma linha por entrega, no modelo do relatório do SIPLAM com a consolidação analítica. Entregas novas são criadas, e números, meta, dotação, textos do órgão e qualquer outra coluna são atualizados com os valores da planilha. Cada valor que mudar fica no histórico com o valor anterior.</p>
-   <label class="drop"><input type="file" id="impF" accept=".xlsx,.xls,.xml,.csv" data-imp="1"><span>${ic('plus',18)} Escolher arquivo</span><small>Os dados do SIPLAM são atualizados com os valores desta planilha. A análise dos monitores não é alterada.</small></label>
+  $('#modalBox').innerHTML=`<h3>${ic('db',18)} Importar planilha</h3>
+   <div class="imp-op"><span>Tipo de planilha</span>${seg('impTipo',u.tipo,[['inst','Institucional'],['ini','Iniciativas']])}</div>
+   <div class="imp-op"><span>Órgãos</span>${seg('impEsc',u.esc,[['todos',ger?'Todos os órgãos':'Todos os meus órgãos'],['um','Um órgão']])}${u.esc==='um'?`<select id="impOrg">${orgs.map(o=>`<option value="${o.cod}" ${o.cod===u.cod?'selected':''}>${esc(o.sig)} · ${esc(o.nome)}</option>`).join('')}</select>`:''}</div>
+   <label class="drop"><input type="file" id="impF" accept=".xlsx,.xls,.xml,.csv" data-imp="1"><span>${ic('plus',18)} ${u.file?esc(u.file.name):'Escolher arquivo'}</span><small>${u.tipo==='inst'?'Uma linha por órgão, com a coluna ÓRGÃO e os campos do institucional (gestor, aspectos gerais, entregas relevantes, premiações, PEI, outros instrumentos, indicadores).':'Uma linha por entrega, com as colunas ÓRGÃO, PROGRAMA, INICIATIVA e ENTREGA, os números e os textos do órgão.'}</small></label>
    <div id="impRes"></div>
    <div class="act"><button class="btn" data-act="mClose">Cancelar</button><button class="btn pri" id="impOk" data-act="impApply" disabled>Importar</button></div>`;
   $('#modal').classList.add('show');
+  if(u.file) impFile(u.file);
 }
-function impSiplam(wb,X,cod){
-  const N=x=>semAcento(String(x??'')).toUpperCase().replace(/\s+/g,' ').trim();
-  const cnp=v=>{ const s=String(v??'').replace(/\s+/g,' ').trim(); const m=s.match(/^(\d{2,6})\s*-\s*(.*)$/)||s.match(/^(\d{2,6})\s+(.*)$/); return m?[+m[1],m[2].trim()]:[0,s]; };
-  const IF={'GESTOR':'gestor','ASPECTOS GERAIS':'sintese','ENTREGAS RELEVANTES':'entregas','PREMIACOES':'premios','POSSUI PEI':'pei','OUTROS INSTRUMENTOS':'instr','PRINCIPAIS INDICADORES':'indic','RESPONSAVEL PELO PLANEJAMENTO':'resp'};
-  const KNOWN=new Set(['PROGRAMA','INICIATIVA','ORGAO','ENTREGA','DATA INICIO ENTREGA','DATA FIM ENTREGA','UNIDADE MEDIDA','CLASSIFICACAO PRODUTO','TIPO DO PRODUTO','ACUMULA META FISICA ANO','LIQUIDADO TOTAL','SALDO DISTRIBUIR','ESTRATEGIA DE MONITORAMENTO','STATUS MONITORAMENTO','PREVISTO','ESTIMADO PPA','DOTACAO AUTORIZADA','LIQUIDACOES MONITORADAS','REALIZADO','ACAO ORCAMENTARIA','RESULTADO DAS ENTREGAS/ACOES','RESULTADO DA INICIATIVA','OBSERVACOES DA INICIATIVA','SITUACAO DO INSTITUCIONAL','LOCALIDADE',...Object.keys(IF),...MESES_UP.flatMap(m=>['FISICO '+m,'FINANCEIRO '+m])]);
+
+function impSheet(wb,X){
   for(const n of wb.SheetNames){
     const rows=X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});
-    const hi=rows.slice(0,20).findIndex(r=>{ const h=r.map(N); return h.includes('ORGAO')&&h.includes('ENTREGA')&&h.includes('INICIATIVA'); }); if(hi<0) continue;
-    const H={}, LBL={}; rows[hi].forEach((c,i)=>{ const k=N(c); if(k&&!(k in H)){ H[k]=i; LBL[k]=String(c).replace(/\s+/g,' ').trim(); } });
-    const g=(r,k)=>k in H?r[H[k]]:''; const txt={}, prev={}, ent=new Map(), outros=new Set(); let inst=null;
-    for(const r of rows.slice(hi+1)){ if(!String(g(r,'ENTREGA')).trim()) continue;
-      let [oc]=cnp(g(r,'ORGAO')); oc=ORG_ALIAS[oc]||oc; if(oc!==cod){ outros.add(String(g(r,'ORGAO'))); continue; }
-      const [ec,en]=cnp(g(r,'ENTREGA')); if(!ec) continue; let e=ent.get(ec);
-      if(!e){ const [ic2,inm]=cnp(g(r,'INICIATIVA')), [pc,pnm]=cnp(g(r,'PROGRAMA'));
-        e={cod:ec,nome:en.toUpperCase(),org:cod,ini:ic2,inome:inm.toUpperCase(),prog:pc,pnome:pnm.toUpperCase(),um:String(g(r,'UNIDADE MEDIDA')),cls:String(g(r,'CLASSIFICACAO PRODUTO')),tipo:String(g(r,'TIPO DO PRODUTO')),acum:/^S/i.test(String(g(r,'ACUMULA META FISICA ANO')).trim())?'S':'N',estr:String(g(r,'ESTRATEGIA DE MONITORAMENTO')),liq:numBR(g(r,'LIQUIDADO TOTAL')),saldo:numBR(g(r,'SALDO DISTRIBUIR')),fis:Array(12).fill(0),fin:Array(12).fill(0),stm:String(g(r,'STATUS MONITORAMENTO')),nloc:0,dini:String(g(r,'DATA INICIO ENTREGA')),dfim:String(g(r,'DATA FIM ENTREGA')),origem:'planilha',_locs:[],_x:{}};
-        ent.set(ec,e);
-        const pv={meta:numBR(g(r,'PREVISTO')),dot:numBR(g(r,'DOTACAO AUTORIZADA')),est:numBR(g(r,'ESTIMADO PPA')),liqm:numBR(g(r,'LIQUIDACOES MONITORADAS')),real:numBR(g(r,'REALIZADO')),acao:String(g(r,'ACAO ORCAMENTARIA')).trim()};
-        Object.keys(pv).forEach(k=>{ if(!pv[k]) delete pv[k]; }); if('DOTACAO AUTORIZADA' in H&&String(g(r,'DOTACAO AUTORIZADA')).trim()!=='') pv.dotInf=true; if('REALIZADO' in H&&String(g(r,'REALIZADO')).trim()!=='') pv.realInf=true; if(Object.keys(pv).length) prev[ec]=pv;
-        const tr=String(g(r,'RESULTADO DAS ENTREGAS/ACOES')).trim(); if(tr) txt['ent:'+ec]=tr;
-        const ti=String(g(r,'RESULTADO DA INICIATIVA')).trim(); if(ti&&ic2) txt[`ini:${ic2}:impacto`]=ti;
-        const to=String(g(r,'OBSERVACOES DA INICIATIVA')).trim(); if(to&&ic2) txt[`ini:${ic2}:obs`]=to;
-        Object.entries(IF).forEach(([k,id])=>{ const v=String(g(r,k)).trim(); if(v) txt[`inst:${cod}:${id}`]=v; });
-        const si=N(g(r,'SITUACAO DO INSTITUCIONAL')); if(si) inst=/PARCIAL/.test(si)?'Parcial':/^OK|COMPLET/.test(si)?'Completo':'Não preenchido'; }
-      e.nloc++; const loc=String(g(r,'LOCALIDADE')).trim(); if(loc&&!e._locs.includes(loc)) e._locs.push(loc);
-      MESES_UP.forEach((m,i)=>{ e.fis[i]+=numBR(g(r,'FISICO '+m)); e.fin[i]+=numBR(g(r,'FINANCEIRO '+m)); });
-      Object.keys(H).forEach(k=>{ if(KNOWN.has(k)||X_OCULTO.test(k)||k==='REGIAO LOCALIDADE') return; const v=g(r,k); if(v===''||v==null) return; const sv=String(v).trim(); if(!sv) return; const lb=LBL[k]; if(e._x[lb]==null) e._x[lb]=sv; else if(!String(e._x[lb]).split(' · ').includes(sv)&&String(e._x[lb]).length<300) e._x[lb]+=' · '+sv; });
-    }
-    if(!ent.size) return {erro:`Este arquivo não tem entregas de ${OB[cod].sig}.${outros.size?` Órgãos encontrados: ${[...outros].slice(0,5).join('; ')}.`:''}`};
-    const novas=[], upd=[];
-    ent.forEach(e=>{ e.fis=e.fis.map(x=>Math.round(x*100)/100); e.fin=e.fin.map(x=>Math.round(x*100)/100);
-      const x={...e._x};
-      delete e._x; delete e._locs; if(Object.keys(x).length){ prev[e.cod]={...(prev[e.cod]||{}),x}; }
-      if(!EBY[e.cod]) novas.push(e); else upd.push(e); });
-    const nt=Object.keys(txt).length, np=Object.values(prev).filter(v=>v.meta||v.dot).length;
-    return {ok:[],ign:[],novas,upd,inst,txt,prev,extra:`${ent.size} entrega(s) com físico e financeiro mês a mês${np?` · ${np} com meta/dotação`:''}${nt?` · ${nt} texto(s) do órgão`:''}${outros.size?` · linhas de outros órgãos ignoradas`:''}`};
+    const hi=rows.slice(0,25).findIndex(r=>r.some(c=>{ const k=impN(c); return k==='ORGAO'||k==='ORGAO RESPONSAVEL'||k==='ORGAOS'; })); if(hi<0) continue;
+    const H={}, LBL={}; rows[hi].forEach((c,i)=>{ let k=impN(c); if(k==='ORGAO RESPONSAVEL'||k==='ORGAOS') k='ORGAO'; if(k&&!(k in H)){ H[k]=i; LBL[k]=String(c).replace(/\s+/g,' ').trim(); } });
+    const inst=[]; Object.keys(H).forEach(k=>{ const m=INST_COLS.find(([id,re])=>re.test(k)&&!inst.some(x=>x.id===id)); if(m&&!/^ENTREGA$/.test(k)) inst.push({id:m[0],k}); });
+    return {rows,hi,H,LBL,inst};
   }
   return null;
 }
-async function impFile(f){
-  const box=$('#impRes'); box.innerHTML='<p class="t-sub">Lendo o arquivo…</p>'; let r=null;
-  try{ const X=await loadXLSX(); const wb=X.read(await f.arrayBuffer(),{type:'array'}); r=impSiplam(wb,X,ui.imp.cod); }
-  catch(e){ console.error(e); box.innerHTML=`<div class="banner">${ic('risk',16)}<span>Não consegui abrir o arquivo. Confira se é .xlsx, .xls, .xml ou .csv.</span></div>`; return; }
-  if(!r) r={erro:'Esta planilha não está no modelo do GEMONIT. Ela precisa ter uma aba com as colunas ÓRGÃO, PROGRAMA, INICIATIVA e ENTREGA (uma linha por entrega), como o relatório de monitoramento do SIPLAM.'};
-  ui.imp.res=r;
-  if(r.erro){ box.innerHTML=`<div class="banner">${ic('risk',16)}<span>${esc(r.erro)}</span></div>`; $('#impOk').disabled=true; return; }
-  const ch=impDiff(r); ui.imp.diff=ch;
-  box.innerHTML=`<div class="imp-sum">${esc(r.extra)}<br>${r.novas.length?`<b>${r.novas.length}</b> entrega(s) nova(s) · `:''}<b>${ch.ents.size}</b> entrega(s) com dados que mudaram · <b>${ch.n}</b> valor(es) a atualizar</div>
-    <div class="imp-l">${[...r.novas.map(e=>[e,'Nova entrega']),...(r.upd||[]).filter(e=>ch.ents.has(e.cod)).map(e=>[e,`Atualiza: ${[...new Set(ch.list.filter(c=>c.cod===e.cod).map(c=>c.campo))].slice(0,5).join(', ')}`])].slice(0,60).map(([e,t])=>`<div><span class="mono">${e.cod}</span><b>${esc(e.nome)}</b><small>${esc(t)}</small></div>`).join('')||'<div class="t-sub">Nada mudou em relação ao que já está no sistema.</div>'}</div>`;
-  $('#impOk').disabled=!(r.novas.length||ch.n);
+
+/* planilha de iniciativas: agrupa por órgão e por entrega */
+function impIni(sh){
+  const {rows,hi,H,LBL}=sh; const g=(r,k)=>k in H?r[H[k]]:''; const porOrg=new Map(); const fora=new Set();
+  /* o mesmo código de entrega pode existir em dois órgãos: o segundo ganha uma chave interna própria */
+  const dono=new Map(); E.forEach(e=>{ const c=e.sip||e.cod; if(!e.sip) dono.set(c,e.org); });
+  const chave=(ec,oc)=>{ if(EBY[oc*1000000+ec]) return oc*1000000+ec; const d=dono.get(ec); if(d==null){ dono.set(ec,oc); return ec; } return d===oc?ec:oc*1000000+ec; };
+  const KNOWN=new Set(['PROGRAMA','INICIATIVA','ORGAO','ENTREGA','UNIDADE MEDIDA','CLASSIFICACAO PRODUTO','TIPO DO PRODUTO','ACUMULA META FISICA ANO','LIQUIDADO TOTAL','SALDO DISTRIBUIR','STATUS MONITORAMENTO','PREVISTO','DOTACAO AUTORIZADA','LIQUIDACOES MONITORADAS','REALIZADO','ACAO ORCAMENTARIA','RESULTADO DAS ENTREGAS/ACOES','RESULTADO DA INICIATIVA','OBSERVACOES DA INICIATIVA','SITUACAO DO INSTITUCIONAL',...sh.inst.map(x=>x.k),...MESES_UP.flatMap(m=>['FISICO '+m,'FINANCEIRO '+m])]);
+  for(const r of rows.slice(hi+1)){ if(!String(g(r,'ENTREGA')).trim()) continue;
+    let [oc]=impCn(g(r,'ORGAO')); oc=ORG_ALIAS[oc]||oc; if(!OB[oc]){ if(String(g(r,'ORGAO')).trim()) fora.add(String(g(r,'ORGAO')).trim()); continue; }
+    let o=porOrg.get(oc); if(!o){ o={ent:new Map(),txt:{},prev:{}}; porOrg.set(oc,o); }
+    const [ec0,en]=impCn(g(r,'ENTREGA')); if(!ec0) continue; const ec=chave(ec0,oc); let e=o.ent.get(ec);
+    if(!e){ const [ic2,inm]=impCn(g(r,'INICIATIVA')), [pc,pnm]=impCn(g(r,'PROGRAMA'));
+      e={cod:ec,...(ec!==ec0?{sip:ec0}:{}),nome:en.toUpperCase(),org:oc,ini:ic2,inome:inm.toUpperCase(),prog:pc,pnome:pnm.toUpperCase(),um:String(g(r,'UNIDADE MEDIDA')),cls:String(g(r,'CLASSIFICACAO PRODUTO')),tipo:String(g(r,'TIPO DO PRODUTO')),acum:/^S/i.test(String(g(r,'ACUMULA META FISICA ANO')).trim())?'S':'N',estr:'',liq:numBR(g(r,'LIQUIDADO TOTAL')),saldo:numBR(g(r,'SALDO DISTRIBUIR')),fis:Array(12).fill(0),fin:Array(12).fill(0),stm:String(g(r,'STATUS MONITORAMENTO')),nloc:0,dini:'',dfim:'',origem:'planilha',_x:{}};
+      o.ent.set(ec,e);
+      const pv={meta:numBR(g(r,'PREVISTO')),dot:numBR(g(r,'DOTACAO AUTORIZADA')),liqm:numBR(g(r,'LIQUIDACOES MONITORADAS')),real:numBR(g(r,'REALIZADO')),acao:String(g(r,'ACAO ORCAMENTARIA')).trim()};
+      Object.keys(pv).forEach(k=>{ if(!pv[k]) delete pv[k]; });
+      if('DOTACAO AUTORIZADA' in H&&String(g(r,'DOTACAO AUTORIZADA')).trim()!=='') pv.dotInf=true;
+      if('REALIZADO' in H&&String(g(r,'REALIZADO')).trim()!=='') pv.realInf=true;
+      if(Object.keys(pv).length) o.prev[ec]=pv;
+      const tr=String(g(r,'RESULTADO DAS ENTREGAS/ACOES')).trim(); if(tr) o.txt['ent:'+ec]=tr;
+      const ti=String(g(r,'RESULTADO DA INICIATIVA')).trim(); if(ti&&ic2) o.txt[`ini:${ic2}:impacto`]=ti;
+      const to=String(g(r,'OBSERVACOES DA INICIATIVA')).trim(); if(to&&ic2) o.txt[`ini:${ic2}:obs`]=to;
+      sh.inst.forEach(({id,k})=>{ const v=String(g(r,k)).trim(); if(v) o.txt[`inst:${oc}:${id}`]=v; }); }
+    e.nloc++;
+    MESES_UP.forEach((m,i)=>{ e.fis[i]+=numBR(g(r,'FISICO '+m)); e.fin[i]+=numBR(g(r,'FINANCEIRO '+m)); });
+    Object.keys(H).forEach(k=>{ if(KNOWN.has(k)||X_OCULTO.test(k)||k==='REGIAO LOCALIDADE'||k==='LOCALIDADE'||k==='EXERCICIO') return; const v=g(r,k); const sv=String(v??'').trim(); if(!sv) return; const lb=LBL[k]; if(e._x[lb]==null) e._x[lb]=sv; else if(!String(e._x[lb]).split(' · ').includes(sv)&&String(e._x[lb]).length<300) e._x[lb]+=' · '+sv; });
+  }
+  const out=new Map();
+  porOrg.forEach((o,oc)=>{ const novas=[], upd=[];
+    o.ent.forEach(e=>{ e.fis=e.fis.map(x=>Math.round(x*100)/100); e.fin=e.fin.map(x=>Math.round(x*100)/100); const x=e._x; delete e._x; if(Object.keys(x).length) o.prev[e.cod]={...(o.prev[e.cod]||{}),x}; (EBY[e.cod]?upd:novas).push(e); });
+    out.set(oc,{novas,upd,txt:o.txt,prev:o.prev,n:o.ent.size}); });
+  return {out,fora};
 }
+
+/* planilha institucional: uma linha por órgão */
+function impInst(sh){
+  const {rows,hi,H}=sh; const out=new Map(), fora=new Set();
+  for(const r of rows.slice(hi+1)){ const raw=String(r[H.ORGAO]??'').trim(); if(!raw) continue;
+    let [oc]=impCn(raw); oc=ORG_ALIAS[oc]||oc;
+    if(!OB[oc]){ const o=S.orgs.find(x=>impN(x.sig)===impN(raw)||impN(x.nome)===impN(raw)); if(o) oc=o.cod; else { fora.add(raw); continue; } }
+    const txt={}; sh.inst.forEach(({id,k})=>{ const v=String(r[H[k]]??'').trim(); if(v) txt[`inst:${oc}:${id}`]=v; });
+    const sit=impN(r[H['SITUACAO DO INSTITUCIONAL']]??r[H['SITUACAO']]??'');
+    out.set(oc,{novas:[],upd:[],txt,prev:{},n:Object.keys(txt).length,inst:sit?(/PARCIAL/.test(sit)?'Parcial':/^OK|COMPLET/.test(sit)?'Completo':'Não preenchido'):null}); }
+  return {out,fora};
+}
+
+async function impFile(f){
+  const u=ui.imp; u.file=f; const box=$('#impRes'); box.innerHTML='<p class="t-sub">Lendo o arquivo…</p>'; $('#impOk').disabled=true; u.res=null;
+  const lb=$('#modalBox label.drop span'); if(lb) lb.innerHTML=`${ic('db',18)} ${esc(f.name)}`;
+  const err=m=>{ box.innerHTML=`<div class="banner">${ic('risk',16)}<span>${m}</span></div>`; };
+  let sh=null; try{ const X=await loadXLSX(); sh=impSheet(X.read(await f.arrayBuffer(),{type:'array'}),X); }catch(e){ console.error(e); return err('Não consegui abrir o arquivo. Confira se é .xlsx, .xls, .xml ou .csv.'); }
+  if(!sh) return err('Não encontrei a coluna <b>ÓRGÃO</b> na planilha.');
+  const temEnt='ENTREGA' in sh.H;
+  if(u.tipo==='ini'&&!temEnt) return err(`Esta planilha não tem a coluna <b>ENTREGA</b>.${sh.inst.length?' Ela parece ser a <b>institucional</b>: troque o tipo acima.':''}`);
+  if(u.tipo==='inst'&&!sh.inst.length) return err(`Não encontrei os campos do institucional (gestor, aspectos gerais, PEI…).${temEnt?' Ela parece ser a de <b>iniciativas</b>: troque o tipo acima.':''}`);
+  const {out,fora}=u.tipo==='ini'?impIni(sh):impInst(sh);
+  const lista=[], semPerm=[], outros=[];
+  out.forEach((r,oc)=>{ if(u.esc==='um'&&oc!==u.cod){ outros.push(oc); return; } if(!canEdit(oc)){ semPerm.push(oc); return; } r.extra=u.tipo==='ini'?`${r.n} entrega(s)`:`institucional`; lista.push({cod:oc,r,d:impDiff(r)}); });
+  lista.sort((a,b)=>OB[a.cod].sig.localeCompare(OB[b.cod].sig,'pt-BR'));
+  if(!lista.length) return err(u.esc==='um'?`A planilha não tem dados de <b>${esc(OB[u.cod].sig)}</b>.`:'A planilha não tem dados dos seus órgãos.');
+  u.res={lista};
+  const tn=lista.reduce((s,x)=>s+x.r.novas.length,0), tv=lista.reduce((s,x)=>s+x.d.n+(x.r.inst&&S.ciclos[CUR][x.cod]?.inst!==x.r.inst?1:0),0);
+  const avisos=[semPerm.length?`${semPerm.length} órgão(s) da planilha não são seus e ficaram de fora: ${semPerm.map(c=>OB[c].sig).join(', ')}.`:'',fora.size?`${fora.size} órgão(s) não estão cadastrados no GEMONIT e ficaram de fora: ${[...fora].slice(0,6).join('; ')}${fora.size>6?'…':''}.`:'',outros.length&&u.esc==='um'?`As linhas de outros ${outros.length} órgão(s) foram ignoradas.`:''].filter(Boolean);
+  box.innerHTML=`<div class="imp-sum"><b>${lista.length}</b> órgão(s)${u.tipo==='ini'?` · <b>${tn}</b> entrega(s) nova(s)`:''} · <b>${tv}</b> valor(es) a atualizar</div>
+    ${avisos.map(a=>`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${esc(a)}</p>`).join('')}
+    <div class="tw" style="max-height:260px;overflow:auto"><table class="imp-t"><thead><tr><th>Órgão</th>${u.tipo==='ini'?'<th class="r">Entregas</th><th class="r">Novas</th>':''}<th class="r">Valores que mudam</th></tr></thead><tbody>${lista.map(x=>`<tr><td><b>${esc(OB[x.cod].sig)}</b> <small class="t-sub">${esc(OB[x.cod].nome)}</small></td>${u.tipo==='ini'?`<td class="r">${x.r.n}</td><td class="r">${x.r.novas.length||'—'}</td>`:''}<td class="r">${x.d.n||(x.r.novas.length?'—':'nada mudou')}</td></tr>`).join('')}</tbody></table></div>`;
+  $('#impOk').disabled=!(tn||tv);
+}
+
 const IMP_NUM={liq:'Liquidado total',saldo:'Saldo a distribuir',um:'Unidade de medida',cls:'Classificação',tipo:'Tipo do produto',acum:'Acumula meta',stm:'Status do monitoramento',nome:'Nome da entrega',inome:'Nome da iniciativa',pnome:'Nome do programa',nloc:'Nº de localidades'};
 const IMP_PREV={meta:'Meta prevista',dot:'Dotação autorizada',liqm:'Liquidações monitoradas',real:'Realizado (consolidação)',acao:'Ação orçamentária'};
-function impDiff(r){ const list=[]; const add=(cod,campo,de,para,org)=>list.push({cod,campo,de,para,org});
+function impDiff(r){ const list=[]; const nov=new Set((r.novas||[]).map(e=>e.cod)); const add=(cod,campo,de,para)=>{ if(nov.has(cod)||(typeof cod==='string'&&cod.startsWith('ent:')&&nov.has(+cod.slice(4)))) return; list.push({cod,campo,de,para}); };
   (r.upd||[]).forEach(ne=>{ const e=EBY[ne.cod]; if(!e) return;
     Object.entries(IMP_NUM).forEach(([k,l])=>{ if(ne[k]!=null&&ne[k]!==''&&String(ne[k])!==String(e[k]??'')) add(ne.cod,l,e[k]??'',ne[k]); });
     ['fis','fin'].forEach(k=>ne[k].forEach((v,i)=>{ const o=(e[k]||[])[i]||0; if(Math.abs(v-o)>0.004) add(ne.cod,`${k==='fis'?'Físico':'Financeiro'} ${MESESL[i].toLowerCase()}`,o,v); })); });
   Object.entries(r.prev||{}).forEach(([cod,v])=>{ const o=S.prevImp[cod]||{}; Object.entries(IMP_PREV).forEach(([k,l])=>{ if(v[k]!=null&&String(v[k])!==String(o[k]??'')) add(+cod,l,o[k]??'',v[k]); });
     Object.entries(v.x||{}).forEach(([k,val])=>{ if(String(val)!==String((o.x||{})[k]??'')) add(+cod,k,(o.x||{})[k]??'',val); }); });
   Object.entries(r.txt||{}).forEach(([k,v])=>{ if(v!==S.txtImp[k]) add(k,k.startsWith('inst:')?'Institucional · '+(INST_F.find(f=>f.id===k.split(':')[2])?.t||''):k.startsWith('ini:')?'Descrição analítica da iniciativa':'Resultado das entregas (texto do órgão)',S.txtImp[k]??'',v); });
-  return {list,n:list.length,ents:new Set(list.filter(c=>typeof c.cod==='number').map(c=>c.cod))}; }
-function impApply(){ const r=ui.imp?.res; if(!r||r.erro) return; const cod=ui.imp.cod; const sig=OB[cod].sig; const d=ui.imp.diff||impDiff(r);
+  return {list,n:list.length}; }
+
+function impApplyOrg(cod,r,d){ const sig=OB[cod].sig; const fmt=v=>typeof v==='number'?nf.format(v):String(v??'');
   r.novas.forEach(ne=>{ if(!EBY[ne.cod]){ S.extraE.push(ne); addExtraE(ne); } });
   if(r.novas.length) audit('orgao',cod,`${sig} · entregas`,'Criação',[{campo:'Entregas criadas pela planilha',de:'',para:r.novas.map(x=>x.cod).join(', ')}],cod);
-  (r.upd||[]).forEach(ne=>{ const e=EBY[ne.cod]; if(!e) return; const i=S.extraE.findIndex(x=>x.cod===ne.cod); const keep={...ne}; if(i>-1) S.extraE[i]=keep; else S.extraE.push(keep); Object.assign(e,ne); const f=e.fis.slice(0,CUR); e.fisAc=e.acum==='S'?f.reduce((s,v)=>s+v,0):Math.max(0,...f); e.fisOut=e.fis[CUR-1]||0; });
+  (r.upd||[]).forEach(ne=>{ const e=EBY[ne.cod]; if(!e) return; const i=S.extraE.findIndex(x=>x.cod===ne.cod); if(i>-1) S.extraE[i]={...ne}; else S.extraE.push({...ne}); Object.assign(e,ne); const f=e.fis.slice(0,CUR); e.fisAc=e.acum==='S'?f.reduce((s,v)=>s+v,0):Math.max(0,...f); e.fisOut=e.fis[CUR-1]||0; });
   Object.entries(r.prev||{}).forEach(([k,v])=>{ const o=S.prevImp[k]||{}; S.prevImp[k]={...o,...v,x:{...(o.x||{}),...(v.x||{})}}; });
   Object.entries(r.txt||{}).forEach(([k,v])=>S.txtImp[k]=v);
-  const fmt=v=>typeof v==='number'?nf.format(v):String(v??'');
-  d.list.forEach(c=>{ const isE=typeof c.cod==='number'; audit('orgao',cod,isE?`Entrega ${c.cod} · ${sig}`:`${sig} · textos do SIPLAM`,'Atualização (planilha)',[{campo:c.campo,de:fmt(c.de).slice(0,400),para:fmt(c.para).slice(0,400)}],cod); });
-  index(); $('#modal').classList.remove('show'); render(true); save();
-  toast(`Planilha importada: ${r.novas.length} entrega(s) nova(s), ${d.n} valor(es) atualizado(s). Tudo ficou no histórico.`); }
+  d.list.forEach(c=>{ const isE=typeof c.cod==='number'; audit('orgao',cod,isE?`Entrega ${EBY[c.cod]?.sip||c.cod} · ${sig}`:`${sig} · textos do SIPLAM`,'Atualização (planilha)',[{campo:c.campo,de:fmt(c.de).slice(0,400),para:fmt(c.para).slice(0,400)}],cod); });
+  if(r.inst){ const c=S.ciclos[CUR][cod]; if(c&&c.inst!==r.inst){ const v0=c.inst; c.inst=r.inst; audit('ciclo',`${CUR}:${cod}`,`${sig} · institucional`,'Edição',[{campo:'Texto institucional',de:v0,para:r.inst,k:'inst',v0}],cod); } }
+}
+function impApply(){ const res=ui.imp?.res; if(!res) return;
+  let nn=0, nv=0; res.lista.forEach(({cod,r,d})=>{ impApplyOrg(cod,r,d); nn+=r.novas.length; nv+=d.n; });
+  index(); $('#modal').classList.remove('show'); ui.imp.file=null; render(true); save();
+  toast(`Planilha importada: ${res.lista.length} órgão(s), ${nn} entrega(s) nova(s), ${nv} valor(es) atualizado(s). Tudo ficou no histórico.`); }
+document.addEventListener('change',e=>{ if(e.target.id==='impOrg'&&ui.imp){ ui.imp.cod=+e.target.value; ui.imp.res=null; if(ui.imp.file) impFile(ui.imp.file); } });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-act^="impTipo:"],[data-act^="impEsc:"]'); if(!b||!ui.imp) return; e.stopImmediatePropagation(); const [a,v]=b.dataset.act.split(':'); if(a==='impTipo') ui.imp.tipo=v; else ui.imp.esc=v; ui.imp.res=null; impModal(); },true);
+
 
 /* ===== Anexos (imagens, PDF, documentos) ===== */
 let ANX={};
@@ -3311,7 +3366,7 @@ function palRender(){
   const q=$('#palQ').value.trim().toLowerCase();
   const acts=(isGer()?[['Abrir o painel gerencial','#painel'],['Ver a equipe','#equipe']]:[['Ver meus órgãos','#meus']]).concat([['Consulta geral de órgãos','#consulta'],['Ver pendências','#pendencias']]).filter(a=>!q||a[0].toLowerCase().includes(q)).map(a=>({g:'Ir para',h:`<span>${a[0]}</span>`,go:a[1]}));
   const os=q.length<1?[]:S.orgs.filter(o=>(o.sig+' '+o.nome+' '+o.cod).toLowerCase().includes(q)).slice(0,6).map(o=>({g:'Órgãos',h:`<b>${esc(o.sig)}</b> <small>${esc(o.nome)}</small>`,go:'#orgao-'+o.cod}));
-  const es=q.length<2?[]:E.filter(e=>canSee(e.org)&&(e.cod+' '+e.nome).toLowerCase().includes(q)).slice(0,8).map(e=>({g:'Entregas',h:`<span class="mono">${e.cod}</span> <span>${esc(e.nome.slice(0,64))}</span> <small>${esc(OB[e.org].sig)}</small>`,go:'#orgao-'+e.org,ent:e.cod}));
+  const es=q.length<2?[]:E.filter(e=>canSee(e.org)&&(e.cod+' '+e.nome).toLowerCase().includes(q)).slice(0,8).map(e=>({g:'Entregas',h:`<span class="mono">${e.sip||e.cod}</span> <span>${esc(e.nome.slice(0,64))}</span> <small>${esc(OB[e.org].sig)}</small>`,go:'#orgao-'+e.org,ent:e.cod}));
   PITEMS=[...os,...es,...acts]; PI=0; let g='';
   $('#palRes').innerHTML=PITEMS.map((it,i)=>{ const hd=it.g!==g?`<div class="gh">${it.g}</div>`:''; g=it.g; return hd+`<div class="it ${i===0?'sel':''}" data-pi="${i}">${it.h}</div>`; }).join('')||'<div class="empty">Nada encontrado.</div>';
 }
@@ -3357,7 +3412,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]'); if(!a) return;
   const [act,...args]=a.dataset.act.split(':'); const p1=args[0], p2=args[1];
   const A={
-    pal:()=>openPal(), hRev:()=>revertH(p1), logout:()=>confirmBox('Sair do sistema?','Você voltará para a tela de login.','Sair',logout),
+    pal:()=>openPal(), hRev:()=>revertH(p1), impAll:()=>openImport(null), logout:()=>confirmBox('Sair do sistema?','Você voltará para a tela de login.','Sair',logout),
     resetData:()=>confirmBox('Restaurar dados de demonstração?','As alterações feitas neste navegador serão descartadas.','Restaurar',()=>{ const ss=S.sess, us=S.user; S=fresh(); S.sess=ss; S.user=us; index(); save(); syncTop(); render(); toast('Dados restaurados.'); }),
     side:()=>{ const m=document.documentElement.classList.toggle('side-min'); try{localStorage.setItem('gemonit-menu',m?'min':'');}catch(e){} },
     theme:()=>{ applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'); if(parse().base==='painel') render(true); },
