@@ -2613,14 +2613,7 @@ function entDet(e,a,dec,ro){
   const finTxt=p.dot?{v:brlC(e.liq),s:`liquidado de ${brlC(p.dot)} de dotação`,pct:pl}
     :e.liq>0?{v:brlC(e.liq),s:'liquidado · dotação própria não informada'}
     :gs&&gs!==e?{v:'R$ 0',s:`próprio · o financeiro está na entrega ${gs.sip||gs.cod} (${p0(gs)})`}:{v:'R$ 0',s:'sem dotação própria'};
-  if(gs&&gs!==e) return `<div class="adet ficha3">
-   <section class="f3"><h6>Resultado das entregas/ações <small>texto do órgão no SIPLAM</small></h6>
-     <div class="f3-txt">${txt?esc(txt):'<span class="t-sub">Sem texto. Importe a planilha do órgão.</span>'}</div>
-     <p class="t-sub" style="margin:10px 0 0;font-size:12.5px">${ic('info',13)} Serviço vinculado à entrega de gestão <b>${gs.sip||gs.cod}</b>. Os números, a descrição analítica e a análise ficam na entrega de gestão.</p>
-   </section>
-  </div>`;
-  return `<div class="adet ficha3">
-   <section class="f3"><h6>Números até ${MESESL[S.cyc-1].toLowerCase()}</h6>
+  const secNum=`<section class="f3"><h6>Números até ${MESESL[S.cyc-1].toLowerCase()}</h6>
      <div class="f3-k">
        <div><small>Físico realizado</small><b>${nf.format(e.fisAc)}</b><span>${esc(umTxt(e.um,e.fisAc))}</span></div>
        <div><small>Meta pactuada</small>${p.meta?`<b>${nf.format(p.meta)}</b><span class="${pm<100?'twn':'tok'}">${pm}% entregue</span><i class="mbar ${pm<100?'w':''}"><i style="width:${Math.min(100,pm)}%"></i></i>`:`<b class="nd">—</b><span>não informada</span>`}</div>
@@ -2629,13 +2622,22 @@ function entDet(e,a,dec,ro){
      </div>
      ${fis.length&&!e.semMes?`<div class="f3-m"><small>Físico mês a mês</small><div class="f3-bars" style="grid-template-columns:repeat(${fis.length},1fr)">${fis.map((v,i)=>`<div title="${MESESL[i]}: ${nf.format(v)}"><em>${v?(v>=10000?nf.format(Math.round(v/1000))+' mil':nf.format(v)):''}</em><i style="height:${v?Math.max(4,Math.round(40*v/mx)):2}px;${v?'':'opacity:.25'}"></i><span>${MESES[i]}</span></div>`).join('')}</div></div>`:''}
    </section>
+`;
+  const secDados=`<section class="f3"><h6>Dados do SIPLAM</h6>
+     <dl class="f3-t">${dados.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+   </section>`;
+  if(gs&&gs!==e) return `<div class="adet ficha3">
+   ${secNum}
+   ${secDados}
+   <p class="t-sub" style="margin:0 4px;font-size:12.5px">${ic('info',13)} Serviço vinculado à entrega de gestão <b>${gs.sip||gs.cod}</b>. O texto de resultado, a pré-análise, os anexos e a análise ficam na entrega de gestão.</p>
+  </div>`;
+  return `<div class="adet ficha3">
+   ${secNum}
    <section class="f3"><h6>Resultado das entregas/ações <small>texto do órgão no SIPLAM</small></h6>
      <div class="f3-txt">${txt?esc(txt):'<span class="t-sub">Sem texto. Importe a planilha do órgão.</span>'}</div>
      ${iniTexto(e.ini,'impacto')?`<details class="f3-da" open><summary>Descrição analítica da iniciativa ${e.ini}</summary><div class="f3-txt">${esc(iniTexto(e.ini,'impacto'))}</div></details>`:''}
    </section>
-   <section class="f3"><h6>Dados do SIPLAM</h6>
-     <dl class="f3-t">${dados.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-   </section>
+   ${secDados}
    <section class="f3 f3-ia">${iaBox(k,ro)}</section>
    <section class="f3">${anxBox('ent:'+e.cod,ro,'Anexos da entrega')}</section>
    <section class="f3 f3-me"><h6>Sua análise</h6>
