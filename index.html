@@ -1729,6 +1729,9 @@ body:not(.out){zoom:var(--z)}
 .imp-last{font-size:12px;color:var(--muted);margin:10px 0 14px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.imp-last b{font-weight:600;color:var(--ink)}.imp-last a{color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}.imp-last a:hover{color:var(--ink)}
 .adm-g2{grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr)}@media(max-width:900px){.adm-g2{grid-template-columns:1fr}}
 .imp-box{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}.imp-box>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2)}.imp-box span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.imp-box b{font-size:14.5px}.imp-box b.nd{font-weight:500;color:var(--muted)}.imp-box small{font-size:12px;color:var(--muted)}@media(max-width:700px){.imp-box{grid-template-columns:1fr}}
+.imp-del{margin-left:auto}.del-box{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--crit) 35%,transparent);background:color-mix(in srgb,var(--crit) 7%,transparent);font-size:13.5px}.del-box small{display:block;margin-top:6px;font-size:12px;color:var(--muted);line-height:1.45}.del-box.vazio{border-color:var(--line-2);background:var(--surface-2)}
+.del-go{background:var(--crit)!important;border-color:var(--crit)!important;color:#fff!important}.del-go:disabled{opacity:.45;cursor:not-allowed}.del-tag{font-size:11px;font-weight:600;color:var(--crit);margin-left:4px}
+.cyt{display:flex!important;overflow-x:auto;scrollbar-width:thin}.cyt a{flex:1 1 0;min-width:72px}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2114,7 +2117,7 @@ function pgAdmin(){
    <div class="card"><div class="card-h"><h3>Importar planilhas</h3><a href="javascript:void 0" class="imp-hl" data-act="impHist">${ic('clock',13)} Ver histórico</a></div><div class="card-b">
      <p class="t-sub" style="margin-top:0">Planilha <b>Institucional</b> (uma linha por órgão) ou de <b>Iniciativas</b> (uma linha por entrega), para todos os órgãos ou para um órgão. A planilha mais nova atualiza os dados do SIPLAM; a análise dos monitores não muda. A de <b>Recebimento mensal</b> marca quem enviou o ciclo de ${MESESL[CUR-1].toLowerCase()}, com as datas e a ressalva de retorno.</p>
      <div class="imp-box">${[['inst','Institucional'],['ini','Iniciativas'],['rec','Recebimento mensal']].map(([t,l])=>{ const u=impUlt(t); return `<div><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
-     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impAll">${ic('db',14)} Importar planilha</button><button class="btn" data-act="impRec">${ic('send',14)} Recebimento mensal</button></div>`:''}</div></div>
+     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impAll">${ic('db',14)} Importar planilha</button><button class="btn" data-act="impRec">${ic('send',14)} Recebimento mensal</button><button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button></div>`:''}</div></div>
    <div class="card"><div class="card-h"><h3>Ciclo atual</h3></div><div class="card-b">
      <div class="fld"><label for="admCic">Mês analisado (${ANO})</label><select id="admCic" ${ges?'':'disabled'}>${mesOpt}</select></div>
      <div class="fld" style="margin-top:10px"><label for="admPrazo">Prazo da análise</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}" ${ges?'':'disabled'}></div>
@@ -3314,7 +3317,7 @@ function impMarca(tipo,cods,nome,res){ S.imp=S.imp||{}; const v={em:nowIso(),por
 const IMP_TIPO={inst:'Institucional',ini:'Iniciativas',rec:'Recebimento mensal'};
 function impHist(){ const L=(S.impLog||[]).slice().sort((a,b)=>b.em.localeCompare(a.em)||b.id-a.id);
   $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<h3>Histórico de importações</h3><p class="t-sub" style="margin-top:0">Cada planilha importada no GEMONIT, da mais recente para a mais antiga.</p>
-   <div class="tw" style="max-height:60vh;overflow:auto"><table class="imp-t imp-h"><thead><tr><th>Quando</th><th>Planilha</th><th>Órgãos</th><th>Resultado</th><th>Por</th></tr></thead><tbody>${L.map(x=>`<tr><td class="num" style="white-space:nowrap">${impQuando(x)}</td><td><b>${IMP_TIPO[x.tipo]||x.tipo}</b>${x.gerado?`<small>relatório do SIPLAM de ${fdate(x.gerado)}</small>`:''}${x.arq?`<small class="imp-arq" title="${esc(x.arq)}">${esc(x.arq)}</small>`:''}</td><td>${x.um?esc(x.um):x.n}</td><td>${esc(x.res||'—')}</td><td>${esc(x.por)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhuma importação registrada.</td></tr>'}</tbody></table></div>
+   <div class="tw" style="max-height:60vh;overflow:auto"><table class="imp-t imp-h"><thead><tr><th>Quando</th><th>Planilha</th><th>Órgãos</th><th>Resultado</th><th>Por</th></tr></thead><tbody>${L.map(x=>`<tr><td class="num" style="white-space:nowrap">${impQuando(x)}</td><td><b>${IMP_TIPO[x.tipo]||x.tipo}</b>${x.del?' <span class="del-tag">dados apagados</span>':''}${x.gerado?`<small>relatório do SIPLAM de ${fdate(x.gerado)}</small>`:''}${x.arq?`<small class="imp-arq" title="${esc(x.arq)}">${esc(x.arq)}</small>`:''}</td><td>${x.um?esc(x.um):x.n}</td><td>${esc(x.res||'—')}</td><td>${esc(x.por)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhuma importação registrada.</td></tr>'}</tbody></table></div>
    <div class="act" style="margin-top:14px"><button class="btn" data-act="mClose">Fechar</button></div>`;
   $('#modal').classList.add('show'); }
 function impUlt(tipo,cod){ const L=Object.entries(S.imp||{}).filter(([k])=>k.startsWith(tipo+':')&&(cod==null||k===`${tipo}:${cod}`)).map(([,v])=>v); if(!L.length) return null;
@@ -3370,6 +3373,39 @@ function recApply(res){
   $('#modal').classList.remove('show'); ui.imp.file=null; render(true); save();
   toast(`Recebimento de ${MESESL[CUR-1].toLowerCase()} importado: ${res.lista.length} órgão(s) atualizado(s). Ficou no histórico.`);
 }
+
+/* ===== apagar dados importados (só administradores e gerente) ===== */
+function delAlvo(){ const u=ui.del; const orgs=u.esc==='um'?[u.cod]:S.orgs.map(o=>o.cod); const os=new Set(orgs.map(Number));
+  if(u.tipo==='inst'){ const ks=Object.keys(S.txtImp||{}).filter(k=>k.startsWith('inst:')&&os.has(+k.split(':')[1])); const og=new Set(ks.map(k=>+k.split(':')[1])); return {orgs:[...og],txt:ks,n:ks.length,txtRes:`${ks.length} texto(s) institucional(is) de ${og.size} órgão(s)`}; }
+  if(u.tipo==='ini'){ const es=(S.extraE||[]).filter(e=>os.has(+e.org)); const cods=new Set(es.map(e=>e.cod)); const inis=new Set(es.map(e=>e.ini));
+    const outrosIni=new Set((S.extraE||[]).filter(e=>!os.has(+e.org)).map(e=>e.ini));
+    const ks=Object.keys(S.txtImp||{}).filter(k=>{ const p=k.split(':'); return (p[0]==='ent'&&cods.has(+p[1]))||(p[0]==='ini'&&inis.has(+p[1])&&!outrosIni.has(+p[1])); });
+    const og=new Set(es.map(e=>+e.org)); return {orgs:[...og],cods:[...cods],txt:ks,n:cods.size,txtRes:`${cods.size} entrega(s) e ${ks.length} texto(s) de ${og.size} órgão(s)`}; }
+  const L=orgs.filter(c=>{ const x=S.ciclos[CUR][c]; return x&&(x.env||x.sip||x.ressalva||x.dev||x.ree||x.rec); }); return {orgs:L,n:L.length,txtRes:`situação de envio de ${MESESL[CUR-1].toLowerCase()} de ${L.length} órgão(s)`}; }
+function openDel(){ if(!impGer()){ toast('Só administradores e o gerente apagam dados importados.'); return; } ui.del={tipo:ui.del?.tipo||'ini',esc:'todos',cod:S.orgs.slice().sort((a,b)=>a.sig.localeCompare(b.sig,'pt-BR'))[0].cod}; delModal(); }
+function delModal(){ const u=ui.del, a=delAlvo(); const orgs=S.orgs.slice().sort((x,y)=>x.sig.localeCompare(y.sig,'pt-BR'));
+  const seg=(act,cur,ops)=>`<div class="seg">${ops.map(([k,l])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}:${k}">${l}</button>`).join('')}</div>`;
+  $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<h3 style="color:var(--crit)">${ic('trash',18)} Apagar dados importados</h3>
+   <p class="t-sub" style="margin-top:0">Use para corrigir uma importação errada. Depois é só importar a planilha certa de novo.</p>
+   <div class="imp-op"><span>Planilha</span>${seg('delTipo',u.tipo,[['inst','Institucional'],['ini','Iniciativas'],['rec','Recebimento mensal']])}</div>
+   <div class="imp-op"><span>Órgãos</span>${seg('delEsc',u.esc,[['todos','Todos os órgãos'],['um','Um órgão']])}${u.esc==='um'?`<select id="delOrg">${orgs.map(o=>`<option value="${o.cod}" ${o.cod===u.cod?'selected':''}>${esc(o.sig)} · ${esc(o.nome)}</option>`).join('')}</select>`:''}</div>
+   <div class="del-box ${a.n?'':'vazio'}">${a.n?`<b>Vai ser apagado:</b> ${a.txtRes}.`:'Não há dados desta planilha para apagar com essa escolha.'}
+     <small>${u.tipo==='rec'?'Os órgãos voltam para "Aguardando envio" no ciclo atual. ':u.tipo==='ini'?'As entregas somem das telas de análise. ':'Os textos institucionais somem das telas de análise. '}As análises dos monitores (Está OK, Ajuste, comentários) <b>não</b> são apagadas: se a planilha for importada de novo, elas voltam a aparecer.</small></div>
+   ${a.n?`<div class="fld" style="margin-top:12px"><label for="delOk">Para confirmar, digite <b>APAGAR</b></label><input id="delOk" autocomplete="off" placeholder="APAGAR"></div>`:''}
+   <div class="act" style="margin-top:14px"><button class="btn" data-act="mClose">Cancelar</button>${a.n?`<button class="btn pri del-go" id="delGo" data-act="delApply" disabled>${ic('trash',14)} Apagar definitivamente</button>`:''}</div>`;
+  $('#modal').classList.add('show'); }
+function delApply(){ const u=ui.del, a=delAlvo(); if(!a.n||$('#delOk')?.value.trim().toUpperCase()!=='APAGAR') return;
+  const mm=MESESL[CUR-1].toLowerCase();
+  if(u.tipo==='inst'){ a.txt.forEach(k=>delete S.txtImp[k]); }
+  if(u.tipo==='ini'){ const cs=new Set(a.cods); a.txt.forEach(k=>delete S.txtImp[k]); a.cods.forEach(c=>delete S.prevImp[c]);
+    S.extraE=(S.extraE||[]).filter(e=>!cs.has(e.cod)); for(let i=E.length-1;i>=0;i--) if(cs.has(E[i].cod)) E.splice(i,1); a.cods.forEach(c=>delete EBY[c]); Object.keys(EBO).forEach(o=>{ EBO[o]=EBO[o].filter(e=>!cs.has(e.cod)); if(!EBO[o].length) delete EBO[o]; }); }
+  if(u.tipo==='rec'){ a.orgs.forEach(c=>{ const x=S.ciclos[CUR][c]; S.ciclos[CUR][c]={...CIC_DEF(),da:x.da,inst:x.inst,obs:x.obs,instObs:x.instObs}; }); }
+  a.orgs.forEach(c=>{ delete S.imp?.[`${u.tipo}:${c}`]; audit(u.tipo==='rec'?'ciclo':'orgao',u.tipo==='rec'?`${CUR}:${c}`:c,`${OB[c].sig} · ${u.tipo==='rec'?'ciclo de '+mm:IMP_TIPO[u.tipo].toLowerCase()}`,'Exclusão',[{campo:`Dados da planilha ${IMP_TIPO[u.tipo]}`,de:'importados',para:'apagados'}],c); });
+  S.impLog=S.impLog||[]; S.impLog.push({id:nid(),org:+a.orgs[0],tipo:u.tipo,em:nowIso(),por:S.user,arq:'',gerado:'',n:a.orgs.length,um:a.orgs.length===1?OB[a.orgs[0]].sig:'',res:'Apagado: '+a.txtRes,del:true});
+  index(); $('#modal').classList.remove('show'); render(true); save(); toast(`Dados apagados: ${a.txtRes}. Ficou no histórico de importações.`); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-act^="delTipo:"],[data-act^="delEsc:"]'); if(!b||!ui.del) return; e.stopImmediatePropagation(); const [k,v]=b.dataset.act.split(':'); if(k==='delTipo') ui.del.tipo=v; else ui.del.esc=v; delModal(); },true);
+document.addEventListener('change',e=>{ if(e.target.id==='delOrg'&&ui.del){ ui.del.cod=+e.target.value; delModal(); } });
+document.addEventListener('input',e=>{ if(e.target.id==='delOk'){ const g=$('#delGo'); if(g) g.disabled=e.target.value.trim().toUpperCase()!=='APAGAR'; } });
 
 /* ===== Anexos (imagens, PDF, documentos) ===== */
 let ANX={};
@@ -3579,7 +3615,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]'); if(!a) return;
   const [act,...args]=a.dataset.act.split(':'); const p1=args[0], p2=args[1];
   const A={
-    pal:()=>openPal(), hRev:()=>revertH(p1), impAll:()=>openImport(null), impRec:()=>{ openImport(null); ui.imp.tipo='rec'; impModal(); }, impHist:()=>impHist(), logout:()=>confirmBox('Sair do sistema?','Você voltará para a tela de login.','Sair',logout),
+    pal:()=>openPal(), hRev:()=>revertH(p1), impAll:()=>openImport(null), impRec:()=>{ openImport(null); ui.imp.tipo='rec'; impModal(); }, impHist:()=>impHist(), impDel:()=>openDel(), delApply:()=>delApply(), logout:()=>confirmBox('Sair do sistema?','Você voltará para a tela de login.','Sair',logout),
     resetData:()=>confirmBox('Restaurar dados de demonstração?','As alterações feitas neste navegador serão descartadas.','Restaurar',()=>{ const ss=S.sess, us=S.user; S=fresh(); S.sess=ss; S.user=us; index(); save(); syncTop(); render(); toast('Dados restaurados.'); }),
     side:()=>{ const m=document.documentElement.classList.toggle('side-min'); try{localStorage.setItem('gemonit-menu',m?'min':'');}catch(e){} },
     theme:()=>{ applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'); if(parse().base==='painel') render(true); },
