@@ -1727,6 +1727,9 @@ body:not(.out){zoom:var(--z)}
 .env-res{display:block;margin-top:4px;font-size:11.5px;line-height:1.35;color:var(--muted);max-width:340px}
 .upd{display:block;margin-top:6px;font-size:12px;color:var(--muted);font-weight:400;opacity:.85}.upd-i{margin-left:6px;font-size:12px;color:var(--muted);opacity:.85}
 .imp-last{font-size:12px;color:var(--muted);margin:10px 0 14px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.imp-last b{font-weight:600;color:var(--ink)}.imp-last a{color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}.imp-last a:hover{color:var(--ink)}
+.adm-g2{grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr)}@media(max-width:900px){.adm-g2{grid-template-columns:1fr}}
+.imp-box{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}.imp-box>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2)}.imp-box span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.imp-box b{font-size:14.5px}.imp-box b.nd{font-weight:500;color:var(--muted)}.imp-box small{font-size:12px;color:var(--muted)}@media(max-width:700px){.imp-box{grid-template-columns:1fr}}
+.imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
 .pen-hd{display:flex;flex-direction:column;gap:2px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}.pen-hd small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.pen-hd b{font-size:15px;line-height:1.35}.pen-hd span{font-size:12.5px;color:var(--muted)}
@@ -2107,18 +2110,16 @@ function pgAdmin(){
     <td>${adm?`<select data-mb="${esc(m.usuario)}" data-k="papel">${Object.entries(PAPEIS).map(([k,l])=>`<option value="${k}" ${m.papel===k?'selected':''}>${l}</option>`).join('')}</select>`:PAPEIS[m.papel]}</td>
     <td>${adm?`<input data-mb="${esc(m.usuario)}" data-k="apelido" value="${esc(m.apelido||'')}" placeholder="${m.papel==='monitor'?'Obrigatório':'—'}">`:esc(m.apelido||'—')}</td>
     <td>${adm?`<label class="chk"><input type="checkbox" data-mb="${esc(m.usuario)}" data-k="ativo" ${m.ativo?'checked':''}> Ativo</label>`:(m.ativo?'Ativo':'Inativo')}</td></tr>`).join('');
-  page(`<div class="adm-g">
+  page(`<div class="adm-g adm-g2">
+   <div class="card"><div class="card-h"><h3>Importar planilhas</h3><a href="javascript:void 0" class="imp-hl" data-act="impHist">${ic('clock',13)} Ver histórico</a></div><div class="card-b">
+     <p class="t-sub" style="margin-top:0">Planilha <b>Institucional</b> (uma linha por órgão) ou de <b>Iniciativas</b> (uma linha por entrega), para todos os órgãos ou para um órgão. A planilha mais nova atualiza os dados do SIPLAM; a análise dos monitores não muda. A de <b>Recebimento mensal</b> marca quem enviou o ciclo de ${MESESL[CUR-1].toLowerCase()}, com as datas e a ressalva de retorno.</p>
+     <div class="imp-box">${[['inst','Institucional'],['ini','Iniciativas'],['rec','Recebimento mensal']].map(([t,l])=>{ const u=impUlt(t); return `<div><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
+     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impAll">${ic('db',14)} Importar planilha</button><button class="btn" data-act="impRec">${ic('send',14)} Recebimento mensal</button></div>`:''}</div></div>
    <div class="card"><div class="card-h"><h3>Ciclo atual</h3></div><div class="card-b">
-     <p class="t-sub" style="margin-top:0">Mês que está sendo analisado. Ao avançar o ciclo, as análises começam do zero e as do mês anterior ficam disponíveis para reaproveitar.</p>
-     <div class="fgrid"><div class="fld"><label for="admCic">Mês analisado (${ANO})</label><select id="admCic" ${ges?'':'disabled'}>${mesOpt}</select></div>
-     <div class="fld"><label for="admPrazo">Prazo da análise</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}" ${ges?'':'disabled'}></div></div>
-     ${ges?`<div class="act" style="margin-top:12px"><button class="btn pri" data-act="admCfg">Salvar ciclo</button></div>`:''}</div></div>
-   <div class="card"><div class="card-h"><h3>Importar planilhas</h3></div><div class="card-b">
-     <p class="t-sub" style="margin-top:0">Planilha <b>Institucional</b> (uma linha por órgão) ou de <b>Iniciativas</b> (uma linha por entrega), para todos os órgãos ou para um órgão. A planilha mais nova atualiza os dados do SIPLAM; a análise dos monitores não muda.</p>
-     <p class="t-sub">Planilha de <b>Recebimento mensal</b> (Proposta Mensal de Monitoramento): marca quem enviou o ciclo de ${MESESL[CUR-1].toLowerCase()}, com as datas de envio, devolutiva e a ressalva de retorno.</p>
-     <p class="imp-last">${ic('clock',12)} Última importação: ${[['inst','institucional'],['ini','iniciativas'],['rec','recebimento']].map(([t,l])=>{ const u=impUlt(t); return `${l} <b>${u?fdate(u.em).slice(0,5):'—'}</b>`; }).join(' · ')} · <a href="javascript:void 0" data-act="impHist">ver histórico</a></p>
-     <div class="adm-k"><div><b>${nf0.format(E.length)}</b><small>entregas no sistema</small></div><div><b>${nf0.format(new Set(E.map(e=>e.org)).size)}</b><small>órgãos com entregas</small></div></div>
-     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impAll">${ic('db',14)} Importar planilha</button><button class="btn" data-act="impRec">${ic('send',14)} Recebimento mensal</button></div>`:''}</div></div></div>
+     <div class="fld"><label for="admCic">Mês analisado (${ANO})</label><select id="admCic" ${ges?'':'disabled'}>${mesOpt}</select></div>
+     <div class="fld" style="margin-top:10px"><label for="admPrazo">Prazo da análise</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}" ${ges?'':'disabled'}></div>
+     ${ges?`<div class="act" style="margin-top:12px"><button class="btn pri sm" data-act="admCfg">Salvar ciclo</button></div>`:''}
+     <p class="t-sub" style="margin:10px 0 0;font-size:12px">Ao avançar o ciclo, as análises começam do zero e as do mês anterior ficam para reaproveitar.</p></div></div></div>
    <div class="card"><div class="card-h"><h3>Contexto da IA de pré-análise</h3><small class="t-sub">Vale para todas as pré-análises, de todos os monitores.</small></div><div class="card-b">
      <p class="t-sub" style="margin-top:0">Escreva o que a IA precisa saber para analisar como a equipe: critérios da Gerência, o que costuma ser motivo de ajuste, termos do PPA, o tom da devolutiva. Ela lê este texto antes de cada pré-análise.</p>
      <div class="fld"><label for="admIa">Orientações para a IA</label><textarea id="admIa" rows="9" maxlength="8000" ${ges?'':'disabled'} placeholder="Ex.: Considere que o resultado da entrega deve citar o que foi feito no mês, onde e para quem. Textos que só repetem o nome da entrega precisam de ajuste. Na sugestão ao órgão, use tom cordial e direto, sem jargão.">${esc(ADM.iaDraft??IA_CTX.texto)}</textarea></div>
@@ -3085,7 +3086,7 @@ const ETAPAS=[['aguardando','Aguardando envio','clock','O órgão ainda não env
 function pgEnvios(){
   const f=ui.env||(ui.env={et:'',mine:!isGer(),mon:''}); if(isGer()) f.mine=false;
   const ulR=impUlt('rec');
-  setHead('Envios e devolutivas',`Acompanhe em que ponto cada órgão está no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: quem enviou, quem recebeu devolutiva com ajustes, quem reenviou e quem foi devolvido sem ajuste, com as datas.${ulR?`<span class="upd">Recebimento atualizado em ${fdate(ulR.em).slice(0,5)}</span>`:''}`,'');
+  setHead('Envios e devolutivas',`Acompanhe em que ponto cada órgão está no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: quem enviou, quem recebeu devolutiva com ajustes, quem reenviou e quem foi devolvido sem ajuste, com as datas.${ulR?`<span class="upd">${ic('clock',12)} Recebimento atualizado em ${impQuando(ulR)} por ${esc(ulR.por)}</span>`:''}`,'');
   const base=S.orgs.filter(o=>S.ciclos[S.cyc][o.cod]?.st!=='encerrado'&&(!f.mine||canEdit(o.cod))&&(!f.mon||o.mon===f.mon));
   const rows=base.map(o=>({o,...marcos(o.cod)}));
   const n=k=>rows.filter(r=>r.st===k).length;
