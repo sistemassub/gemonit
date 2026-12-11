@@ -1724,6 +1724,9 @@ body:not(.out){zoom:var(--z)}
 @media(max-width:640px){.f3-t{grid-template-columns:1fr}.f3-t dt{border-bottom:0;padding-bottom:0}}
 .imp-op{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.imp-op>span{font-size:12.5px;font-weight:600;color:var(--muted);min-width:120px}.imp-op select{flex:1;min-width:220px}
 .imp-t{width:100%;border-collapse:collapse;font-size:13px}.imp-t th,.imp-t td{padding:6px 8px;border-bottom:1px solid var(--line-2);text-align:left}.imp-t .r{text-align:right}
+.srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
+.pen-hd{display:flex;flex-direction:column;gap:2px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}.pen-hd small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.pen-hd b{font-size:15px;line-height:1.35}.pen-hd span{font-size:12.5px;color:var(--muted)}
+.pv-hd .pen-hd{margin:0}.pv-l{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pv-it{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);cursor:pointer;font:inherit;color:inherit}.pv-it:hover{border-color:var(--ink)}.pv-it.done{opacity:.6}.pv-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pv-t b{font-size:13.5px}.pv-t small{font-size:12px;color:var(--muted)}
 .lg-load{color:#fff;opacity:.8;font-size:14px;text-align:center;margin-top:40vh}
 </style>
 </head>
@@ -1801,7 +1804,7 @@ S=load(); S.ck=S.ck||{}; S.txtImp=S.txtImp||{}; S.prevImp=S.prevImp||{}; S.extra
 function addExtraE(x){ if(EBY[x.cod]){ const o=EBY[x.cod]; Object.assign(o,x); const f=o.fis.slice(0,CUR); o.fisAc=o.acum==='S'?f.reduce((s,v)=>s+v,0):Math.max(0,...f); o.fisOut=o.fis[CUR-1]||0; return; } const e={...x}; e.fisAc=e.acum==='S'?e.fis.reduce((s,v)=>s+v,0):Math.max(0,...e.fis); e.fisOut=e.fis[CUR-1]||0; E.push(e); EBY[e.cod]=e; (EBO[e.org]=EBO[e.org]||[]).push(e); }
 S.extraE.forEach(addExtraE);
 let OB={};
-function index(){ OB=Object.fromEntries(S.orgs.map(o=>[o.cod,o])); S.orgs.forEach(o=>o.nent=(EBO[o.cod]||[]).length); S.H.forEach(h=>{ if(h.org==null) h.org=orgOf(h); }); }
+function index(){ OB=Object.fromEntries(S.orgs.map(o=>[o.cod,o])); SERV_M=new Map(); S.orgs.forEach(o=>o.nent=anEnts(EBO[o.cod]).length); S.H.forEach(h=>{ if(h.org==null) h.org=orgOf(h); }); }
 const ui={meus:{sit:''},ws:{tab:'analise',f:'todas',q:''},ciclo:{mine:true,sit:'',q:''},dash:{mon:'',eixo:''},pen:{view:'lista',tipo:'',crit:'',st:'abertas',mon:'',org:'',q:''},rev:{cat:'',st:'',mon:'',q:''},his:{user:'',ent:'',acao:'',q:'',tab:'mes',view:'mes',m:0,mine:null,mon:'',org:''}};
 
 /* ============================================================
@@ -1862,7 +1865,7 @@ function anOf(cod){ return S.an[cod]; }
 function anStatus(cod){ const a=S.an[cod]; if(!a) return S.drafts[cod]?'andamento':'nao'; return a.fin?'concluida':'andamento'; }
 function orgPct(cod,m=S.cyc){
   const c=S.ciclos[m]?.[cod]; const n=OB[cod]?.nent||0;
-  if(m===CUR){ if(!n) return c&&c.st==='recebido'?100:0; return 100*(EBO[cod]||[]).filter(e=>anStatus(e.cod)==='concluida').length/n; }
+  if(m===CUR){ if(!n) return c&&c.st==='recebido'?100:0; return 100*anEnts(EBO[cod]).filter(e=>anStatus(e.cod)==='concluida').length/n; }
   if(!c) return 0; return {recebido:100,reanalise:85,devolvido:70+(cod%25),analise:25+(cod%40),aguardando:0,encerrado:100}[c.st];
 }
 function alertas(e){ const r=[]; if(e.saldo>0) r.push(['Saldo a distribuir','warn']); if(e.fisAc===0&&e.liq>0) r.push(['Liquidado sem físico','crit']); else if(e.fisAc===0&&e.stm!=='CONCLUÍDO') r.push(['Sem execução','crit']); return r; }
@@ -1889,7 +1892,7 @@ const ENT_L={ciclo:'Ciclo do órgão',analise:'Análise de entrega',pendencia:'P
 /* próximo passo sugerido para cada órgão da carteira */
 function proximoPasso(o){
   const c=S.ciclos[S.cyc][o.cod]; if(!c||c.st==='encerrado') return null;
-  const ents=EBO[o.cod]||[]; const pend=ents.filter(e=>anStatus(e.cod)!=='concluida').length; const aj=ents.filter(e=>S.an[e.cod]?.aj).length;
+  const ents=anEnts(EBO[o.cod]); const pend=ents.filter(e=>anStatus(e.cod)!=='concluida').length; const aj=ents.filter(e=>S.an[e.cod]?.aj).length;
   if(c.st==='aguardando') return {k:'gray',ic:'mail',t:`Cobrar o envio de ${o.sig}`,d:`Ponto focal: ${o.focal}`,b:'Registrar contato',act:`newInt:${o.cod}`,ord:3};
   if((c.st==='analise'||c.st==='reanalise')&&pend>0) return {k:'info',ic:'edit',t:`Analisar ${pend} entrega${pend>1?'s':''} de ${o.sig}`,d:c.st==='reanalise'?'Órgão reenviou após ajustes':`${ents.length-pend} de ${ents.length} concluídas`,b:'Analisar',go:`#analise-${o.cod}`,ord:1};
   if((c.st==='analise'||c.st==='reanalise')&&pend===0) return {k:aj?'warn':'ok',ic:aj?'send':'check',t:aj?`Enviar devolutiva para ${o.sig}`:`Concluir ${o.sig}`,d:aj?`${aj} entrega(s) com ajuste solicitado`:'Todas as entregas analisadas, sem ajustes',b:aj?'Gerar devolutiva':'Marcar como recebido',act:aj?`devol:${o.cod}`:`setSit:${o.cod}:recebido`,ord:0};
@@ -2212,6 +2215,7 @@ function setHead(t,sub,crumbs){ $('#ptitle').closest('.phead')?.classList.remove
 const page=h=>{ $('#pagebox').innerHTML=h; };
 function parse(){ const r=(location.hash||'').slice(1)||(isGer()?'painel':'meus'); const p=r.split('-'); return {r,base:p[0],a:+p[1]||0}; }
 function render(keep){
+  SERV_M=new Map();
   if(!S.sess){ loginScreen(); return; }
   const y=window.scrollY; const {r,base,a}=parse(); renderNav(r);
   const P={meus:pgMeus,consulta:pgConsulta,orgao:()=>pgOrg(a),painel:pgDash,pendencias:pgPen,equipe:pgTeam,melhorias:pgMel,historico:pgHist,analise:()=>pgAnalise(a),ciclos:()=>pgCiclos(a),envios:pgEnvios,admin:pgAdmin,monitor:()=>pgMonitor(a)};
@@ -2229,7 +2233,7 @@ const orgOpts=()=>(isGer()?S.orgs:myOrgs()).slice().sort((a,b)=>a.sig.localeComp
 /* ============================================================
    6. CARDS DE ÓRGÃOS — Meus órgãos e Consulta geral
    ============================================================ */
-function stepsOf(cod){ const s=INST_F.map(f=>'i:'+f.id); iniciativas(cod).forEach(g=>{ INI_F.forEach(f=>s.push(`n:${g.ini}:${f.id}`)); g.ents.forEach(e=>s.push(e.cod)); }); return s; }
+function stepsOf(cod){ const s=INST_F.map(f=>'i:'+f.id); iniciativas(cod).forEach(g=>{ INI_F.forEach(f=>s.push(`n:${g.ini}:${f.id}`)); g.an.forEach(e=>s.push(e.cod)); }); return s; }
 function stepState(cod,k){ if(typeof k==='number'){ const a=S.an[k]; return a&&a.fin?(a.aj?'aj':'ok'):''; } const p=k.split(':'); return ckGet(p[0]==='i'?ckKey('inst',cod,p[1]):ckKey('ini',+p[1],p[2])).dec||''; }
 function progOrg(cod){ const st=stepsOf(cod).map(k=>stepState(cod,k)); return {n:st.length,ok:st.filter(x=>x==='ok').length,aj:st.filter(x=>x==='aj').length,done:st.filter(x=>x).length}; }
 function nextAction(o){
@@ -2348,7 +2352,7 @@ function pgAnalise(cod){
   const o=OB[cod], c=cy[cod]||{}, ro=!canEdit(cod), pr=progOrg(cod), pct=Math.round(100*pr.done/Math.max(1,pr.n));
   const gs=iniciativas(cod); const ins=nivelStatus('inst',cod);
   let sec=ui.asec; if(sec!=='inst'&&!gs.some(g=>String(g.ini)===String(sec))) sec='inst'; ui.asec=sec;
-  const gst=g=>{ const ns=nivelStatus('ini',g.ini); return {d:ns.d+g.ents.filter(e=>S.an[e.cod]?.fin).length,n:INI_F.length+g.ents.length,aj:ns.aj+g.ents.filter(e=>S.an[e.cod]?.aj).length}; };
+  const gst=g=>{ const ns=nivelStatus('ini',g.ini); return {d:ns.d+g.an.filter(e=>S.an[e.cod]?.fin).length,n:INI_F.length+g.an.length,aj:ns.aj+g.an.filter(e=>S.an[e.cod]?.aj).length}; };
   setHead('Análise','',`<a href="#analise">${isGer()?'Análise da equipe':'Seus órgãos'}</a> › ${esc(OB[cod].sig)}`);
   $('#ptitle').closest('.phead')?.classList.add('ph-min');
   const opts=(isGer()?S.orgs:S.orgs).slice().sort((a,b)=>a.sig.localeCompare(b.sig));
@@ -2406,12 +2410,12 @@ function iniResumo(g){ const e0=g.ents[0]||{}; const P=g.ents.map(e=>({e,p:previ
     <div><b>${dot?Math.round(100*liq/dot)+'%':liq?brlC(liq):'—'}</b><small>${dot?`liquidado (${brlC(liq)} de ${brlC(dot)})`:liq?'liquidado':'sem dotação importada'}</small></div></div></div>`; }
 function secIni(cod,g,ro){
   if(!g) return '<div class="card sec"><div class="empty">Sem iniciativas.</div></div>';
-  const ns=nivelStatus('ini',g.ini); const fin=g.ents.filter(e=>S.an[e.cod]?.fin).length;
-  return `<div class="card sec">${secHead(`Iniciativa ${g.ini}`,esc(g.nome),ns.d+fin,INI_F.length+g.ents.length,ro?'':`<button class="btn sm" data-act="imp:${cod}:${g.ini}">${ic('db',13)} Importar planilha</button>`)}
+  const ns=nivelStatus('ini',g.ini); const fin=g.an.filter(e=>S.an[e.cod]?.fin).length;
+  return `<div class="card sec">${secHead(`Iniciativa ${g.ini}`,esc(g.nome),ns.d+fin,INI_F.length+g.an.length,ro?'':`<button class="btn sm" data-act="imp:${cod}:${g.ini}">${ic('db',13)} Importar planilha</button>`)}
     ${iniResumo(g)}
     ${(()=>{ const tree=arvore(g.ents); const temPai=tree.some(t=>t.filhos.length);
-      if(!temPai) return `<div class="sub-l">Entregas · ${fin} de ${g.ents.length} finalizadas</div><div class="alist">${g.ents.map(e=>entRow(e,ro)).join('')}</div>`;
-      return `<div class="sub-l">Entregas · ${fin} de ${g.ents.length} finalizadas</div>${tree.map(t=>t.filhos.length?`<div class="gst-box"><div class="gst-h">${ic('ent',14)} <b>Entrega de gestão</b><small>${t.e.liq||previsto(t.e).dot?`Concentra a execução financeira (${p0(t.e)}). `:''}Os itens abaixo são serviços vinculados a ela.</small></div>
+      if(!temPai) return `<div class="sub-l">Entregas · ${fin} de ${g.an.length} finalizadas${g.an.length<g.ents.length?` <small class="t-sub">· ${g.ents.length-g.an.length} serviço(s) vinculado(s) sem análise própria</small>`:''}</div><div class="alist">${g.ents.map(e=>entRow(e,ro)).join('')}</div>`;
+      return `<div class="sub-l">Entregas · ${fin} de ${g.an.length} finalizadas${g.an.length<g.ents.length?` <small class="t-sub">· ${g.ents.length-g.an.length} serviço(s) vinculado(s) sem análise própria</small>`:''}</div>${tree.map(t=>t.filhos.length?`<div class="gst-box"><div class="gst-h">${ic('ent',14)} <b>Entrega de gestão</b><small>${t.e.liq||previsto(t.e).dot?`Concentra a execução financeira (${p0(t.e)}). `:''}Os itens abaixo são serviços vinculados a ela.</small></div>
         <div class="alist">${entRow(t.e,ro)}</div>
         <div class="gst-l"><div class="gst-lh">↳ Serviços vinculados · ${t.filhos.length}</div><div class="alist">${t.filhos.map(e=>entRow(e,ro)).join('')}</div></div></div>`:`<div class="alist" style="margin-bottom:12px">${entRow(t.e,ro)}</div>`).join('')}`; })()}
     <div class="sub-l">Resultado / impacto e observações da iniciativa</div>
@@ -2449,7 +2453,7 @@ function instSit(cod,ro){ const c=S.ciclos[S.cyc][cod]||{}; const opts=[['Comple
 function iniTab(cod,ro){
   const gs=iniciativas(cod); if(!gs.length) return `<div class="empty">Este órgão não tem iniciativas com entregas no PPA. A análise é só institucional.</div>`;
   const cur=gs.find(g=>g.ini===ui.iniSel)||gs[0]; ui.iniSel=cur.ini;
-  const st=g=>{ const ns=nivelStatus('ini',g.ini); const d=ns.d+g.ents.filter(e=>S.an[e.cod]?.fin).length, n=INI_F.length+g.ents.length; return {d,n,aj:ns.aj+g.ents.filter(e=>S.an[e.cod]?.aj).length}; };
+  const st=g=>{ const ns=nivelStatus('ini',g.ini); const d=ns.d+g.an.filter(e=>S.an[e.cod]?.fin).length, n=INI_F.length+g.an.length; return {d,n,aj:ns.aj+g.an.filter(e=>S.an[e.cod]?.aj).length}; };
   const s=st(cur); const qk=`${S.cyc}|${cod}|ini|${cur.ini}`;
   const qrows=cur.ents.map(e=>{ const p=previsto(e); const pm=(p.meta?Math.round(100*e.fisAc/(p.meta||1)):(e.fisAc>0?100:0)), pl=p.dot?Math.round(100*e.liq/p.dot):null; const a=S.an[e.cod]||{};
     return `<article class="qe"><header><span class="mono">${e.sip||e.cod} · ${esc((e.stm||'').toLowerCase())}</span><b title="${esc(e.nome)}">${esc(e.nome)}</b></header>
@@ -2576,12 +2580,17 @@ const X_OCULTO=/^(LOCALIDADES?|REGIAO LOCALIDADE|REGIÃO LOCALIDADE|ESTIMADO PPA
 function arvore(ents){ const set=new Set(ents.map(e=>e.cod)); let pais=ents.filter(e=>!(e.pai&&set.has(e.pai)));
   if(!ents.some(e=>e.pai&&set.has(e.pai))){ const gs=gestaoDe(ents); if(gs) return [{e:gs,filhos:ents.filter(e=>e!==gs)}]; return ents.map(e=>({e,filhos:[]})); }
   return pais.map(p=>({e:p,filhos:ents.filter(e=>e.pai===p.cod)})); }
+let SERV_M=new Map();
+function isServ(e){ if(!e) return false; if(SERV_M.has(e.cod)) return SERV_M.get(e.cod); const g=paiDe(e); const v=!!g&&g!==e; SERV_M.set(e.cod,v); return v; }
+const anEnts=l=>(l||[]).filter(e=>!isServ(e));
 function paiDe(e){ if(e.pai&&EBY[e.pai]) return EBY[e.pai]; if(E.some(x=>x.pai===e.cod&&x.org===e.org)) return e; return gestaoDe(E.filter(x=>x.ini===e.ini&&x.org===e.org)); }
 function gestaoDe(ents){ if(!ents||ents.length<2) return null; return ents.find(e=>semAcento(String(e.cls||'')).toUpperCase().trim()==='GESTAO')||null; }
 const p0=e=>{ const d=previsto(e).dot; return d?`${brlC(e.liq)} de ${brlC(d)} liquidado`:`${brlC(e.liq)} liquidado`; };
 function entRow(e,ro){
   const a=S.an[e.cod]||{}; const dec=a.fin?(a.aj?'aj':'ok'):''; const open=ui.openKey===e.cod; const p=previsto(e); const pm=(p.meta?Math.round(100*e.fisAc/(p.meta||1)):(e.fisAc>0?100:0));
   const parts=entParts(e);
+  if(isServ(e)) return `<div class="arow erow srv ${open?'open':''}" data-open="${e.cod}"><span class="st st-na"></span><div class="amain"><span class="aname"><span class="mono">${e.sip||e.cod}</span> ${esc(e.nome)}</span></div><span class="srv-tag">Sem análise própria</span></div>
+  ${open?entDet(e,a,dec,ro):''}`;
   return `<div class="arow erow ${open?'open':''} ${dec}" data-open="${e.cod}">${sDot(dec)}<div class="amain"><span class="aname"><span class="mono">${e.sip||e.cod}</span> ${esc(e.nome)}</span>${iaChip(String(e.cod))}
 </div>${decBtns(`data-edec2="${e.cod}" data-v`,dec,ro)}</div>
   ${open?entDet(e,a,dec,ro):''}`;
@@ -2604,6 +2613,12 @@ function entDet(e,a,dec,ro){
   const finTxt=p.dot?{v:brlC(e.liq),s:`liquidado de ${brlC(p.dot)} de dotação`,pct:pl}
     :e.liq>0?{v:brlC(e.liq),s:'liquidado · dotação própria não informada'}
     :gs&&gs!==e?{v:'R$ 0',s:`próprio · o financeiro está na entrega ${gs.sip||gs.cod} (${p0(gs)})`}:{v:'R$ 0',s:'sem dotação própria'};
+  if(gs&&gs!==e) return `<div class="adet ficha3">
+   <section class="f3"><h6>Resultado das entregas/ações <small>texto do órgão no SIPLAM</small></h6>
+     <div class="f3-txt">${txt?esc(txt):'<span class="t-sub">Sem texto. Importe a planilha do órgão.</span>'}</div>
+     <p class="t-sub" style="margin:10px 0 0;font-size:12.5px">${ic('info',13)} Serviço vinculado à entrega de gestão <b>${gs.sip||gs.cod}</b>. Os números, a descrição analítica e a análise ficam na entrega de gestão.</p>
+   </section>
+  </div>`;
   return `<div class="adet ficha3">
    <section class="f3"><h6>Números até ${MESESL[S.cyc-1].toLowerCase()}</h6>
      <div class="f3-k">
@@ -2630,7 +2645,7 @@ function entDet(e,a,dec,ro){
        <div class="fgroup"><label>Análise qualitativa <small>${dec==='aj'?'vai para a devolutiva':'sobre o texto'}</small></label><textarea ${dis} data-ef="${e.cod}|ql" placeholder="O texto atende? O que falta?">${esc(a.ql||'')}</textarea></div>
        <div class="fgroup"><label>Análise quantitativa <small>sobre os números</small></label><textarea ${dis} data-ef="${e.cod}|qt" placeholder="Ex.: realizado abaixo da meta sem justificativa; saldo a distribuir.">${esc(a.qt||'')}</textarea></div>
      </div>
-     <div class="fdone"><span>Decisão:</span>${decBtns(`data-edec2="${e.cod}" data-v`,dec,ro)}${ro?'':`<button type="button" class="btn ghost sm" data-act="newPen:${e.org}:${e.cod}">${ic('risk',13)} Registrar pendência</button>`}</div>
+     <div class="fdone"><span>Decisão:</span>${decBtns(`data-edec2="${e.cod}" data-v`,dec,ro)}${ro?'':`<button type="button" class="btn ghost sm" data-act="newPen:${e.org}:${e.cod}">${ic('risk',13)} Registrar pendência</button>`}${penBtnVer(e)}</div>
    </section>
   </div>`;
 }
@@ -2783,7 +2798,7 @@ function previsto(e){ return S.prevImp?.[e.cod]||{meta:0,dot:0,est:0,nd:true}; }
 function entTexto(e){ return S.txtImp?.['ent:'+e.cod]??''; }
 function instTexto(o,fid){ return S.txtImp?.[`inst:${o.cod}:${fid}`]??''; }
 function iniTexto(ini,fid){ return S.txtImp?.[`ini:${ini}:${fid}`]??''; }
-function iniciativas(cod){ const g=[]; (EBO[cod]||[]).forEach(e=>{ let x=g.find(y=>y.ini===e.ini); if(!x){ x={ini:e.ini,nome:e.inome,ents:[]}; g.push(x);} x.ents.push(e); }); return g; }
+function iniciativas(cod){ const g=[]; (EBO[cod]||[]).forEach(e=>{ let x=g.find(y=>y.ini===e.ini); if(!x){ x={ini:e.ini,nome:e.inome,ents:[]}; g.push(x);} x.ents.push(e); }); g.forEach(x=>x.an=anEnts(x.ents)); return g; }
 
 /* --- estado dos campos (institucional e iniciativa) --- */
 const ckKey=(nivel,ref,fid)=>`${nivel}|${ref}|${fid}`;
@@ -2831,7 +2846,7 @@ function devolutiva(cod){
   const instAj=INST_F.map(f=>({f,s:ckGet(ckKey('inst',cod,f.id))})).filter(x=>x.s.dec==='aj');
   const iniAj=groups.map(g=>({g,l:INI_F.map(f=>({f,s:ckGet(ckKey('ini',g.ini,f.id))})).filter(x=>x.s.dec==='aj')})).filter(x=>x.l.length);
   const ents=(EBO[cod]||[]).filter(e=>S.an[e.cod]?.aj);
-  const pend=(EBO[cod]||[]).filter(e=>anStatus(e.cod)!=='concluida').length; const insS=nivelStatus('inst',cod);
+  const pend=anEnts(EBO[cod]).filter(e=>anStatus(e.cod)!=='concluida').length; const insS=nivelStatus('inst',cod);
   let nT=0; const T=t=>`\n${++nT}. ${t}\n`;
   let txt=`Prezado(a) ${o.focal},\n\nConcluímos a análise do monitoramento de ${MESESL[S.cyc-1].toLowerCase()}/2026 da ${o.sig} no SIPLAM. Solicitamos os ajustes abaixo:\n`;
   if(instAj.length){ txt+=T('DESCRIÇÃO ANALÍTICA INSTITUCIONAL'); instAj.forEach(x=>{ txt+=`• ${x.f.t}: ${x.s.com||pedido(x.f.ck)}\n`; }); }
@@ -2863,12 +2878,12 @@ function svgStackCols(series){
 function pgDash(){
   setHead('Painel gerencial',`Visão da gerência · ciclo de ${MESESL[S.cyc-1].toLowerCase()}/2026`);
   const f=ui.dash; const os=S.orgs.filter(o=>(!f.mon||o.mon===f.mon)); const cy=S.ciclos[S.cyc];
-  const ativos=os.filter(o=>cy[o.cod]?.st!=='encerrado'); const ents=os.flatMap(o=>EBO[o.cod]||[]);
+  const ativos=os.filter(o=>cy[o.cod]?.st!=='encerrado'); const ents=anEnts(os.flatMap(o=>EBO[o.cod]||[]));
   const env=ativos.filter(o=>cy[o.cod]?.env).length; const conc=ents.filter(e=>anStatus(e.cod)==='concluida').length;
   const pens=S.P.filter(p=>os.some(o=>o.cod===p.org)&&isOpen(p));
   const counts={}; os.forEach(o=>{const k=cy[o.cod]?.st||'aguardando'; counts[k]=(counts[k]||0)+1;});
   const ser=CICLOS.map(m=>{const c={}; os.forEach(o=>{const k=S.ciclos[m][o.cod]?.st||'aguardando'; c[k]=(c[k]||0)+1;}); return {label:MESES[m-1],counts:c,cur:m===S.cyc};});
-  const monRows=MON.map(m=>{const mo=os.filter(o=>o.mon===m); const me=mo.flatMap(o=>EBO[o.cod]||[]); const c=me.filter(e=>anStatus(e.cod)==='concluida').length; return {m,o:mo.length,e:me.length,p:me.length?100*c/me.length:0};}).filter(r=>r.o);
+  const monRows=MON.map(m=>{const mo=os.filter(o=>o.mon===m); const me=anEnts(mo.flatMap(o=>EBO[o.cod]||[])); const c=me.filter(e=>anStatus(e.cod)==='concluida').length; return {m,o:mo.length,e:me.length,p:me.length?100*c/me.length:0};}).filter(r=>r.o);
   const al=[]; ativos.filter(o=>devSeguidos(o.cod)>=3).forEach(o=>al.push([`${o.sig}: devolvido em ${devSeguidos(o.cod)} ciclos seguidos`,'warn',`#orgao-${o.cod}`]));
   pens.filter(vencida).forEach(p=>al.push([`Prazo vencido: ${p.tit}`,'crit',null,p.id]));
   const hm=os.slice().sort((a,b)=>a.mon.localeCompare(b.mon)||a.sig.localeCompare(b.sig));
@@ -2920,7 +2935,7 @@ function openDrawer(o){ DR={...o,value:{...o.value}}; drawDrawer(); $('#drawer')
 function drawDrawer(){
   const {fields,value,title,sub,extra='',onDelete}=DR;
   $('#drawer').innerHTML=`<div class="dh"><div><h3>${esc(title)}</h3>${sub?`<p>${sub}</p>`:''}</div><button class="x" data-act="closeDrawer" aria-label="Fechar">${ic('x',18)}</button></div>
-  <div class="db"><form class="form" id="drForm">${fields.map(f=>fieldHtml(f,value,'dr-')).join('')}</form>${extra}</div>
+  <div class="db">${DR.top?DR.top():''}<form class="form" id="drForm">${fields.map(f=>fieldHtml(f,value,'dr-')).join('')}</form>${extra}</div>
   <div class="df">${onDelete?`<button class="btn danger" data-act="drDelete">${ic('trash',14)} Excluir</button>`:''}<span class="note l">${ic('hist',14)} Fica no histórico em nome de ${esc(S.user)}</span><button class="btn" data-act="closeDrawer">Cancelar</button><button class="btn pri" data-act="drSave">Salvar</button></div>`;
 }
 function closeDrawer(){ $('#drawer').classList.remove('show'); $('#scrim').classList.remove('show'); $('#drawer').setAttribute('aria-hidden','true'); DR=null; }
@@ -2948,12 +2963,23 @@ function editOrg(cod){ const o=OB[cod]; openDrawer({title:`Cadastro · ${o.sig}`
 /* ============================================================
    11. PENDÊNCIAS, REVISÕES, INTERAÇÕES, MELHORIAS
    ============================================================ */
-const PEN_FIELDS=[{k:'tit',l:'Qual é o problema?',req:1,full:1},{k:'tipo',l:'Tipo',t:'select',opts:PTIPO,req:1},{k:'crit',l:'Criticidade',t:'select',opts:CRIT,req:1},{k:'org',l:'Órgão',t:'select',opts:()=>orgOpts(),req:1,num:1},{k:'ent',l:'Entrega vinculada (código)',num:1,hint:'Opcional'},{k:'st',l:'Situação',t:'select',opts:PST,req:1},{k:'prazo',l:'Prazo',t:'date'},{k:'resp',l:'Quem resolve na GEMONIT',t:'select',opts:MON,req:1},{k:'respOrg',l:'Quem resolve no órgão'},{k:'prov',l:'Próximo passo: o que precisa ser feito',t:'textarea',full:1,req:1}];
+const PEN_FIELDS=[{k:'org',l:'Órgão',t:'select',opts:()=>orgOpts(),req:1,num:1},{k:'ent',l:'Entrega vinculada (código)',num:1,hint:'Opcional'},{k:'tit',l:'Qual é o problema?',req:1,full:1},{k:'tipo',l:'Tipo',t:'select',opts:PTIPO,req:1},{k:'crit',l:'Criticidade',t:'select',opts:CRIT,req:1},{k:'st',l:'Situação',t:'select',opts:PST,req:1},{k:'prazo',l:'Prazo',t:'date'},{k:'resp',l:'Quem resolve na GEMONIT',t:'select',opts:MON,req:1},{k:'respOrg',l:'Quem resolve no órgão'},{k:'prov',l:'Próximo passo: o que precisa ser feito',t:'textarea',full:1,req:1}];
+function penHead(org,ent){ const o=OB[org], e=ent?EBY[ent]:null; if(!o&&!e) return '';
+  return `<div class="pen-hd"><small>Órgão</small><b>${esc(o?o.sig:'—')}</b>${o&&o.nome?`<span>${esc(o.nome)}</span>`:''}${e?`<small style="margin-top:8px">Entrega</small><b><span class="mono">${e.sip||e.cod}</span> · ${esc(e.nome)}</b>${e.inome?`<span>Iniciativa ${e.ini} · ${esc(e.inome)}</span>`:''}`:ent?`<small style="margin-top:8px">Entrega</small><b class="mono">${esc(ent)}</b>`:''}</div>`; }
+function pensDe(org,ent){ return S.P.filter(p=>+p.org===+org).sort((a,b)=>(+!!(ent&&+b.ent===+ent))-(+!!(ent&&+a.ent===+ent))||(isOpen(b)-isOpen(a))||String(b.criado||'').localeCompare(String(a.criado||''))); }
+function penBtnVer(e){ const n=S.P.filter(p=>+p.ent===+e.cod).length; const no=S.P.filter(p=>+p.org===+e.org).length; return no?`<button type="button" class="btn ghost sm" data-act="penVer:${e.org}:${e.cod}">${ic('eye',13)} Ver pendências${n?` (${n})`:''}</button>`:''; }
+function penVer(org,ent){ const o=OB[org], e=EBY[ent]; const l=pensDe(org,ent); const daEnt=l.filter(p=>ent&&+p.ent===+ent), outras=l.filter(p=>!(ent&&+p.ent===+ent));
+  const it=p=>`<button type="button" class="pv-it ${isOpen(p)?'':'done'}" data-act="openPen:${p.id}"><span class="pv-t"><b>#${p.id} ${esc(p.tit)}</b><small>${esc(p.tipo)} · ${esc(p.crit)} · ${esc(p.st)}${p.ent&&+p.ent!==+ent?` · entrega ${esc(p.ent)}`:''} · ${prazoTxt(p)}</small></span>${ic('arrow',14)}</button>`;
+  $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<div class="pv-hd">${penHead(org,ent)}</div><h3 style="margin-top:14px">Pendências registradas</h3>
+   ${ent?`<div class="sub-l">Desta entrega · ${daEnt.length}</div><div class="pv-l">${daEnt.map(it).join('')||'<p class="t-sub">Nenhuma pendência registrada para esta entrega.</p>'}</div>`:''}
+   ${outras.length?`<div class="sub-l" style="margin-top:12px">Outras do órgão · ${outras.length}</div><div class="pv-l">${outras.map(it).join('')}</div>`:''}
+   <div class="act" style="margin-top:16px"><button class="btn" data-act="mClose">Fechar</button>${canEdit(org)?`<button class="btn pri" data-act="newPen:${org}:${ent||''}">${ic('plus',14)} Registrar pendência</button>`:''}</div>`;
+  $('#modal').classList.add('show'); }
 function openPen(id){ const p=S.P.find(x=>x.id==id); if(!p) return; const hs=S.H.filter(h=>h.ent==='pendencia'&&h.ref==String(id));
-  openDrawer({title:`Pendência #${p.id}`,sub:`${esc(OB[p.org]?.sig)} · registrada em ${fdt(p.criado)}`,fields:PEN_FIELDS,value:p,extra:`<div><b>Histórico</b><div class="hist" style="margin-top:8px">${hs.map(histItem).join('')||'<div class="t-sub">Sem alterações.</div>'}</div></div>${p.ent&&EBY[p.ent]?`<a class="btn sm" style="align-self:flex-start" href="#orgao-${p.org}">Abrir entrega ${p.ent}</a>`:''}`,
+  openDrawer({title:`Pendência #${p.id}`,sub:`Registrada em ${fdt(p.criado)}`,top:()=>penHead(DR.value.org,DR.value.ent),fields:PEN_FIELDS,value:p,extra:`<div><b>Histórico</b><div class="hist" style="margin-top:8px">${hs.map(histItem).join('')||'<div class="t-sub">Sem alterações.</div>'}</div></div>${p.ent&&EBY[p.ent]?`<a class="btn sm" style="align-self:flex-start" href="#orgao-${p.org}">Abrir entrega ${p.ent}</a>`:''}`,
     onSave:v=>{ if(v.ent&&!EBY[v.ent]){ toast('Código de entrega não encontrado no SIPLAM.'); return false;} const ch=diffs(PEN_FIELDS,p,v); if(ch.length){ Object.assign(p,v); audit('pendencia',p.id,`#${p.id} ${p.tit.slice(0,60)}`,'Edição',ch,p.org); toast('Pendência atualizada.'); } return true; },
     onDelete:()=>softDelete('P',p,`#${p.id} ${p.tit.slice(0,60)}`,'pendencia')}); }
-function newPen(org,ent){ const o=OB[org]; openDrawer({title:'Registrar pendência ou risco',sub:'Algo que precisa ser acompanhado até ser resolvido.',fields:PEN_FIELDS,value:{tit:'',tipo:'Pendência',crit:'Média',org:org||'',ent:ent||'',st:'Não iniciado',prazo:'',resp:o?o.mon:S.user,respOrg:o?o.focal:'',prov:''},
+function newPen(org,ent){ const o=OB[org]; openDrawer({title:'Registrar pendência ou risco',sub:'Algo que precisa ser acompanhado até ser resolvido.',top:()=>penHead(DR.value.org,DR.value.ent),fields:PEN_FIELDS,value:{tit:'',tipo:'Pendência',crit:'Média',org:org||'',ent:ent||'',st:'Não iniciado',prazo:'',resp:o?o.mon:S.user,respOrg:o?o.focal:'',prov:''},
   onSave:v=>{ if(v.ent&&!EBY[v.ent]){ toast('Código de entrega não encontrado no SIPLAM.'); return false;} const p={...v,id:nid(),criado:nowIso()}; S.P.push(p); audit('pendencia',p.id,`#${p.id} ${p.tit.slice(0,60)}`,'Criação',[],p.org); toast(`Pendência #${p.id} registrada.`); return true; }}); }
 const INT_FIELDS=[{k:'data',l:'Data',t:'date',req:1},{k:'canal',l:'Canal',t:'select',opts:CANAIS,req:1},{k:'por',l:'Registrado por',t:'select',opts:MON,req:1,full:1},{k:'resumo',l:'Resumo',t:'textarea',req:1,full:1,hint:'O que foi tratado, com quem e qual o encaminhamento.'}];
 function newInt(org){ openDrawer({title:`Registrar interação · ${OB[org].sig}`,sub:`Ponto focal: ${esc(OB[org].focal)}`,fields:INT_FIELDS,value:{data:hoje(),canal:'E-mail',por:S.user,resumo:''},onSave:v=>{ const i={...v,id:nid(),org}; S.I.push(i); audit('interacao',i.id,`Interação · ${OB[org].sig}`,'Criação',[],org); toast('Interação registrada.'); return true; }}); }
@@ -2987,7 +3013,7 @@ function equipeRows(os){ return MON.map((m,i)=>{const mo=os.filter(o=>o.mon===m)
 function pgDash(){
   setHead('Painel gerencial',`Ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: envios, andamento da equipe e o que pede ação.`,'');
   const f=ui.dash; const os=S.orgs.filter(o=>(!f.mon||o.mon===f.mon)); const cy=S.ciclos[S.cyc];
-  const ativos=os.filter(o=>cy[o.cod]?.st!=='encerrado'); const ents=os.flatMap(o=>EBO[o.cod]||[]);
+  const ativos=os.filter(o=>cy[o.cod]?.st!=='encerrado'); const ents=anEnts(os.flatMap(o=>EBO[o.cod]||[]));
   const env=ativos.filter(o=>cy[o.cod]?.env).length; const conc=ents.filter(e=>anStatus(e.cod)==='concluida').length;
   const pens=S.P.filter(p=>os.some(o=>o.cod===p.org)&&isOpen(p));
   const counts={}; ativos.forEach(o=>{const k=cy[o.cod]?.st||'aguardando'; counts[k]=(counts[k]||0)+1;});
@@ -3366,7 +3392,7 @@ function pgMonitor(i){
 function pgTeam(){
   setHead('Equipe','Distribuição da equipe a partir de 01/03/2026');
   const tot=E.length;
-  page(`${intro('Quem é responsável por cada órgão e como está o andamento de cada monitor neste ciclo. Para redistribuir um órgão, abra o órgão e clique em “redistribuir”.')}<div class="grid g-3">${MON.map(m=>{ const os=S.orgs.filter(o=>o.mon===m); const subs=S.orgs.filter(o=>o.sub===m); const es=os.flatMap(o=>EBO[o.cod]||[]); const c=es.filter(e=>anStatus(e.cod)==='concluida').length; const pn=S.P.filter(p=>p.resp===m&&isOpen(p)); const last=S.H.find(h=>h.user===m);
+  page(`${intro('Quem é responsável por cada órgão e como está o andamento de cada monitor neste ciclo. Para redistribuir um órgão, abra o órgão e clique em “redistribuir”.')}<div class="grid g-3">${MON.map(m=>{ const os=S.orgs.filter(o=>o.mon===m); const subs=S.orgs.filter(o=>o.sub===m); const es=anEnts(os.flatMap(o=>EBO[o.cod]||[])); const c=es.filter(e=>anStatus(e.cod)==='concluida').length; const pn=S.P.filter(p=>p.resp===m&&isOpen(p)); const last=S.H.find(h=>h.user===m);
     return `<div class="card mcard"><div class="hd">${av(m)}<div><b style="font-size:15px">${esc(m)}</b><div class="t-sub">${os.length} órgãos titulares · substituto(a) em ${subs.length}</div></div><a class="btn sm" style="margin-left:auto" href="#monitor-${MON.indexOf(m)}">Ver detalhes</a></div>
     <div class="mstats"><div><b>${es.length}</b><span>entregas</span></div><div><b>${es.length?Math.round(100*c/es.length):0}%</b><span>analisadas</span></div><div><b>${pn.length}</b><span>pendências</span></div></div>${pbar(es.length?100*c/es.length:0)}
     <div class="t-sub" style="margin:0">${os.map(o=>`<a href="#orgao-${o.cod}" style="text-decoration:none">${esc(o.sig)}</a>`).join(' · ')||'Sem órgãos titulares'}</div><div class="note">${ic('clock',14)} Última atividade: ${last?rel(last.ts):'sem registro'}</div></div>`;}).join('')}</div>
@@ -3483,7 +3509,7 @@ document.addEventListener('click',e=>{
     sitGo:()=>{ ui.ciclo={...ui.ciclo,sit:p1,mon:'',q:''}; location.hash='#consulta'; }, cqSit:()=>{ ui.cq={sit:p1}; ui.cqAll=false; render(true); }, cqAll:()=>{ ui.cqAll=true; render(true); },
     iaRun:()=>iaRun(args.join(':')),
     iaUse:()=>{ const k=args.join(':'); const r=S.ia?.[k]; if(!r?.sugestao) return; if(/^\d+$/.test(k)) entSet(+k,{ql:r.sugestao},[{campo:'Análise qualitativa',de:(S.an[+k]||{}).ql||'',para:r.sugestao}]); else { S.ck[k]={...ckGet(k),com:r.sugestao}; } save(); render(true); toast('Sugestão copiada para o pedido de ajuste. Revise antes de enviar.'); },
-    iaAll:()=>{ const cod=curOrg(); if(p1==='inst') iaBatch(INST_F.map(f=>ckKey('inst',cod,f.id))); else { const g=iniciativas(cod).find(x=>String(x.ini)===String(ui.asec))||iniciativas(cod)[0]; iaBatch(g.ents.map(e=>String(e.cod))); } },
+    iaAll:()=>{ const cod=curOrg(); if(p1==='inst') iaBatch(INST_F.map(f=>ckKey('inst',cod,f.id))); else { const g=iniciativas(cod).find(x=>String(x.ini)===String(ui.asec))||iniciativas(cod)[0]; iaBatch(g.an.map(e=>String(e.cod))); } },
     view:()=>{ ui[p1]={...ui[p1],view:p2}; render(true); },
     instSet:()=>{ const c=S.ciclos[S.cyc][+p1]; if(!c||c.inst===p2) return; const old=c.inst; c.inst=p2; audit('ciclo',`${S.cyc}:${p1}`,`${OB[+p1].sig} · ciclo de ${MESESL[S.cyc-1].toLowerCase()}`,'Edição',[{campo:'Texto institucional',de:old,para:p2}],+p1); save(); render(true); },
     envEt:()=>{ ui.env.et=p1||''; render(true); }, envMine:()=>{ ui.env.mine=p1==='1'; render(true); },
@@ -3508,7 +3534,7 @@ document.addEventListener('click',e=>{
     setSit:()=>{ const cod=+p1,k=p2; const c=S.ciclos[S.cyc][cod]; if(c.st===k) return; confirmBox(`Mudar a situação de ${OB[cod].sig}?`,`De <b>${SIT[c.st].l}</b> para <b>${SIT[k].l}</b>. A mudança fica registrada no histórico.`,'Mudar situação',()=>{ setSit(cod,k); render(true); }); },
     setSitNow:()=>{ $('#modal').classList.remove('show'); setSit(+p1,p2); render(true); },
     editCiclo:()=>editCiclo(+p1,p2?+p2:S.cyc), editOrg:()=>editOrg(+p1),
-    openPen:()=>openPen(+p1), newPen:()=>newPen(p1?+p1:'',p2?+p2:''), penView:()=>{ ui.pen.view=p1; render(true); }, penCrit:()=>{ ui.pen.crit=p1; ui.pen.st='abertas'; render(true); }, penVenc:()=>{ ui.pen.st='vencidas'; ui.pen.crit=''; render(true); },
+    openPen:()=>{ $('#modal').classList.remove('show'); openPen(+p1); }, newPen:()=>{ $('#modal').classList.remove('show'); newPen(p1?+p1:'',p2?+p2:''); }, penVer:()=>penVer(+p1,p2?+p2:''), penView:()=>{ ui.pen.view=p1; render(true); }, penCrit:()=>{ ui.pen.crit=p1; ui.pen.st='abertas'; render(true); }, penVenc:()=>{ ui.pen.st='vencidas'; ui.pen.crit=''; render(true); },
     editRev:()=>editRev(+p1), newRev:()=>newRev(p1?+p1:'',p2?+p2:''), revSt:()=>{ ui.rev.st=args.join(':'); render(true); },
     newInt:()=>newInt(+p1), editInt:()=>editInt(+p1), newMel:()=>newMel(), editMel:()=>editMel(+p1),
     teamOrgs:()=>{ ui.ciclo={...ui.ciclo,mon:p1,sit:'',q:''}; location.hash='#consulta'; },
