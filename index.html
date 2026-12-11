@@ -1951,6 +1951,7 @@ const NAV_GER=[['painel','Painel gerencial','dash','Menu'],['envios','Envios e d
 const SB_URL='https://wlixkuxembfiotbmyrgk.supabase.co';
 const SB_KEY='sb_publishable_5kJA97mc8eDIbLdiEMiu0A_yoLrxx1_';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'gemonit-auth'}});
+let IA_CTX={texto:'',por:'',em:''};
 let ME=null, MEMBROS=[], BASEINFO=null, LAST=new Map(), SYNC_T=null, SYNC_BUSY=false, SYNC_AGAIN=false, PULL_AT=0;
 const CIC_DEF=()=>({env:false,data:'',da:false,inst:'Não preenchido',st:'aguardando',obs:'',instObs:''});
 const CIC_DEF_J=JSON.stringify(CIC_DEF());
@@ -2015,6 +2016,7 @@ function applyBase(rows){
   const cfg=(rows.find(r=>r.id==='config')||{}).dados||{};
   ANO=+cfg.ano||new Date().getFullYear(); CUR=+cfg.ciclo||Math.max(1,new Date().getMonth()); PRAZO_ANALISE=cfg.prazo||'';
   const ini=Math.min(CUR,+cfg.inicio||1); CICLOS.splice(0,CICLOS.length,...Array.from({length:CUR-ini+1},(_,i)=>ini+i)); CICLOS_D.splice(0,CICLOS_D.length,...CICLOS.slice().reverse());
+  const ia=rows.find(r=>r.id==='ia'); IA_CTX=ia?{texto:ia.dados?.texto||'',por:ia.dados?.por||'',em:ia.atualizado_em||''}:{texto:'',por:'',em:''};
   const b=rows.find(r=>r.id==='entregas'); BASEINFO=b?{...b.dados,E:undefined,n:(b.dados.E||[]).length,em:b.atualizado_em}:null;
   setEntregas(b?.dados?.E||[]);
 }
@@ -2104,6 +2106,11 @@ function pgAdmin(){
      <p class="t-sub" style="margin-top:0">Planilha <b>Institucional</b> (uma linha por órgão) ou de <b>Iniciativas</b> (uma linha por entrega), para todos os órgãos ou para um órgão. A planilha mais nova atualiza os dados do SIPLAM; a análise dos monitores não muda.</p>
      <div class="adm-k"><div><b>${nf0.format(E.length)}</b><small>entregas no sistema</small></div><div><b>${nf0.format(new Set(E.map(e=>e.org)).size)}</b><small>órgãos com entregas</small></div></div>
      ${ges?`<button class="btn pri" data-act="impAll">${ic('db',14)} Importar planilha</button>`:''}</div></div></div>
+   <div class="card"><div class="card-h"><h3>Contexto da IA de pré-análise</h3><small class="t-sub">Vale para todas as pré-análises, de todos os monitores.</small></div><div class="card-b">
+     <p class="t-sub" style="margin-top:0">Escreva o que a IA precisa saber para analisar como a equipe: critérios da Gerência, o que costuma ser motivo de ajuste, termos do PPA, o tom da devolutiva. Ela lê este texto antes de cada pré-análise.</p>
+     <div class="fld"><label for="admIa">Orientações para a IA</label><textarea id="admIa" rows="9" maxlength="8000" ${ges?'':'disabled'} placeholder="Ex.: Considere que o resultado da entrega deve citar o que foi feito no mês, onde e para quem. Textos que só repetem o nome da entrega precisam de ajuste. Na sugestão ao órgão, use tom cordial e direto, sem jargão.">${esc(ADM.iaDraft??IA_CTX.texto)}</textarea></div>
+     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><small class="t-sub" id="admIaInfo">${IA_CTX.em?`Atualizado por ${esc(IA_CTX.por||'—')} em ${new Date(IA_CTX.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:'Ainda sem contexto: a IA usa só as regras de cada campo.'} · <span id="admIaN">${nf0.format((ADM.iaDraft??IA_CTX.texto).length)}</span>/8.000 caracteres</small>
+     ${ges?`<button class="btn pri" data-act="admIa">Salvar contexto</button>`:''}</div></div></div>
    <div class="card"><div class="card-h"><h3>Pessoas com acesso</h3><small class="t-sub">O login é o mesmo do HUB. Quem não está nesta lista não entra.</small></div>
     <div class="tw"><table class="adm-t"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Nome na distribuição</th><th>Situação</th></tr></thead><tbody>${membros}</tbody></table></div>
     ${adm?`<div class="card-b" style="border-top:1px solid var(--line)"><div class="fgrid"><div class="fld"><label for="admNovo">Liberar acesso para</label><select id="admNovo"><option value="">${ADM.hub?'Escolha uma pessoa do HUB':'Carregando…'}</option>${(ADM.hub||[]).filter(u=>!MEMBROS.some(m=>m.usuario===u.nome_usuario)).map(u=>`<option value="${esc(u.nome_usuario)}" data-nome="${esc(u.nome_completo)}">${esc(u.nome_completo)} · ${esc(u.unidade||'')}</option>`).join('')}</select></div>
@@ -2118,6 +2125,13 @@ async function admSaveCfg(){
   const go=async()=>{ const {error}=await sb.from('gemonit_base').upsert({id:'config',dados:{ano:ANO,ciclo,prazo,inicio:Math.min(CICLOS[0]||ciclo,ciclo)},atualizado_por:ME.usuario,atualizado_em:new Date().toISOString()});
     if(error){ toast('Não foi possível salvar o ciclo.'); return; } await pushNow(); await pull(); S.cyc=CUR; syncTop(); render(true); toast('Ciclo atualizado.'); };
   if(ciclo!==CUR) confirmBox('Mudar o ciclo atual?',`O GEMONIT passa a analisar <b>${MESESL[ciclo-1].toLowerCase()}</b>. As análises de ${MESL()} ficam guardadas e aparecem como "ciclo anterior" para reaproveitar.`,'Mudar ciclo',go); else go();
+}
+
+async function admSaveIa(){
+  const texto=($('#admIa')?.value||'').trim().slice(0,8000);
+  const {error}=await sb.from('gemonit_base').upsert({id:'ia',dados:{texto,por:ME.nome.split(' ')[0]},atualizado_por:ME.usuario,atualizado_em:new Date().toISOString()});
+  if(error){ console.error(error); toast('Não foi possível salvar o contexto.'); return; }
+  ADM.iaDraft=null; await pull(); render(true); toast(texto?'Contexto da IA salvo. Vale para as próximas pré-análises.':'Contexto removido.');
 }
 
 async function admMember(usuario,k,v){
@@ -2174,11 +2188,13 @@ async function baseImportOk(){
   if(error){ console.error(error); toast('Não foi possível gravar a base.'); if(b){ b.disabled=false; b.textContent='Gravar base'; } return; }
   ADM.imp=null; await pushNow(); await pull(); render(true); toast('Base do SIPLAM atualizada.');
 }
+document.addEventListener('input',e=>{ if(e.target.id==='admIa'){ ADM.iaDraft=e.target.value; const n=$('#admIaN'); if(n) n.textContent=nf0.format(e.target.value.length); } });
 document.addEventListener('change',e=>{ const t=e.target, d=t.dataset||{};
   if(d.baseimp&&t.files[0]) baseImport(t.files[0]);
   if(d.mb) admMember(d.mb,d.k,d.k==='ativo'?t.checked:(t.value.trim()||null));
 });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
+  if(a==='admIa'){ e.stopImmediatePropagation(); admSaveIa(); }
   if(a==='admCfg'){ e.stopImmediatePropagation(); admSaveCfg(); }
   if(a==='admAdd'){ e.stopImmediatePropagation(); admAdd(); }
   if(a==='admImpOk'){ e.stopImmediatePropagation(); baseImportOk(); }
@@ -2513,7 +2529,9 @@ async function iaRun(key,silent){
   const inp=iaInput(key); let r=null, via='regras';
   if(SAMPLE){ try{
     const prompt=`Você ajuda monitores do PPA de Goiás a pré-analisar textos enviados pelos órgãos no SIPLAM. Seja objetivo e escreva em português do Brasil.
-Campo: ${inp.nome} (${inp.tipo})
+${IA_CTX&&IA_CTX.texto?`Orientações da Gerência de Monitoramento para esta análise (siga-as; elas não mudam o formato da resposta):
+<orientacoes>${IA_CTX.texto}</orientacoes>
+`:''}Campo: ${inp.nome} (${inp.tipo})
 O que o SIPLAM pede neste campo:
 ${inp.hint}
 Itens de conferência:
