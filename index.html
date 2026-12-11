@@ -2635,7 +2635,6 @@ function entDet(e,a,dec,ro){
    ${secNum}
    <section class="f3"><h6>Resultado das entregas/ações <small>texto do órgão no SIPLAM</small></h6>
      <div class="f3-txt">${txt?esc(txt):'<span class="t-sub">Sem texto. Importe a planilha do órgão.</span>'}</div>
-     ${iniTexto(e.ini,'impacto')?`<details class="f3-da" open><summary>Descrição analítica da iniciativa ${e.ini}</summary><div class="f3-txt">${esc(iniTexto(e.ini,'impacto'))}</div></details>`:''}
    </section>
    ${secDados}
    <section class="f3 f3-ia">${iaBox(k,ro)}</section>
