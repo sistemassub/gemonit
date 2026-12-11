@@ -1725,6 +1725,9 @@ body:not(.out){zoom:var(--z)}
 .imp-op{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.imp-op>span{font-size:12.5px;font-weight:600;color:var(--muted);min-width:120px}.imp-op select{flex:1;min-width:220px}
 .imp-t{width:100%;border-collapse:collapse;font-size:13px}.imp-t th,.imp-t td{padding:6px 8px;border-bottom:1px solid var(--line-2);text-align:left}.imp-t .r{text-align:right}
 .env-res{display:block;margin-top:4px;font-size:11.5px;line-height:1.35;color:var(--muted);max-width:340px}
+.upd{display:block;margin-top:8px;font-size:12.5px;color:var(--muted);font-weight:400}.upd b{color:var(--ink);font-weight:600}
+.imp-last{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}.imp-last>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2)}.imp-last span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.imp-last b{font-size:14px}.imp-last small{font-size:12px;color:var(--muted);line-height:1.35}
+@media(max-width:900px){.imp-last{grid-template-columns:1fr}}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
 .pen-hd{display:flex;flex-direction:column;gap:2px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}.pen-hd small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.pen-hd b{font-size:15px;line-height:1.35}.pen-hd span{font-size:12.5px;color:var(--muted)}
 .pv-hd .pen-hd{margin:0}.pv-l{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pv-it{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);cursor:pointer;font:inherit;color:inherit}.pv-it:hover{border-color:var(--ink)}.pv-it.done{opacity:.6}.pv-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pv-t b{font-size:13.5px}.pv-t small{font-size:12px;color:var(--muted)}
@@ -1796,7 +1799,7 @@ const MON=[];
 const KEY='sgm-prototipo-v8';
 let S;
 function fresh(){
-  const s={orgs:[],ciclos:{},an:{},P:[],R:[],I:[],M:[],H:[],cons:[],trash:[],drafts:{},ck:{},txtImp:{},prevImp:{},extraE:[],ia:{},anx:{},user:'',sess:null,cyc:CUR};
+  const s={orgs:[],ciclos:{},an:{},P:[],R:[],I:[],M:[],H:[],cons:[],trash:[],drafts:{},ck:{},txtImp:{},prevImp:{},imp:{},extraE:[],ia:{},anx:{},user:'',sess:null,cyc:CUR};
   CICLOS.forEach(m=>s.ciclos[m]={});
   return s;
 }
@@ -1975,6 +1978,7 @@ function snapshot(){
   Object.entries(S.ia||{}).forEach(([k,v])=>{ if(v&&!v.loading) put('ia',CUR+':'+k,orgDeKey(k),v); });
   Object.entries(S.txtImp||{}).forEach(([k,v])=>put('txt',CUR+':'+k,orgDeKey(k),{v}));
   Object.entries(S.prevImp||{}).forEach(([k,v])=>put('prev',k,orgDeKey(k),v));
+  Object.entries(S.imp||{}).forEach(([k,v])=>put('imp',k,+k.split(':')[1],v));
   (S.extraE||[]).forEach(e=>put('extraE',e.cod,e.org,e));
   ['P','R','I','M','H','cons'].forEach(k=>(S[k]||[]).forEach(x=>put(k,x.id,x.org,x)));
   (S.trash||[]).forEach(t=>{ if(t.tid==null) t.tid=nid(); put('trash',t.tid,t.item?.org,t); });
@@ -2038,6 +2042,7 @@ function buildState(rows){
       case 'perfil': perfil[r.id]=d; break;
       case 'ciclo': { const [m,cod]=r.id.split(':'); (s.ciclos[m]=s.ciclos[m]||{})[cod]=d; break; }
       case 'prev': s.prevImp[r.id]=d; break;
+      case 'imp': (s.imp=s.imp||{})[r.id]=d; break;
       case 'extraE': s.extraE.push(d); break;
       case 'trash': s.trash.push(d); break;
       case 'anx': ANX[r.id]=d.L||[]; break;
@@ -2109,6 +2114,7 @@ function pgAdmin(){
    <div class="card"><div class="card-h"><h3>Importar planilhas</h3></div><div class="card-b">
      <p class="t-sub" style="margin-top:0">Planilha <b>Institucional</b> (uma linha por órgão) ou de <b>Iniciativas</b> (uma linha por entrega), para todos os órgãos ou para um órgão. A planilha mais nova atualiza os dados do SIPLAM; a análise dos monitores não muda.</p>
      <p class="t-sub">Planilha de <b>Recebimento mensal</b> (Proposta Mensal de Monitoramento): marca quem enviou o ciclo de ${MESESL[CUR-1].toLowerCase()}, com as datas de envio, devolutiva e a ressalva de retorno.</p>
+     <div class="imp-last">${[['inst','Institucional'],['ini','Iniciativas'],['rec','Recebimento mensal']].map(([t,l])=>{ const u=impUlt(t); return `<div><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>${esc(u.por)}${u.gerado?` · relatório do SIPLAM de ${impQuando({em:u.gerado})}`:''}${u.n>1?` · ${u.n} órgão(s)`:''}</small>`:'<b class="t-sub">Ainda não importada</b>'}</div>`; }).join('')}</div>
      <div class="adm-k"><div><b>${nf0.format(E.length)}</b><small>entregas no sistema</small></div><div><b>${nf0.format(new Set(E.map(e=>e.org)).size)}</b><small>órgãos com entregas</small></div></div>
      ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impAll">${ic('db',14)} Importar planilha</button><button class="btn" data-act="impRec">${ic('send',14)} Recebimento mensal</button></div>`:''}</div></div></div>
    <div class="card"><div class="card-h"><h3>Contexto da IA de pré-análise</h3><small class="t-sub">Vale para todas as pré-análises, de todos os monitores.</small></div><div class="card-b">
@@ -2355,7 +2361,7 @@ function pgAnalise(cod){
   const gs=iniciativas(cod); const ins=nivelStatus('inst',cod);
   let sec=ui.asec; if(sec!=='inst'&&!gs.some(g=>String(g.ini)===String(sec))) sec='inst'; ui.asec=sec;
   const gst=g=>{ const ns=nivelStatus('ini',g.ini); return {d:ns.d+g.an.filter(e=>S.an[e.cod]?.fin).length,n:INI_F.length+g.an.length,aj:ns.aj+g.an.filter(e=>S.an[e.cod]?.aj).length}; };
-  setHead('Análise','',`<a href="#analise">${isGer()?'Análise da equipe':'Seus órgãos'}</a> › ${esc(OB[cod].sig)}`);
+  setHead('Análise','',`<a href="#analise">${isGer()?'Análise da equipe':'Seus órgãos'}</a> › ${esc(OB[cod].sig)}<span class="upd">${ic('clock',12)} Dados do SIPLAM: ${[['inst','institucional'],['ini','iniciativas']].map(([t,l])=>{ const u=impUlt(t,cod); return `${l} ${u?`em <b>${impQuando(u)}</b>${u.gerado?` (relatório de ${fdate(u.gerado)})`:''}`:'<b>não importada</b>'}`; }).join(' · ')}</span>`);
   $('#ptitle').closest('.phead')?.classList.add('ph-min');
   const opts=(isGer()?S.orgs:S.orgs).slice().sort((a,b)=>a.sig.localeCompare(b.sig));
   const step=(k,num,l,sub,d,n,aj)=>{ const pc=Math.round(100*d/Math.max(1,n)); return `<button class="rt ${String(sec)===String(k)?'on':''} ${d===n?'done':''}" data-act="aSec:${k}"><span class="rt-n">${d===n?ic('check',13):num}</span><span class="rt-t"><b>${esc(l)}</b><small>${esc(sub)}</small><span class="rt-b"><i style="width:${pc}%"></i></span></span><span class="rt-c">${d}/${n}${aj?`<em>${aj} aj.</em>`:''}</span></button>`; };
@@ -3076,7 +3082,8 @@ function marcos(cod,m=S.cyc){
 const ETAPAS=[['aguardando','Aguardando envio','clock','O órgão ainda não enviou o monitoramento.'],['analise','Enviou · em análise','search','O órgão enviou e o monitor está analisando.'],['devolvido','Devolutiva enviada','back','O monitor pediu ajustes; aguardando o órgão.'],['reanalise','Reenviou','cyc','O órgão corrigiu e reenviou; conferir de novo.'],['recebido','Devolvido sem ajuste','check','Análise concluída sem pedido de ajuste.']];
 function pgEnvios(){
   const f=ui.env||(ui.env={et:'',mine:!isGer(),mon:''}); if(isGer()) f.mine=false;
-  setHead('Envios e devolutivas',`Acompanhe em que ponto cada órgão está no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: quem enviou, quem recebeu devolutiva com ajustes, quem reenviou e quem foi devolvido sem ajuste, com as datas.`,'');
+  const ulR=impUlt('rec');
+  setHead('Envios e devolutivas',`Acompanhe em que ponto cada órgão está no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: quem enviou, quem recebeu devolutiva com ajustes, quem reenviou e quem foi devolvido sem ajuste, com as datas.<span class="upd">${ic('clock',13)} ${ulR?`Planilha de recebimento atualizada em <b>${impQuando(ulR)}</b> por ${esc(ulR.por)}${ulR.gerado?` · relatório do SIPLAM de ${impQuando({em:ulR.gerado})}`:''}`:'A planilha de recebimento mensal ainda não foi importada.'}</span>`,'');
   const base=S.orgs.filter(o=>S.ciclos[S.cyc][o.cod]?.st!=='encerrado'&&(!f.mine||canEdit(o.cod))&&(!f.mon||o.mon===f.mon));
   const rows=base.map(o=>({o,...marcos(o.cod)}));
   const n=k=>rows.filter(r=>r.st===k).length;
@@ -3139,6 +3146,7 @@ function impModal(){
   $('#modalBox').innerHTML=`<h3>${ic('db',18)} Importar planilha</h3>
    <div class="imp-op"><span>Tipo de planilha</span>${seg('impTipo',u.tipo,[['inst','Institucional'],['ini','Iniciativas'],...(ger?[['rec','Recebimento mensal']]:[])])}</div>
    ${u.tipo==='rec'?`<p class="t-sub" style="margin:4px 0 10px">${ic('info',13)} Vale para o ciclo de <b>${MESESL[CUR-1].toLowerCase()}/${ANO}</b>: o sistema lê só as linhas com mês de referência ${CUR}. Órgão que está na planilha enviou; órgão que não está, ainda não enviou.</p>`:`<div class="imp-op"><span>Órgãos</span>${seg('impEsc',u.esc,[['todos',ger?'Todos os órgãos':'Todos os meus órgãos'],['um','Um órgão']])}${u.esc==='um'?`<select id="impOrg">${orgs.map(o=>`<option value="${o.cod}" ${o.cod===u.cod?'selected':''}>${esc(o.sig)} · ${esc(o.nome)}</option>`).join('')}</select>`:''}</div>`}
+   ${(()=>{ const ul=impUlt(u.tipo,u.tipo!=='rec'&&u.esc==='um'?u.cod:null); return `<p class="t-sub" style="margin:0 0 10px">${ic('clock',13)} Última atualização${u.tipo!=='rec'&&u.esc==='um'?` de ${esc(OB[u.cod]?.sig||'')}`:''}: ${ul?`<b>${impQuando(ul)}</b> por ${esc(ul.por)}${ul.gerado?` · relatório do SIPLAM de ${impQuando({em:ul.gerado})}`:''}`:'<b>ainda não importada</b>'}</p>`; })()}
    <label class="drop"><input type="file" id="impF" accept=".xlsx,.xls,.xml,.csv" data-imp="1"><span>${ic('plus',18)} ${u.file?esc(u.file.name):'Escolher arquivo'}</span><small>${u.tipo==='rec'?'Relatório "Proposta Mensal de Monitoramento" do SIPLAM: colunas ÓRGÃO, MÊS DE REFERÊNCIA, DATA DE ENVIO, DATA RETORNO, RESSALVA DE RETORNO e STATUS DA PROPOSTA.':u.tipo==='inst'?'Uma linha por órgão, com a coluna ÓRGÃO e os campos do institucional (gestor, aspectos gerais, entregas relevantes, premiações, PEI, outros instrumentos, indicadores).':'Uma linha por entrega, com as colunas ÓRGÃO, PROGRAMA, INICIATIVA e ENTREGA, os números e os textos do órgão.'}</small></label>
    <div id="impRes"></div>
    <div class="act"><button class="btn" data-act="mClose">Cancelar</button><button class="btn pri" id="impOk" data-act="impApply" disabled>Importar</button></div>`;
@@ -3263,7 +3271,7 @@ async function impFile(f){
   box.innerHTML=`<div class="imp-sum"><b>${lista.length}</b> órgão(s)${u.tipo==='ini'?` · <b>${tn}</b> entrega(s) nova(s)`:''} · <b>${tv}</b> valor(es) a atualizar</div>
     ${avisos.map(a=>`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${esc(a)}</p>`).join('')}
     <div class="tw" style="max-height:260px;overflow:auto"><table class="imp-t"><thead><tr><th>Órgão</th>${u.tipo==='ini'?'<th class="r">Entregas</th><th class="r">Novas</th>':''}<th class="r">Valores que mudam</th></tr></thead><tbody>${lista.map(x=>`<tr><td><b>${esc(OB[x.cod].sig)}</b> <small class="t-sub">${esc(OB[x.cod].nome)}</small></td>${u.tipo==='ini'?`<td class="r">${x.r.n}</td><td class="r">${x.r.novas.length||'—'}</td>`:''}<td class="r">${x.d.n||(x.r.novas.length?'—':'nada mudou')}</td></tr>`).join('')}</tbody></table></div>`;
-  $('#impOk').disabled=!(tn||tv);
+  $('#impOk').disabled=false; $('#impOk').textContent=tn||tv?'Importar':'Registrar atualização (sem mudanças)';
 }
 
 const IMP_NUM={liq:'Liquidado total',saldo:'Saldo a distribuir',um:'Unidade de medida',cls:'Classificação',tipo:'Tipo do produto',acum:'Acumula meta',stm:'Status do monitoramento',nome:'Nome da entrega',inome:'Nome da iniciativa',pnome:'Nome do programa',nloc:'Nº de localidades'};
@@ -3289,11 +3297,19 @@ function impApplyOrg(cod,r,d){ const sig=OB[cod].sig; const fmt=v=>typeof v==='n
 }
 function impApply(){ const res=ui.imp?.res; if(!res) return; if(res.rec) return recApply(res);
   let nn=0, nv=0; res.lista.forEach(({cod,r,d})=>{ impApplyOrg(cod,r,d); nn+=r.novas.length; nv+=d.n; });
+  impMarca(ui.imp.tipo,res.lista.map(x=>x.cod),ui.imp.file?.name);
   index(); $('#modal').classList.remove('show'); ui.imp.file=null; render(true); save();
-  toast(`Planilha importada: ${res.lista.length} órgão(s), ${nn} entrega(s) nova(s), ${nv} valor(es) atualizado(s). Tudo ficou no histórico.`); }
+  toast(nn||nv?`Planilha importada: ${res.lista.length} órgão(s), ${nn} entrega(s) nova(s), ${nv} valor(es) atualizado(s). Tudo ficou no histórico.`:`Planilha conferida: nada mudou em ${res.lista.length} órgão(s). A data da última atualização foi registrada.`); }
 document.addEventListener('change',e=>{ if(e.target.id==='impOrg'&&ui.imp){ ui.imp.cod=+e.target.value; ui.imp.res=null; if(ui.imp.file) impFile(ui.imp.file); } });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act^="impTipo:"],[data-act^="impEsc:"]'); if(!b||!ui.imp) return; e.stopImmediatePropagation(); const [a,v]=b.dataset.act.split(':'); if(a==='impTipo') ui.imp.tipo=v; else ui.imp.esc=v; ui.imp.res=null; impModal(); },true);
 
+
+/* ===== última atualização de cada planilha ===== */
+function impGerado(nome){ const m=String(nome||'').match(/(\d{2})(\d{2})(\d{4})_(\d{2})(\d{2})(\d{2})/); if(!m) return ''; const d=`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}`; return isNaN(new Date(d))?'':d; }
+function impMarca(tipo,cods,nome){ S.imp=S.imp||{}; const v={em:nowIso(),por:S.user,arq:String(nome||''),gerado:impGerado(nome)}; cods.forEach(c=>{ S.imp[`${tipo}:${c}`]={...v}; }); }
+function impUlt(tipo,cod){ const L=Object.entries(S.imp||{}).filter(([k])=>k.startsWith(tipo+':')&&(cod==null||k===`${tipo}:${cod}`)).map(([,v])=>v); if(!L.length) return null;
+  const u=L.reduce((a,b)=>(b.em>a.em?b:a)); return {...u,n:L.filter(v=>v.em.slice(0,16)===u.em.slice(0,16)).length}; }
+function impQuando(u){ const d=u.em; return `${fdate(d)}${d.length>10?' às '+d.slice(11,16):''}`; }
 
 /* ===== planilha de recebimento mensal (Proposta Mensal de Monitoramento do SIPLAM) ===== */
 function impGer(){ return !!(ME&&['admin','gerente'].includes(ME.papel)); }
@@ -3327,19 +3343,20 @@ function recFile(sh,err){
   lista.sort((a,b)=>(+b.novo.env-+a.novo.env)||OB[a.cod].sig.localeCompare(OB[b.cod].sig,'pt-BR'));
   const env=lista.filter(x=>x.novo.env).length, nao=lista.filter(x=>!x.novo.env), mud=lista.filter(x=>x.muda.length);
   if(!linhas&&!anoDif) return err(`A planilha não tem linhas com mês de referência <b>${CUR}</b> (${MESESL[CUR-1].toLowerCase()}). Confira o ciclo atual na Administração.`);
-  u.res={rec:true,lista:mud};
+  u.res={rec:true,lista:mud,todos:lista.map(x=>x.cod)};
   const st=k=>sitPill(k);
   box.innerHTML=`<div class="imp-sum"><b>${env}</b> órgão(s) enviaram ${MESESL[CUR-1].toLowerCase()} · <b>${nao.length}</b> ainda não enviaram · <b>${mud.length}</b> com mudança</div>
     ${fora.size?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${fora.size} órgão(s) da planilha não estão cadastrados no GEMONIT e ficaram de fora: ${esc([...fora].join('; '))}.</p>`:''}
     ${anoDif?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${anoDif} linha(s) de outro exercício foram ignoradas.</p>`:''}
     <div class="tw" style="max-height:300px;overflow:auto"><table class="imp-t"><thead><tr><th>Órgão</th><th>Situação no SIPLAM</th><th>Fica no GEMONIT</th><th class="r">Envio</th></tr></thead><tbody>${lista.map(x=>`<tr${x.muda.length?'':' style="opacity:.55"'}><td><b>${esc(OB[x.cod].sig)}</b></td><td>${x.linhas.length?esc({'EM ANALISE':'Em análise',RECEBIDO:'Recebido',DEVOLVIDO:'Devolvido',NOVO:'Novo'}[x.novo.sip.st]||x.novo.sip.st)+(x.linhas.length>1?` <small class="t-sub">(${x.linhas.length} envios)</small>`:''):'<span class="t-sub">Não está na planilha</span>'}</td><td>${st(x.novo.st)}</td><td class="r num">${x.novo.env?fdate(x.novo.data).slice(0,5):'—'}</td></tr>`).join('')}</tbody></table></div>
     <p class="t-sub" style="margin:8px 0 0">${ic('info',13)} Muda só a situação do envio, as datas e a ressalva. As análises dos monitores não são tocadas. Tudo fica no histórico.</p>`;
-  $('#impOk').disabled=!mud.length; $('#impOk').textContent=mud.length?`Atualizar ${mud.length} órgão(s)`:'Nada para atualizar';
+  $('#impOk').disabled=false; $('#impOk').textContent=mud.length?`Atualizar ${mud.length} órgão(s)`:'Registrar atualização (sem mudanças)';
 }
 function recApply(res){
   res.lista.forEach(({cod,novo,muda})=>{ const c=S.ciclos[CUR][cod]||(S.ciclos[CUR][cod]=CIC_DEF()); const old=c.st||'aguardando';
     Object.assign(c,{st:novo.st,env:novo.env,data:novo.data,dev:novo.dev,ree:novo.ree,rec:novo.rec,ressalva:novo.ressalva,sip:novo.sip});
     audit('ciclo',`${CUR}:${cod}`,`${OB[cod].sig} · ciclo de ${MESESL[CUR-1].toLowerCase()}`,'Atualização (planilha)',muda.map(([campo,de,para])=>campo==='Situação'?{campo,de,para,k:'st',v0:old}:{campo,de,para}),cod); });
+  impMarca('rec',res.todos,ui.imp.file?.name);
   $('#modal').classList.remove('show'); ui.imp.file=null; render(true); save();
   toast(`Recebimento de ${MESESL[CUR-1].toLowerCase()} importado: ${res.lista.length} órgão(s) atualizado(s). Ficou no histórico.`);
 }
