@@ -1735,6 +1735,7 @@ body:not(.out){zoom:var(--z)}
 .avatar.ph{position:relative;overflow:hidden}.avatar.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .cic-a{display:flex;flex-direction:column;gap:2px}.cic-a>b{font-family:var(--display);font-size:22px}.cic-a small{font-size:12.5px;color:var(--muted)}.cic-aj{margin-top:10px;font-size:12.5px}.cic-aj summary{cursor:pointer;color:var(--muted)}
 .tres-i{display:grid;grid-template-columns:150px 1fr;gap:2px 12px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;margin-top:8px}.tres-i small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tres-i span{grid-column:1/-1;font-size:12.5px}.tres-i.ok{border-color:color-mix(in srgb,var(--ok,#1f9d55) 45%,transparent)}.tres-i.er span{color:var(--crit)}
+.cic-chip{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(0,158,60,.08);border:1px solid rgba(0,158,60,.35);font-size:13px;color:var(--ink);line-height:1.4}.cic-chip svg{flex:none;margin-top:2px;color:#009E3C}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2422,7 +2423,7 @@ function pgAnalise(cod){
 /* Entrada da Análise: escolher o órgão (gerência vê a equipe toda) */
 function pgAnaliseLista(base){
   const cy=S.ciclos[S.cyc]; const f=ui.al||(ui.al={mon:'',sit:'',org:''});
-  setHead('Análise',isGer()?`Andamento da análise de cada órgão no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>. Abra um órgão para ver a análise do monitor.`:`Escolha um dos seus órgãos para analisar. Os que estão em análise aparecem primeiro.`,'');
+  setHead('Análise',cicloChip()+(isGer()?`Andamento da análise de cada órgão no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>. Abra um órgão para ver a análise do monitor.`:`Escolha um dos seus órgãos para analisar.`),'');
   const rows=base.filter(o=>cy[o.cod]?.st!=='encerrado'&&(!f.mon||o.mon===f.mon)&&(!f.org||String(o.cod)===String(f.org))&&(!f.sit||(cy[o.cod]?.st||'aguardando')===f.sit)).map(o=>{const p=progOrg(o.cod); const ins=nivelStatus('inst',o.cod); return {o,c:cy[o.cod]||{},p,ins,pc:Math.round(100*p.done/Math.max(1,p.n))};});
   const pend=rows.filter(r=>['analise','reanalise'].includes(r.c.st)&&r.p.done<r.p.n);
   let page2='';
@@ -3119,7 +3120,7 @@ const ETAPAS=[['aguardando','Aguardando envio','clock','O órgão ainda não env
 function pgEnvios(){
   const f=ui.env||(ui.env={et:'',mine:!isGer(),mon:''}); if(isGer()) f.mine=false;
   const ulR=impUlt('rec');
-  setHead('Envios e devolutivas',`Acompanhe em que ponto cada órgão está no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: quem enviou, quem recebeu devolutiva com ajustes, quem reenviou e quem foi devolvido sem ajuste, com as datas.${ulR?`<span class="upd">${ic('clock',12)} Recebimento atualizado em ${impQuando(ulR)} por ${esc(ulR.por)}</span>`:''}`,'');
+  setHead('Envios e devolutivas',cicloChip()+`Acompanhe em que ponto cada órgão está no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: quem enviou, quem recebeu devolutiva com ajustes, quem reenviou e quem foi devolvido sem ajuste, com as datas.${ulR?`<span class="upd">${ic('clock',12)} Recebimento atualizado em ${impQuando(ulR)} por ${esc(ulR.por)}</span>`:''}`,'');
   const base=S.orgs.filter(o=>S.ciclos[S.cyc][o.cod]?.st!=='encerrado'&&(!f.mine||canEdit(o.cod))&&(!f.mon||o.mon===f.mon));
   const rows=base.map(o=>({o,...marcos(o.cod)}));
   const n=k=>rows.filter(r=>r.st===k).length;
@@ -3179,9 +3180,9 @@ function impModal(){
   const u=ui.imp, orgs=impOrgs(); const ger=ME&&['admin','gerente'].includes(ME.papel);
   const seg=(act,cur,ops)=>`<div class="seg">${ops.map(([k,l])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}:${k}">${l}</button>`).join('')}</div>`;
   $('#modalBox').className='mb lg';
-  $('#modalBox').innerHTML=`<h3>${ic('db',18)} Importar planilha</h3>
+  $('#modalBox').innerHTML=`<h3>${ic('db',18)} Importar planilha</h3>${cicloChip(true)}
    <div class="imp-op"><span>Tipo de planilha</span>${seg('impTipo',u.tipo,[['inst','Institucional'],['ini','Iniciativas'],...(ger?[['rec','Recebimento mensal']]:[])])}</div>
-   ${u.tipo==='rec'?`<p class="t-sub" style="margin:4px 0 10px">${ic('info',13)} Vale para o ciclo de <b>${MESESL[CUR-1].toLowerCase()}/${ANO}</b>: o sistema lê só as linhas com mês de referência ${CUR}. Órgão que está na planilha enviou; órgão que não está, ainda não enviou.</p>`:`<div class="imp-op"><span>Órgãos</span>${seg('impEsc',u.esc,[['todos',ger?'Todos os órgãos':'Todos os meus órgãos'],['um','Um órgão']])}${u.esc==='um'?`<select id="impOrg">${orgs.map(o=>`<option value="${o.cod}" ${o.cod===u.cod?'selected':''}>${esc(o.sig)} · ${esc(o.nome)}</option>`).join('')}</select>`:''}</div>`}
+   ${u.tipo==='rec'?`<p class="t-sub" style="margin:4px 0 10px">${ic('info',13)} Vale para o ciclo de <b>${MESESL[CUR-1].toLowerCase()}/${ANO}</b>: o sistema lê todos os meses da planilha (janeiro a ${MESESL[CUR-1].toLowerCase()}) e atualiza a situação de cada mês. Órgão que não aparece em nenhum mês da planilha fica como está.</p>`:`<div class="imp-op"><span>Órgãos</span>${seg('impEsc',u.esc,[['todos',ger?'Todos os órgãos':'Todos os meus órgãos'],['um','Um órgão']])}${u.esc==='um'?`<select id="impOrg">${orgs.map(o=>`<option value="${o.cod}" ${o.cod===u.cod?'selected':''}>${esc(o.sig)} · ${esc(o.nome)}</option>`).join('')}</select>`:''}</div>`}
    ${(()=>{ const ul=impUlt(u.tipo,u.tipo!=='rec'&&u.esc==='um'?u.cod:null); return `<p class="imp-last" style="margin:0 0 10px">${ic('clock',12)} Última importação${u.tipo!=='rec'&&u.esc==='um'?` de ${esc(OB[u.cod]?.sig||'')}`:''}: ${ul?`${impQuando(ul)} · ${esc(ul.por)}`:'nenhuma'} · <a href="javascript:void 0" data-act="impHist">ver histórico</a></p>`; })()}
    <label class="drop"><input type="file" id="impF" accept=".xlsx,.xls,.xml,.csv" data-imp="1"><span>${ic('plus',18)} ${u.file?esc(u.file.name):'Escolher arquivo'}</span><small>${u.tipo==='rec'?'Relatório "Proposta Mensal de Monitoramento" do SIPLAM: colunas ÓRGÃO, MÊS DE REFERÊNCIA, DATA DE ENVIO, DATA RETORNO, RESSALVA DE RETORNO e STATUS DA PROPOSTA.':u.tipo==='inst'?'Uma linha por órgão, com a coluna ÓRGÃO e os campos do institucional (gestor, aspectos gerais, entregas relevantes, premiações, PEI, outros instrumentos, indicadores).':'Uma linha por entrega, com as colunas ÓRGÃO, PROGRAMA, INICIATIVA e ENTREGA, os números e os textos do órgão.'}</small></label>
    <div id="impRes"></div>
@@ -3384,6 +3385,7 @@ function recFile(sh,err){
     [['dev','Data da devolutiva'],['ree','Data do reenvio'],['rec','Data do recebimento']].forEach(([k,l])=>{ if((c[k]||'')!==(novo[k]||'')&&novo[k]) muda.push([l,c[k]?fdate(c[k]):'—',fdate(novo[k])]); });
     if((c.ressalva||'')!==novo.ressalva&&novo.ressalva) muda.push(['Ressalva de retorno',c.ressalva||'—',novo.ressalva]);
     lista.push({m,cod:o.cod,novo,muda,linhas:ls}); }); return lista; };
+  const mesesPlan=Object.keys(porM).map(Number).sort((a,b)=>a-b);
   const lista=calc(CUR); const antes=[]; for(let m=1;m<CUR;m++) if(S.ciclos[m]) antes.push(...calc(m).filter(x=>x.muda.length));
   lista.sort((a,b)=>(+b.novo.env-+a.novo.env)||OB[a.cod].sig.localeCompare(OB[b.cod].sig,'pt-BR'));
   const env=lista.filter(x=>x.novo.env).length, nao=lista.filter(x=>!x.novo.env), mud=lista.filter(x=>x.muda.length);
@@ -3391,6 +3393,7 @@ function recFile(sh,err){
   u.res={rec:true,lista:mud.concat(antes),todos:lista.map(x=>x.cod),env:lista.filter(x=>x.novo.env).length};
   const st=k=>sitPill(k);
   box.innerHTML=`<div class="imp-sum"><b>${env}</b> órgão(s) enviaram ${MESESL[CUR-1].toLowerCase()} · <b>${nao.length}</b> ainda não enviaram${S.orgs.length>naPlan.size?` · <span class="t-sub">${S.orgs.length-naPlan.size} órgão(s) fora da planilha ficam como estão</span>`:''} · <b>${mud.length}</b> com mudança</div>
+    <p class="t-sub" style="margin:6px 0">${ic('cyc',13)} Meses na planilha: <b>${mesesPlan.map(m=>MESESL[m-1].slice(0,3).toLowerCase()).join(', ')}</b>. Ciclo atual: <b>${MESESL[CUR-1].toLowerCase()}/${ANO}</b>${mesesPlan.includes(CUR)?' (presente na planilha)':' — <b style="color:var(--crit)">a planilha não tem linhas deste mês</b>'}.</p>
     ${antes.length?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} Meses anteriores: a planilha também atualiza <b>${antes.length}</b> situação(ões) de ${new Set(antes.map(x=>x.cod)).size} órgão(s), de ${MESESL[Math.min(...antes.map(x=>x.m))-1].toLowerCase()} a ${MESESL[Math.max(...antes.map(x=>x.m))-1].toLowerCase()}.</p>`:''}
     ${fora.size?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${fora.size} órgão(s) da planilha não estão cadastrados no GEMONIT e ficaram de fora: ${esc([...fora].join('; '))}.</p>`:''}
     ${anoDif?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${anoDif} linha(s) de outro exercício foram ignoradas.</p>`:''}
@@ -3450,7 +3453,7 @@ async function tresTipo(f){ const X=await loadXLSX(); const sh=impSheet(X.read(a
   if('MES DE REFERENCIA' in sh.H&&'DATA DE ENVIO' in sh.H) return 'rec'; if('ENTREGA' in sh.H) return 'ini'; if(sh.inst.length) return 'inst'; return null; }
 function openTres(){ if(!impGer()){ toast('A importação das 3 planilhas é feita pelos administradores.'); return; } ui.tres={itens:[]}; tresModal(); }
 function tresModal(){ const t=ui.tres; const ok=t.itens.filter(x=>x.res);
-  $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<h3>Importar as 3 planilhas</h3>
+  $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<h3>Importar as 3 planilhas</h3>${cicloChip(true)}
    <p class="t-sub" style="margin-top:0">Escolha juntas a <b>Institucional</b>, a de <b>Iniciativas</b> e a de <b>Recebimento mensal</b> de todos os órgãos. O sistema reconhece cada uma sozinho. O recebimento vale para o ciclo de <b>${MESESL[CUR-1].toLowerCase()}/${ANO}</b>.</p>
    <label class="drop"><input type="file" id="tresF" multiple accept=".xlsx,.xls,.xml,.csv"><span>${ic('plus',18)} ${t.itens.length?`${t.itens.length} arquivo(s) escolhido(s)`:'Escolher as planilhas'}</span><small>Pode selecionar os 3 arquivos de uma vez (Ctrl + clique).</small></label>
    <div id="tresL">${t.itens.map(x=>`<div class="tres-i ${x.err?'er':x.res?'ok':''}"><b>${x.tipo?TRES_T[x.tipo]:'Não reconhecida'}</b><small>${esc(x.f.name)}</small><span>${x.err?esc(x.err):x.res?esc(x.sum):'lendo…'}</span></div>`).join('')}</div>
@@ -3472,6 +3475,10 @@ async function tresApply(){ const L=ui.tres.itens.filter(x=>x.res).sort((a,b)=>[
   for(const x of L){ ui.imp={...x.u,res:x.res,file:x.f}; impApply(); }
   $('#modal').classList.remove('show'); ui.tres=null; toast(`${L.length} planilha(s) importada(s): ${L.map(x=>TRES_T[x.tipo]).join(', ')}. Tudo ficou no histórico de importações.`); }
 document.addEventListener('change',e=>{ if(e.target.id==='tresF'&&ui.tres&&e.target.files.length) tresFiles(e.target.files); });
+
+/* Ciclo de referência sempre visível */
+function cicloChip(imp){ const prox=typeof proxCiclo==='function'?proxCiclo():null;
+  return `<div class="cic-chip">${ic('cyc',14)}<span>Ciclo de referência: <b>${MESESL[CUR-1]}/${ANO}</b> · dados enviados pelos órgãos em ${MESESL[CUR%12].toLowerCase()} · envio até <b>${fdate(PRAZO_ANALISE)}</b>${imp?'. Tudo o que for importado agora entra neste ciclo.':''}</span></div>`; }
 
 /* ===== Anexos (imagens, PDF, documentos) ===== */
 let ANX={};
