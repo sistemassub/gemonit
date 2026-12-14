@@ -3364,11 +3364,11 @@ function recFile(sh,err){
   const u=ui.imp, box=$('#impRes'); const {rows,hi,H}=sh; const g=(r,k)=>k in H?r[H[k]]:'';
   const falta=['MES DE REFERENCIA','DATA DE ENVIO','STATUS DA PROPOSTA'].filter(k=>!(k in H)); if(falta.length) return err(`Não encontrei a(s) coluna(s) <b>${falta.join(', ')}</b>. Confira se é o relatório "Proposta Mensal de Monitoramento".`);
   const por=new Map(), fora=new Set(); let anoDif=0, linhas=0;
-  rows.slice(hi+1).forEach(r=>{ const oc0=impCn(g(r,'ORGAO')); if(!oc0[0]) return; if(+g(r,'MES DE REFERENCIA')!==CUR) return;
+  const porM={}; rows.slice(hi+1).forEach(r=>{ const oc0=impCn(g(r,'ORGAO')); if(!oc0[0]) return; const mr=+g(r,'MES DE REFERENCIA'); if(!(mr>=1&&mr<=CUR)) return;
     if('EXERCICIO' in H&&g(r,'EXERCICIO')!==''&&+g(r,'EXERCICIO')!==ANO){ anoDif++; return; }
-    const oc=ORG_ALIAS[oc0[0]]||oc0[0]; if(!OB[oc]){ fora.add(`${oc0[0]} - ${oc0[1]}`); return; } linhas++;
-    (por.get(oc)||por.set(oc,[]).get(oc)).push({env:recData(g(r,'DATA DE ENVIO')),ret:recData(g(r,'DATA RETORNO')),res:String(g(r,'RESSALVA DE RETORNO')||'').replace(/\s+/g,' ').trim(),st:impN(g(r,'STATUS DA PROPOSTA'))}); });
-  const lista=[]; S.orgs.forEach(o=>{ const c=S.ciclos[CUR][o.cod]||CIC_DEF(); const ls=(por.get(o.cod)||[]).sort((a,b)=>(a.env||'').localeCompare(b.env||''));
+    const oc=ORG_ALIAS[oc0[0]]||oc0[0]; if(!OB[oc]){ fora.add(`${oc0[0]} - ${oc0[1]}`); return; } if(mr===CUR) linhas++; const pm=porM[mr]||(porM[mr]=new Map());
+    (pm.get(oc)||pm.set(oc,[]).get(oc)).push({env:recData(g(r,'DATA DE ENVIO')),ret:recData(g(r,'DATA RETORNO')),res:String(g(r,'RESSALVA DE RETORNO')||'').replace(/\s+/g,' ').trim(),st:impN(g(r,'STATUS DA PROPOSTA'))}); });
+  const calc=(m)=>{ const por=porM[m]||new Map(); const lista=[]; S.orgs.forEach(o=>{ const c=(S.ciclos[m]||{})[o.cod]||CIC_DEF(); const ls=(por.get(o.cod)||[]).sort((a,b)=>(a.env||'').localeCompare(b.env||''));
     let novo;
     if(!ls.length){ if(c.st==='encerrado') return; novo={st:'aguardando',env:false,data:'',dev:'',ree:'',rec:'',ressalva:'',sip:null}; }
     else { const ul=ls[ls.length-1], ant=ls.slice(0,-1); const devAnt=[...ant].reverse().find(x=>x.ret)||null;
@@ -3382,26 +3382,32 @@ function recFile(sh,err){
     if(novo.env&&(c.data||'')!==novo.data) muda.push(['Data de envio',c.data?fdate(c.data):'—',fdate(novo.data)]);
     [['dev','Data da devolutiva'],['ree','Data do reenvio'],['rec','Data do recebimento']].forEach(([k,l])=>{ if((c[k]||'')!==(novo[k]||'')&&novo[k]) muda.push([l,c[k]?fdate(c[k]):'—',fdate(novo[k])]); });
     if((c.ressalva||'')!==novo.ressalva&&novo.ressalva) muda.push(['Ressalva de retorno',c.ressalva||'—',novo.ressalva]);
-    lista.push({cod:o.cod,novo,muda,linhas:ls}); });
+    lista.push({m,cod:o.cod,novo,muda,linhas:ls}); }); return lista; };
+  const lista=calc(CUR); const antes=[]; for(let m=1;m<CUR;m++) if(S.ciclos[m]) antes.push(...calc(m).filter(x=>x.muda.length));
   lista.sort((a,b)=>(+b.novo.env-+a.novo.env)||OB[a.cod].sig.localeCompare(OB[b.cod].sig,'pt-BR'));
   const env=lista.filter(x=>x.novo.env).length, nao=lista.filter(x=>!x.novo.env), mud=lista.filter(x=>x.muda.length);
   if(!linhas&&!anoDif) return err(`A planilha não tem linhas com mês de referência <b>${CUR}</b> (${MESESL[CUR-1].toLowerCase()}). Confira o ciclo atual na Administração.`);
-  u.res={rec:true,lista:mud,todos:lista.map(x=>x.cod),env:lista.filter(x=>x.novo.env).length};
+  u.res={rec:true,lista:mud.concat(antes),todos:lista.map(x=>x.cod),env:lista.filter(x=>x.novo.env).length};
   const st=k=>sitPill(k);
   box.innerHTML=`<div class="imp-sum"><b>${env}</b> órgão(s) enviaram ${MESESL[CUR-1].toLowerCase()} · <b>${nao.length}</b> ainda não enviaram · <b>${mud.length}</b> com mudança</div>
+    ${antes.length?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} Meses anteriores: a planilha também atualiza <b>${antes.length}</b> situação(ões) de ${new Set(antes.map(x=>x.cod)).size} órgão(s), de ${MESESL[Math.min(...antes.map(x=>x.m))-1].toLowerCase()} a ${MESESL[Math.max(...antes.map(x=>x.m))-1].toLowerCase()}.</p>`:''}
     ${fora.size?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${fora.size} órgão(s) da planilha não estão cadastrados no GEMONIT e ficaram de fora: ${esc([...fora].join('; '))}.</p>`:''}
     ${anoDif?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${anoDif} linha(s) de outro exercício foram ignoradas.</p>`:''}
     <div class="tw" style="max-height:300px;overflow:auto"><table class="imp-t"><thead><tr><th>Órgão</th><th>Situação no SIPLAM</th><th>Fica no GEMONIT</th><th class="r">Envio</th></tr></thead><tbody>${lista.map(x=>`<tr${x.muda.length?'':' style="opacity:.55"'}><td><b>${esc(OB[x.cod].sig)}</b></td><td>${x.linhas.length?esc({'EM ANALISE':'Em análise',RECEBIDO:'Recebido',DEVOLVIDO:'Devolvido',NOVO:'Novo'}[x.novo.sip.st]||x.novo.sip.st)+(x.linhas.length>1?` <small class="t-sub">(${x.linhas.length} envios)</small>`:''):'<span class="t-sub">Não está na planilha</span>'}</td><td>${st(x.novo.st)}</td><td class="r num">${x.novo.env?fdate(x.novo.data).slice(0,5):'—'}</td></tr>`).join('')}</tbody></table></div>
     <p class="t-sub" style="margin:8px 0 0">${ic('info',13)} Muda só a situação do envio, as datas e a ressalva. As análises dos monitores não são tocadas. Tudo fica no histórico.</p>`;
-  $('#impOk').disabled=false; $('#impOk').textContent=mud.length?`Atualizar ${mud.length} órgão(s)`:'Registrar atualização (sem mudanças)';
+  $('#impOk').disabled=false; $('#impOk').textContent=mud.length||antes.length?`Atualizar`:'Registrar atualização (sem mudanças)';
 }
 function recApply(res){
-  res.lista.forEach(({cod,novo,muda})=>{ const c=S.ciclos[CUR][cod]||(S.ciclos[CUR][cod]=CIC_DEF()); const old=c.st||'aguardando';
+  const resumo={};
+  res.lista.forEach(({m,cod,novo,muda})=>{ m=m||CUR; S.ciclos[m]=S.ciclos[m]||{}; const c=S.ciclos[m][cod]||(S.ciclos[m][cod]=CIC_DEF()); const old=c.st||'aguardando';
+    if(m!==CUR){ Object.assign(c,{st:novo.st,env:novo.env,data:novo.data,dev:novo.dev,ree:novo.ree,rec:novo.rec,ressalva:novo.ressalva,sip:novo.sip}); (resumo[cod]=resumo[cod]||[]).push(MESESL[m-1].slice(0,3).toLowerCase()); return; }
     Object.assign(c,{st:novo.st,env:novo.env,data:novo.data,dev:novo.dev,ree:novo.ree,rec:novo.rec,ressalva:novo.ressalva,sip:novo.sip});
     audit('ciclo',`${CUR}:${cod}`,`${OB[cod].sig} · ciclo de ${MESESL[CUR-1].toLowerCase()}`,'Atualização (planilha)',muda.map(([campo,de,para])=>campo==='Situação'?{campo,de,para,k:'st',v0:old}:{campo,de,para}),cod); });
-  impMarca('rec',res.todos,ui.imp.file?.name,`${res.env} enviaram ${MESESL[CUR-1].toLowerCase()} · ${res.lista.length?res.lista.length+' órgão(s) atualizado(s)':'sem mudanças'}`);
+  Object.entries(resumo).forEach(([cod,ms])=>audit('ciclo',`${CUR}:${cod}`,`${OB[cod].sig} · meses anteriores`,'Atualização (planilha)',[{campo:'Situação de envio de meses anteriores',de:'',para:ms.join(', ')}],+cod));
+  const nAt=res.lista.filter(x=>(x.m||CUR)===CUR).length, nAnt=res.lista.length-nAt;
+  impMarca('rec',res.todos,ui.imp.file?.name,`${res.env} enviaram ${MESESL[CUR-1].toLowerCase()} · ${nAt||nAnt?[nAt?nAt+' órgão(s) atualizado(s)':'',nAnt?nAnt+' situação(ões) de meses anteriores':''].filter(Boolean).join(' · '):'sem mudanças'}`);
   $('#modal').classList.remove('show'); ui.imp.file=null; render(true); save();
-  toast(`Recebimento de ${MESESL[CUR-1].toLowerCase()} importado: ${res.lista.length} órgão(s) atualizado(s). Ficou no histórico.`);
+  toast(`Recebimento importado: ${nAt} órgão(s) em ${MESESL[CUR-1].toLowerCase()}${nAnt?` e ${nAnt} situação(ões) de meses anteriores`:''}. Ficou no histórico.`);
 }
 
 /* ===== apagar dados importados (só administradores e gerente) ===== */
