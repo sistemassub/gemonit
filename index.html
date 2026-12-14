@@ -1732,6 +1732,9 @@ body:not(.out){zoom:var(--z)}
 .imp-del{margin-left:auto}.del-box{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--crit) 35%,transparent);background:color-mix(in srgb,var(--crit) 7%,transparent);font-size:13.5px}.del-box small{display:block;margin-top:6px;font-size:12px;color:var(--muted);line-height:1.45}.del-box.vazio{border-color:var(--line-2);background:var(--surface-2)}
 .del-go{background:var(--crit)!important;border-color:var(--crit)!important;color:#fff!important}.del-go:disabled{opacity:.45;cursor:not-allowed}.del-tag{font-size:11px;font-weight:600;color:var(--crit);margin-left:4px}
 .cyt{display:flex!important;overflow-x:auto;scrollbar-width:thin}.cyt a{flex:1 1 0;min-width:72px}
+.avatar.ph{position:relative;overflow:hidden}.avatar.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.cic-a{display:flex;flex-direction:column;gap:2px}.cic-a>b{font-family:var(--display);font-size:22px}.cic-a small{font-size:12.5px;color:var(--muted)}.cic-aj{margin-top:10px;font-size:12.5px}.cic-aj summary{cursor:pointer;color:var(--muted)}
+.tres-i{display:grid;grid-template-columns:150px 1fr;gap:2px 12px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;margin-top:8px}.tres-i small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tres-i span{grid-column:1/-1;font-size:12.5px}.tres-i.ok{border-color:color-mix(in srgb,var(--ok,#1f9d55) 45%,transparent)}.tres-i.er span{color:var(--crit)}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -1842,7 +1845,7 @@ const critTag=c=>`<span class="crit" style="color:${CRIT_C[c]}"><i style="backgr
 const pbar=(p,c)=>`<div class="pbar"><div class="b"><i style="width:${Math.round(p)}%;background:${c||(p>=100?'var(--ok)':p>=50?'var(--accent)':'var(--warn)')}"></i></div><span>${Math.round(p)}%</span></div>`;
 const COLORS=['#009E3C','#11845F','#B26A00','#6547D6','#C73636','#0F7C9C','#7A5C2E','#15151C','#9C3D8E'];
 const avatarColor=n=>COLORS[Math.max(0,MON.indexOf(n))%9];
-const av=n=>`<span class="avatar" style="background:${avatarColor(n)}" title="${esc(n)}">${ini(n)}</span>`;
+const av=n=>`<span class="avatar${typeof FOTO!=='undefined'&&FOTO[n]?' ph':''}" style="background:${avatarColor(n)}" title="${esc(n)}">${ini(n)}${typeof FOTO!=='undefined'&&FOTO[n]?`<img src="${esc(FOTO[n])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;
 const isOpen=p=>p.st!=='Concluído'&&p.st!=='Cancelado';
 const vencida=p=>isOpen(p)&&p.prazo&&new Date(p.prazo+'T23:59')<HOJE;
 const diasPara=d=>Math.ceil((new Date(d+'T23:59')-HOJE)/864e5);
@@ -2027,9 +2030,21 @@ function setEntregas(arr){
     const f=e.fis.slice(0,CUR); e.fisAc=e.acum==='S'?f.reduce((s,x)=>s+x,0):Math.max(0,...f); e.fisOut=e.fis[CUR-1]||0; E.push(e); EBY[e.cod]=e; (EBO[e.org]=EBO[e.org]||[]).push(e); });
 }
 
+/* Ciclo automático: o mês de referência é sempre o mês anterior ao atual;
+   o envio do ciclo encerra no 10º dia útil do mês seguinte (fins de semana e feriados nacionais não contam). */
+let CFG={};
+function hojeSP(){ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); const [y,m,d]=p.split('-').map(Number); return {y,m,d}; }
+function pascoa(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1; return new Date(Date.UTC(y,mes-1,dia)); }
+function feriados(y){ const f=new Set(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].map(x=>`${y}-${x}`)); const p=pascoa(y); const add=n=>{ const d=new Date(p); d.setUTCDate(d.getUTCDate()+n); f.add(d.toISOString().slice(0,10)); };
+  [-48,-47,-2,60].forEach(add); return f; }   // carnaval (seg e ter), sexta-feira santa, Corpus Christi
+function diaUtil(y,m,n){ const fer=feriados(y); let c=0; for(let d=1;d<=31;d++){ const dt=new Date(Date.UTC(y,m-1,d)); if(dt.getUTCMonth()!==m-1) break; const w=dt.getUTCDay(), iso=dt.toISOString().slice(0,10); if(w===0||w===6||fer.has(iso)) continue; if(++c===n) return iso; } return ''; }
+function cicloAuto(ref){ const t=ref||hojeSP(); const mes=t.m===1?12:t.m-1, ano=t.m===1?t.y-1:t.y; return {ano,mes,prazo:diaUtil(t.y,t.m,10),abre:`${t.y}-${String(t.m).padStart(2,'0')}-01`}; }
+function proxCiclo(){ const t=hojeSP(); const y=t.m===12?t.y+1:t.y, m=t.m===12?1:t.m+1; return {...cicloAuto({y,m,d:1}),inicio:`${y}-${String(m).padStart(2,'0')}-01`}; }
+
 function applyBase(rows){
   const cfg=(rows.find(r=>r.id==='config')||{}).dados||{};
-  ANO=+cfg.ano||new Date().getFullYear(); CUR=+cfg.ciclo||Math.max(1,new Date().getMonth()); PRAZO_ANALISE=cfg.prazo||'';
+  const ac=cicloAuto(); ANO=ac.ano; CUR=ac.mes; CFG=cfg;
+  PRAZO_ANALISE=cfg.ajuste&&cfg.ajuste.ref===`${ANO}-${CUR}`&&cfg.ajuste.prazo?cfg.ajuste.prazo:ac.prazo;
   const ini=Math.min(CUR,+cfg.inicio||1); CICLOS.splice(0,CICLOS.length,...Array.from({length:CUR-ini+1},(_,i)=>ini+i)); CICLOS_D.splice(0,CICLOS_D.length,...CICLOS.slice().reverse());
   const ia=rows.find(r=>r.id==='ia'); IA_CTX=ia?{texto:ia.dados?.texto||'',por:ia.dados?.por||'',em:ia.atualizado_em||''}:{texto:'',por:'',em:''};
   const b=rows.find(r=>r.id==='entregas'); BASEINFO=b?{...b.dados,E:undefined,n:(b.dados.E||[]).length,em:b.atualizado_em}:null;
@@ -2067,9 +2082,16 @@ function buildState(rows){
 async function pull(){
   const [b,docs,m]=await Promise.all([sb.from('gemonit_base').select('id,dados,atualizado_em,atualizado_por'),fetchDocs(),sb.from('gemonit_membros').select('*').order('nome')]);
   if(b.error) throw b.error; if(m.error) throw m.error;
-  MEMBROS=m.data||[]; MON.splice(0,MON.length,...MEMBROS.filter(x=>x.papel==='monitor'&&x.ativo&&x.apelido).map(x=>x.apelido));
-  applyBase(b.data||[]); buildState(docs); LAST=snapshot(); PULL_AT=Date.now();
+  MEMBROS=m.data||[];
+  applyBase(b.data||[]); buildState(docs); setMon(); LAST=snapshot(); PULL_AT=Date.now(); carregaFotos();
 }
+function setMon(){ const usados=new Set((S.orgs||[]).flatMap(o=>[o.mon,o.sub]).filter(Boolean));
+  const L=MEMBROS.filter(x=>x.ativo&&x.apelido&&(usados.has(x.apelido)||x.papel==='monitor')).map(x=>x.apelido);
+  MON.splice(0,MON.length,...[...new Set(L)].sort((a,b)=>a.localeCompare(b,'pt-BR'))); }
+const FOTO={}; let FOTO_OK=false;
+async function carregaFotos(){ if(FOTO_OK) return; try{ const {data,error}=await sb.rpc('gemonit_fotos'); if(error) throw error; FOTO_OK=true;
+  (data||[]).forEach(r=>{ const m=MEMBROS.find(x=>x.usuario===r.usuario); if(!m) return; const k=m.apelido||m.nome.split(' ')[0]; FOTO[k]=r.foto_url; });
+  if(Object.keys(FOTO).length) render(true); }catch(e){ console.warn('fotos do HUB indisponíveis',e); } }
 
 function loginLoading(t){ document.body.classList.add('out'); $('#login').innerHTML=`<div class="lg4 lg5"><div class="lg4-bg" aria-hidden="true"><div class="lg4-wm">GEMONIT</div></div><p class="lg-load">${esc(t||'Carregando…')}</p></div>`; }
 
@@ -2117,12 +2139,13 @@ function pgAdmin(){
    <div class="card"><div class="card-h"><h3>Importar planilhas</h3><a href="javascript:void 0" class="imp-hl" data-act="impHist">${ic('clock',13)} Ver histórico</a></div><div class="card-b">
      <p class="t-sub" style="margin-top:0">Planilha <b>Institucional</b> (uma linha por órgão) ou de <b>Iniciativas</b> (uma linha por entrega), para todos os órgãos ou para um órgão. A planilha mais nova atualiza os dados do SIPLAM; a análise dos monitores não muda. A de <b>Recebimento mensal</b> marca quem enviou o ciclo de ${MESESL[CUR-1].toLowerCase()}, com as datas e a ressalva de retorno.</p>
      <div class="imp-box">${[['inst','Institucional'],['ini','Iniciativas'],['rec','Recebimento mensal']].map(([t,l])=>{ const u=impUlt(t); return `<div><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
-     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impAll">${ic('db',14)} Importar planilha</button><button class="btn" data-act="impRec">${ic('send',14)} Recebimento mensal</button><button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button></div>`:''}</div></div>
-   <div class="card"><div class="card-h"><h3>Ciclo atual</h3></div><div class="card-b">
-     <div class="fld"><label for="admCic">Mês analisado (${ANO})</label><select id="admCic" ${ges?'':'disabled'}>${mesOpt}</select></div>
-     <div class="fld" style="margin-top:10px"><label for="admPrazo">Prazo da análise</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}" ${ges?'':'disabled'}></div>
-     ${ges?`<div class="act" style="margin-top:12px"><button class="btn pri sm" data-act="admCfg">Salvar ciclo</button></div>`:''}
-     <p class="t-sub" style="margin:10px 0 0;font-size:12px">Ao avançar o ciclo, as análises começam do zero e as do mês anterior ficam para reaproveitar.</p></div></div></div>
+     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impTres">${ic('db',14)} Importar as 3 planilhas</button><button class="btn" data-act="impAll">Importar uma planilha</button><button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button></div>`:''}</div></div>
+   <div class="card"><div class="card-h"><h3>Ciclo atual</h3><span class="t-sub" style="margin-left:auto;font-size:12px">automático</span></div><div class="card-b">
+     ${(()=>{ const ac=cicloAuto(), px=proxCiclo(), aj=PRAZO_ANALISE!==ac.prazo; return `<div class="cic-a"><b>${MESESL[CUR-1]}/${ANO}</b><small>Envio encerra em <b>${fdate(PRAZO_ANALISE)}</b>${aj?' (ajustado)':' · 10º dia útil'}</small></div>
+     <p class="t-sub" style="margin:8px 0 0;font-size:12px">O ciclo muda sozinho no dia 1º de cada mês. Próximo: <b>${MESESL[px.mes-1].toLowerCase()}/${px.ano}</b>, a partir de ${fdate(px.inicio)}, com envio até ${fdate(px.prazo)}.</p>
+     ${ges?`<details class="cic-aj"${aj?' open':''}><summary>Ajustar o prazo deste ciclo</summary><div class="fld" style="margin-top:8px"><label for="admPrazo">Novo prazo (feriado, ponto facultativo)</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}"></div>
+       <div class="act" style="margin-top:8px"><button class="btn pri sm" data-act="admCfg">Salvar prazo</button>${aj?`<button class="btn sm" data-act="admCfgAuto">Voltar ao automático</button>`:''}</div></details>`:''}`; })()}
+     </div></div></div>
    <div class="card"><div class="card-h"><h3>Contexto da IA de pré-análise</h3><small class="t-sub">Vale para todas as pré-análises, de todos os monitores.</small></div><div class="card-b">
      <p class="t-sub" style="margin-top:0">Escreva o que a IA precisa saber para analisar como a equipe: critérios da Gerência, o que costuma ser motivo de ajuste, termos do PPA, o tom da devolutiva. Ela lê este texto antes de cada pré-análise.</p>
      <div class="fld"><label for="admIa">Orientações para a IA</label><textarea id="admIa" rows="9" maxlength="8000" ${ges?'':'disabled'} placeholder="Ex.: Considere que o resultado da entrega deve citar o que foi feito no mês, onde e para quem. Textos que só repetem o nome da entrega precisam de ajuste. Na sugestão ao órgão, use tom cordial e direto, sem jargão.">${esc(ADM.iaDraft??IA_CTX.texto)}</textarea></div>
@@ -2137,11 +2160,11 @@ function pgAdmin(){
   if(adm&&!ADM.hub) sb.from('usuarios_autorizados').select('nome_usuario,nome_completo,unidade').order('nome_completo').then(({data})=>{ ADM.hub=data||[]; if(parse().base==='admin') render(true); });
 }
 
-async function admSaveCfg(){
-  const ciclo=+$('#admCic').value, prazo=$('#admPrazo').value;
-  const go=async()=>{ const {error}=await sb.from('gemonit_base').upsert({id:'config',dados:{ano:ANO,ciclo,prazo,inicio:Math.min(CICLOS[0]||ciclo,ciclo)},atualizado_por:ME.usuario,atualizado_em:new Date().toISOString()});
-    if(error){ toast('Não foi possível salvar o ciclo.'); return; } await pushNow(); await pull(); S.cyc=CUR; syncTop(); render(true); toast('Ciclo atualizado.'); };
-  if(ciclo!==CUR) confirmBox('Mudar o ciclo atual?',`O GEMONIT passa a analisar <b>${MESESL[ciclo-1].toLowerCase()}</b>. As análises de ${MESL()} ficam guardadas e aparecem como "ciclo anterior" para reaproveitar.`,'Mudar ciclo',go); else go();
+async function admSaveCfg(auto){
+  const ciclo=CUR, prazo=auto?'':$('#admPrazo').value;
+  const go=async()=>{ const {error}=await sb.from('gemonit_base').upsert({id:'config',dados:{...CFG,ano:ANO,ciclo,prazo:PRAZO_ANALISE,inicio:Math.min(CICLOS[0]||ciclo,ciclo),ajuste:prazo?{ref:`${ANO}-${CUR}`,prazo}:null},atualizado_por:ME.usuario,atualizado_em:new Date().toISOString()});
+    if(error){ toast('Não foi possível salvar o prazo.'); return; } await pushNow(); await pull(); S.cyc=CUR; syncTop(); render(true); toast(prazo?'Prazo do ciclo ajustado.':'Prazo voltou ao automático (10º dia útil).'); };
+  go();
 }
 
 async function admSaveIa(){
@@ -2154,7 +2177,7 @@ async function admSaveIa(){
 async function admMember(usuario,k,v){
   const {error}=await sb.from('gemonit_membros').update({[k]:v}).eq('usuario',usuario);
   if(error){ toast('Não foi possível alterar.'); return; }
-  const m=MEMBROS.find(x=>x.usuario===usuario); if(m) m[k]=v; MON.splice(0,MON.length,...MEMBROS.filter(x=>x.papel==='monitor'&&x.ativo&&x.apelido).map(x=>x.apelido)); toast('Acesso atualizado.');
+  const m=MEMBROS.find(x=>x.usuario===usuario); if(m) m[k]=v; setMon(); toast('Acesso atualizado.');
 }
 async function admAdd(){
   const s=$('#admNovo'); const u=s.value; if(!u){ toast('Escolha uma pessoa.'); return; }
@@ -2213,6 +2236,7 @@ document.addEventListener('change',e=>{ const t=e.target, d=t.dataset||{};
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
   if(a==='admIa'){ e.stopImmediatePropagation(); admSaveIa(); }
   if(a==='admCfg'){ e.stopImmediatePropagation(); admSaveCfg(); }
+  if(a==='admCfgAuto'){ e.stopImmediatePropagation(); admSaveCfg(true); }
   if(a==='admAdd'){ e.stopImmediatePropagation(); admAdd(); }
   if(a==='admImpOk'){ e.stopImmediatePropagation(); baseImportOk(); }
   if(a==='admImpCancel'){ e.stopImmediatePropagation(); ADM.imp=null; $('#admImp').innerHTML=''; }
@@ -2361,7 +2385,7 @@ function pgOrg(cod){
 /* ----- Página Análise: escolher o órgão e analisar, sem distrações ----- */
 function pgAnalise(cod){
   const base=(isGer()?S.orgs:myOrgs()).slice(); const cy=S.ciclos[S.cyc];
-  base.sort((a,b)=>PRI[cy[a.cod]?.st]-PRI[cy[b.cod]?.st]||a.sig.localeCompare(b.sig));
+  base.sort((a,b)=>a.sig.localeCompare(b.sig,'pt-BR'));
   if(!cod||!OB[cod]){ pgAnaliseLista(base); return; }
   const o=OB[cod], c=cy[cod]||{}, ro=!canEdit(cod), pr=progOrg(cod), pct=Math.round(100*pr.done/Math.max(1,pr.n));
   const gs=iniciativas(cod); const ins=nivelStatus('inst',cod);
@@ -3311,7 +3335,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-act^="imp
 
 
 /* ===== última atualização de cada planilha ===== */
-function impGerado(nome){ const m=String(nome||'').match(/(\d{2})(\d{2})(\d{4})_(\d{2})(\d{2})(\d{2})/); if(!m) return ''; const d=`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}`; return isNaN(new Date(d))?'':d; }
+function impGerado(nome){ const m=String(nome||'').match(/(\d{2})(\d{2})(\d{4})[ _](\d{2})(\d{2})(\d{2})/); if(!m) return ''; const d=`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}`; return isNaN(new Date(d))?'':d; }
 function impMarca(tipo,cods,nome,res){ S.imp=S.imp||{}; const v={em:nowIso(),por:S.user,arq:String(nome||''),gerado:impGerado(nome)}; cods.forEach(c=>{ S.imp[`${tipo}:${c}`]={...v}; });
   if(cods.length){ S.impLog=S.impLog||[]; S.impLog.push({id:nid(),org:+cods[0],tipo,...v,n:cods.length,um:cods.length===1?OB[cods[0]]?.sig||'':'',res:res||''}); } }
 const IMP_TIPO={inst:'Institucional',ini:'Iniciativas',rec:'Recebimento mensal'};
@@ -3406,6 +3430,35 @@ function delApply(){ const u=ui.del, a=delAlvo(); if(!a.n||$('#delOk')?.value.tr
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act^="delTipo:"],[data-act^="delEsc:"]'); if(!b||!ui.del) return; e.stopImmediatePropagation(); const [k,v]=b.dataset.act.split(':'); if(k==='delTipo') ui.del.tipo=v; else ui.del.esc=v; delModal(); },true);
 document.addEventListener('change',e=>{ if(e.target.id==='delOrg'&&ui.del){ ui.del.cod=+e.target.value; delModal(); } });
 document.addEventListener('input',e=>{ if(e.target.id==='delOk'){ const g=$('#delGo'); if(g) g.disabled=e.target.value.trim().toUpperCase()!=='APAGAR'; } });
+
+/* ===== importar as 3 planilhas de uma vez (todos os órgãos) ===== */
+const TRES_T={inst:'Institucional',ini:'Iniciativas',rec:'Recebimento mensal'};
+async function tresTipo(f){ const X=await loadXLSX(); const sh=impSheet(X.read(await f.arrayBuffer(),{type:'array'}),X); if(!sh) return null;
+  if('MES DE REFERENCIA' in sh.H&&'DATA DE ENVIO' in sh.H) return 'rec'; if('ENTREGA' in sh.H) return 'ini'; if(sh.inst.length) return 'inst'; return null; }
+function openTres(){ if(!impGer()){ toast('A importação das 3 planilhas é feita pelos administradores.'); return; } ui.tres={itens:[]}; tresModal(); }
+function tresModal(){ const t=ui.tres; const ok=t.itens.filter(x=>x.res);
+  $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<h3>Importar as 3 planilhas</h3>
+   <p class="t-sub" style="margin-top:0">Escolha juntas a <b>Institucional</b>, a de <b>Iniciativas</b> e a de <b>Recebimento mensal</b> de todos os órgãos. O sistema reconhece cada uma sozinho. O recebimento vale para o ciclo de <b>${MESESL[CUR-1].toLowerCase()}/${ANO}</b>.</p>
+   <label class="drop"><input type="file" id="tresF" multiple accept=".xlsx,.xls,.xml,.csv"><span>${ic('plus',18)} ${t.itens.length?`${t.itens.length} arquivo(s) escolhido(s)`:'Escolher as planilhas'}</span><small>Pode selecionar os 3 arquivos de uma vez (Ctrl + clique).</small></label>
+   <div id="tresL">${t.itens.map(x=>`<div class="tres-i ${x.err?'er':x.res?'ok':''}"><b>${x.tipo?TRES_T[x.tipo]:'Não reconhecida'}</b><small>${esc(x.f.name)}</small><span>${x.err?esc(x.err):x.res?esc(x.sum):'lendo…'}</span></div>`).join('')}</div>
+   ${['inst','ini','rec'].filter(k=>t.itens.length&&!t.itens.some(x=>x.tipo===k&&x.res)).length&&t.itens.every(x=>x.res||x.err)?`<p class="t-sub" style="margin:8px 0 0">${ic('info',13)} Faltou: ${['inst','ini','rec'].filter(k=>!t.itens.some(x=>x.tipo===k&&x.res)).map(k=>TRES_T[k]).join(', ')}. Dá para importar só as que vieram.</p>`:''}
+   <div style="display:none"><div id="impRes"></div><button id="impOk"></button></div>
+   <div class="act" style="margin-top:14px"><button class="btn" data-act="mClose">Cancelar</button><button class="btn pri" id="tresOk" data-act="tresApply" ${ok.length&&t.itens.every(x=>x.res||x.err)?'':'disabled'}>Importar ${ok.length||''} planilha(s)</button></div>`;
+  $('#modal').classList.add('show'); }
+async function tresFiles(fs){ const t=ui.tres; t.itens=[...fs].slice(0,6).map(f=>({f})); tresModal();
+  const vistos=new Set();
+  for(const x of t.itens){ try{ x.tipo=await tresTipo(x.f); }catch(e){ x.tipo=null; }
+    if(!x.tipo){ x.err='Não reconheci o tipo desta planilha.'; tresModal(); continue; }
+    if(vistos.has(x.tipo)){ x.err=`Já há uma planilha ${TRES_T[x.tipo].toLowerCase()} na lista.`; tresModal(); continue; } vistos.add(x.tipo);
+    ui.imp={tipo:x.tipo,esc:'todos',cod:S.orgs[0].cod,res:null,file:null}; tresModal();
+    await impFile(x.f); const box=$('#impRes');
+    if(ui.imp.res){ x.res=ui.imp.res; x.u={...ui.imp}; x.sum=(box.querySelector('.imp-sum')?.innerText||'').replace(/\s+/g,' ').trim(); }
+    else x.err=(box.innerText||'Não foi possível ler.').replace(/\s+/g,' ').trim();
+    tresModal(); } }
+async function tresApply(){ const L=ui.tres.itens.filter(x=>x.res).sort((a,b)=>['ini','inst','rec'].indexOf(a.tipo)-['ini','inst','rec'].indexOf(b.tipo));
+  for(const x of L){ ui.imp={...x.u,res:x.res,file:x.f}; impApply(); }
+  $('#modal').classList.remove('show'); ui.tres=null; toast(`${L.length} planilha(s) importada(s): ${L.map(x=>TRES_T[x.tipo]).join(', ')}. Tudo ficou no histórico de importações.`); }
+document.addEventListener('change',e=>{ if(e.target.id==='tresF'&&ui.tres&&e.target.files.length) tresFiles(e.target.files); });
 
 /* ===== Anexos (imagens, PDF, documentos) ===== */
 let ANX={};
@@ -3615,7 +3668,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]'); if(!a) return;
   const [act,...args]=a.dataset.act.split(':'); const p1=args[0], p2=args[1];
   const A={
-    pal:()=>openPal(), hRev:()=>revertH(p1), impAll:()=>openImport(null), impRec:()=>{ openImport(null); ui.imp.tipo='rec'; impModal(); }, impHist:()=>impHist(), impDel:()=>openDel(), delApply:()=>delApply(), logout:()=>confirmBox('Sair do sistema?','Você voltará para a tela de login.','Sair',logout),
+    pal:()=>openPal(), hRev:()=>revertH(p1), impAll:()=>openImport(null), impRec:()=>{ openImport(null); ui.imp.tipo='rec'; impModal(); }, impHist:()=>impHist(), impTres:()=>openTres(), tresApply:()=>tresApply(), impDel:()=>openDel(), delApply:()=>delApply(), logout:()=>confirmBox('Sair do sistema?','Você voltará para a tela de login.','Sair',logout),
     resetData:()=>confirmBox('Restaurar dados de demonstração?','As alterações feitas neste navegador serão descartadas.','Restaurar',()=>{ const ss=S.sess, us=S.user; S=fresh(); S.sess=ss; S.user=us; index(); save(); syncTop(); render(); toast('Dados restaurados.'); }),
     side:()=>{ const m=document.documentElement.classList.toggle('side-min'); try{localStorage.setItem('gemonit-menu',m?'min':'');}catch(e){} },
     theme:()=>{ applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'); if(parse().base==='painel') render(true); },
