@@ -3368,7 +3368,8 @@ function recFile(sh,err){
     if('EXERCICIO' in H&&g(r,'EXERCICIO')!==''&&+g(r,'EXERCICIO')!==ANO){ anoDif++; return; }
     const oc=ORG_ALIAS[oc0[0]]||oc0[0]; if(!OB[oc]){ fora.add(`${oc0[0]} - ${oc0[1]}`); return; } if(mr===CUR) linhas++; const pm=porM[mr]||(porM[mr]=new Map());
     (pm.get(oc)||pm.set(oc,[]).get(oc)).push({env:recData(g(r,'DATA DE ENVIO')),ret:recData(g(r,'DATA RETORNO')),res:String(g(r,'RESSALVA DE RETORNO')||'').replace(/\s+/g,' ').trim(),st:impN(g(r,'STATUS DA PROPOSTA'))}); });
-  const calc=(m)=>{ const por=porM[m]||new Map(); const lista=[]; S.orgs.forEach(o=>{ const c=(S.ciclos[m]||{})[o.cod]||CIC_DEF(); const ls=(por.get(o.cod)||[]).sort((a,b)=>(a.env||'').localeCompare(b.env||''));
+  const naPlan=new Set(Object.values(porM).flatMap(pm=>[...pm.keys()]));
+  const calc=(m)=>{ const por=porM[m]||new Map(); const lista=[]; S.orgs.forEach(o=>{ if(!naPlan.has(o.cod)) return; const c=(S.ciclos[m]||{})[o.cod]||CIC_DEF(); const ls=(por.get(o.cod)||[]).sort((a,b)=>(a.env||'').localeCompare(b.env||''));
     let novo;
     if(!ls.length){ if(c.st==='encerrado') return; novo={st:'aguardando',env:false,data:'',dev:'',ree:'',rec:'',ressalva:'',sip:null}; }
     else { const ul=ls[ls.length-1], ant=ls.slice(0,-1); const devAnt=[...ant].reverse().find(x=>x.ret)||null;
@@ -3389,7 +3390,7 @@ function recFile(sh,err){
   if(!linhas&&!anoDif) return err(`A planilha não tem linhas com mês de referência <b>${CUR}</b> (${MESESL[CUR-1].toLowerCase()}). Confira o ciclo atual na Administração.`);
   u.res={rec:true,lista:mud.concat(antes),todos:lista.map(x=>x.cod),env:lista.filter(x=>x.novo.env).length};
   const st=k=>sitPill(k);
-  box.innerHTML=`<div class="imp-sum"><b>${env}</b> órgão(s) enviaram ${MESESL[CUR-1].toLowerCase()} · <b>${nao.length}</b> ainda não enviaram · <b>${mud.length}</b> com mudança</div>
+  box.innerHTML=`<div class="imp-sum"><b>${env}</b> órgão(s) enviaram ${MESESL[CUR-1].toLowerCase()} · <b>${nao.length}</b> ainda não enviaram${S.orgs.length>naPlan.size?` · <span class="t-sub">${S.orgs.length-naPlan.size} órgão(s) fora da planilha ficam como estão</span>`:''} · <b>${mud.length}</b> com mudança</div>
     ${antes.length?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} Meses anteriores: a planilha também atualiza <b>${antes.length}</b> situação(ões) de ${new Set(antes.map(x=>x.cod)).size} órgão(s), de ${MESESL[Math.min(...antes.map(x=>x.m))-1].toLowerCase()} a ${MESESL[Math.max(...antes.map(x=>x.m))-1].toLowerCase()}.</p>`:''}
     ${fora.size?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${fora.size} órgão(s) da planilha não estão cadastrados no GEMONIT e ficaram de fora: ${esc([...fora].join('; '))}.</p>`:''}
     ${anoDif?`<p class="t-sub" style="margin:6px 0">${ic('info',13)} ${anoDif} linha(s) de outro exercício foram ignoradas.</p>`:''}
