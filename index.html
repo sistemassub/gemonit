@@ -1736,6 +1736,8 @@ body:not(.out){zoom:var(--z)}
 .cic-a{display:flex;flex-direction:column;gap:2px}.cic-a>b{font-family:var(--display);font-size:22px}.cic-a small{font-size:12.5px;color:var(--muted)}.cic-aj{margin-top:10px;font-size:12.5px}.cic-aj summary{cursor:pointer;color:var(--muted)}
 .tres-i{display:grid;grid-template-columns:150px 1fr;gap:2px 12px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;margin-top:8px}.tres-i small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tres-i span{grid-column:1/-1;font-size:12.5px}.tres-i.ok{border-color:color-mix(in srgb,var(--ok,#1f9d55) 45%,transparent)}.tres-i.er span{color:var(--crit)}
 .cic-chip{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(0,158,60,.08);border:1px solid rgba(0,158,60,.35);font-size:13px;color:var(--ink);line-height:1.4}.cic-chip svg{flex:none;margin-top:2px;color:#009E3C}
+#demoBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;border-radius:999px;background:#111;color:#fff;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.25)}#demoBar b{color:#F5C518}#demoBar button{margin-left:6px;border:0;border-radius:999px;padding:5px 12px;background:#F5C518;color:#111;font-weight:600;cursor:pointer;font:inherit;font-weight:600}
+#usrBox{flex-wrap:wrap}.demo-lnk{flex-basis:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border:1px dashed rgba(255,255,255,.25);border-radius:8px;background:transparent;color:inherit;opacity:.8;font:inherit;font-size:12px;cursor:pointer}.demo-lnk:hover{opacity:1;border-color:#F5C518;color:#F5C518}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2001,10 +2003,10 @@ function snapshot(){
 function syncBadge(st,msg){ const el=document.getElementById('syncSt'); if(!el) return; el.className='sync'+(st==='err'?' err':'');
   el.textContent=st==='pend'?'Salvando…':st==='ok'?'Tudo salvo':st==='err'?(msg||'Não foi possível salvar'):''; }
 
-function save(){ if(!ME) return; syncBadge('pend'); clearTimeout(SYNC_T); SYNC_T=setTimeout(()=>{ SYNC_T=null; pushNow(); },500); }
+function save(){ if(!ME||DEMO) return; syncBadge('pend'); clearTimeout(SYNC_T); SYNC_T=setTimeout(()=>{ SYNC_T=null; pushNow(); },500); }
 
 async function pushNow(){
-  if(!ME) return; if(SYNC_BUSY){ SYNC_AGAIN=true; return; } SYNC_BUSY=true;
+  if(!ME||DEMO) return; if(SYNC_BUSY){ SYNC_AGAIN=true; return; } SYNC_BUSY=true;
   try{
     const cur=snapshot(); const up=[], del=[];
     cur.forEach((v,k)=>{ const o=LAST.get(k); if(!o||o.j!==v.j||o.org!==v.org) up.push(v); });
@@ -2247,6 +2249,20 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); i
   if(a==='admImpOk'){ e.stopImmediatePropagation(); baseImportOk(); }
   if(a==='admImpCancel'){ e.stopImmediatePropagation(); ADM.imp=null; $('#admImp').innerHTML=''; }
 },true);
+
+/* ===== Modo apresentação (temporário, só no acesso da Giovanna): ver como o gerente vê, sem salvar nada ===== */
+let DEMO=null;
+const DEMO_USER='giovanna.cintra';
+(function(){ const _from=sb.from.bind(sb); sb.from=(t)=>{ const q=_from(t); if(DEMO){ ['upsert','insert','update','delete'].forEach(k=>{ q[k]=()=>{ toast('Modo apresentação: nada é salvo.'); return Promise.resolve({data:null,error:{message:'Modo apresentação'}}); }; }); } return q; }; })();
+function demoBtn(){ if(!ME||ME.usuario!==DEMO_USER||DEMO) return ''; return `<button class="demo-lnk" data-act="demoGer" title="Mostra o sistema como o gerente vê. Nada é salvo enquanto estiver ligado.">${ic('eye',13)} Ver como gerente (apresentação)</button>`; }
+async function demoEntra(){ if(!ME||ME.usuario!==DEMO_USER) return; try{ await pushNow(); }catch(e){}
+  const g=MEMBROS.find(m=>m.usuario==='cassiano.rocha'); DEMO={sess:{...S.sess},user:S.user,papel:ME.papel};
+  S.sess={...S.sess,role:'gerente',papel:'gerente'}; S.user=g?(g.apelido||g.nome.split(' ')[0]):'Gerente'; ME.papel='gerente';
+  document.body.classList.add('demo'); demoBar(); syncTop(); location.hash='#painel'; render(true); toast('Você está vendo o sistema como o gerente. Nada é salvo.'); }
+async function demoSai(){ if(!DEMO) return; S.sess=DEMO.sess; S.user=DEMO.user; ME.papel=DEMO.papel; DEMO=null;
+  document.body.classList.remove('demo'); $('#demoBar')?.remove(); await pull(); syncTop(); render(true); toast('De volta ao seu acesso.'); }
+function demoBar(){ if($('#demoBar')) return; const d=document.createElement('div'); d.id='demoBar'; d.innerHTML=`${ic('eye',14)} <b>Modo apresentação</b> · você está vendo o GEMONIT como o gerente · nada é salvo <button data-act="demoSai">Sair</button>`; document.body.appendChild(d); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-act="demoGer"],[data-act="demoSai"]'); if(!b) return; e.stopImmediatePropagation(); b.dataset.act==='demoGer'?demoEntra():demoSai(); },true);
 
 const consNL=()=>(S.cons||[]).filter(c=>c.para===S.user&&!c.lida).length;
 const visP=()=>isGer()?S.P:S.P.filter(p=>canEdit(p.org)||p.resp===S.user);
@@ -3756,7 +3772,7 @@ const gauge=(p,lab='analisado',w=200)=>{ const id='hz'+(++GID), L=Math.PI*80; re
 function syncTop(){
   $('#cycSel').innerHTML=CICLOS.map(m=>`<option value="${m}" ${m===S.cyc?'selected':''}>${MESESL[m-1]}/${ANO}</option>`).join('');
   if(!S.sess) return;
-  $('#usrBox').innerHTML=`${isGer()?`<span class="avatar" style="background:#009E3C;color:#fff">${ini(S.user)}</span>`:av(S.user)}<div class="un"><b>${esc(S.user)}</b><small>${{admin:'Administração',gerente:'Gerência',monitor:'Monitor',consulta:'Consulta'}[ME?.papel]||''}</small></div><button class="gbtn" data-act="logout" title="Sair do sistema">Sair</button>`;
+  $('#usrBox').innerHTML=`${isGer()?`<span class="avatar" style="background:#009E3C;color:#fff">${ini(S.user)}</span>`:av(S.user)}<div class="un"><b>${esc(S.user)}</b><small>${{admin:'Administração',gerente:'Gerência',monitor:'Monitor',consulta:'Consulta'}[ME?.papel]||''}</small></div><button class="gbtn" data-act="logout" title="Sair do sistema">Sair</button>${typeof demoBtn==='function'?demoBtn():''}`;
 }
 $('#cycSel').addEventListener('change',e=>{ S.cyc=+e.target.value; render(true); });
 document.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.instobs){ const c=S.ciclos[S.cyc][+t.dataset.instobs]; if(c&&c.instObs!==t.value){ const old=c.instObs||''; c.instObs=t.value; audit('ciclo',`${S.cyc}:${t.dataset.instobs}`,`${OB[+t.dataset.instobs].sig} · institucional`,'Edição',[{campo:'Comentário sobre o institucional',de:old,para:t.value,k:'instObs',v0:old}],+t.dataset.instobs); save(); } } });
