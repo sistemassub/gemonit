@@ -1741,7 +1741,6 @@ body:not(.out){zoom:var(--z)}
 .demo-lnk{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 9px;border:1px dashed rgba(255,255,255,.25);border-radius:8px;background:transparent;color:inherit;opacity:.8;font:inherit;font-size:12px;cursor:pointer}.demo-lnk:hover{opacity:1;border-color:#F5C518;color:#F5C518}
 .env-f{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.env-f .fld{margin:0}
 .adm-pes>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.adm-pes>summary::-webkit-details-marker{display:none}.adm-pes-t{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}.adm-pes:not([open])>summary{border-bottom:0}
-.cinfo{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.cinfo>div{display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface)}.cinfo>div>svg{color:var(--muted);flex:none}.cinfo span{display:flex;flex-direction:column;line-height:1.3;font-size:13px;color:var(--ink)}.cinfo small{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.cinfo b{font-weight:600}.cinfo span{white-space:nowrap}.cinfo>div:first-child{border-color:rgba(0,158,60,.35);background:rgba(0,158,60,.07)}.cinfo>div:first-child svg{color:#009E3C}
 .adm-novo h4{margin:0 0 12px;font-size:14px}.adm-novo-r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end}.adm-novo-r .fld{margin:0}.adm-novo-r .btn{height:40px;white-space:nowrap}@media(max-width:800px){.adm-novo-r{grid-template-columns:1fr}}
 .adm-perfis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line-2)}.adm-perfis>div{display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.4}.adm-perfis span{color:var(--muted)}@media(max-width:900px){.adm-perfis{grid-template-columns:1fr 1fr}}
 .cic-auto{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
@@ -1751,6 +1750,19 @@ body:not(.out){zoom:var(--z)}
 .cic-tl i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--surface);margin-top:2px;box-sizing:border-box}.cic-tl li.ok i{background:#009E3C;border-color:#009E3C}.cic-tl li.now i{border-color:#009E3C;box-shadow:0 0 0 4px rgba(0,158,60,.15)}.cic-tl li.nx{padding-bottom:0}
 .cic-tl b{display:block;font-size:13.5px}.cic-tl span{font-size:12px;color:var(--muted)}.cic-tl em{font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap}.cic-tl li.ok em{color:#007a2f}.cic-tl li.now em{color:#007a2f;font-weight:600}
 .cic-aj{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-2);font-size:12.5px}.cic-aj summary{cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:6px;list-style:none}.cic-aj summary::-webkit-details-marker{display:none}.cic-aj-r{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.cic-aj-r input{flex:1;min-width:140px}
+.cbar{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;margin-top:16px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 160% at 0% 0%,#14301f 0%,#0d1410 55%,#0b0f0d 100%);color:#e9f2ec;box-shadow:0 10px 30px -12px rgba(0,40,15,.45);max-width:980px}
+.cb-m{display:flex;flex-direction:column;justify-content:center;padding:14px 22px;background:linear-gradient(160deg,#00b347,#007a2f);color:#fff;min-width:96px}.cb-m small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}.cb-m b{font-family:var(--display);font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.02em}.cb-m span{font-size:12px;opacity:.9;margin-top:2px}
+.cb-tl{flex:1;display:flex;align-items:center;gap:10px;padding:14px 22px;min-width:360px}
+.cb-s{display:flex;align-items:center;gap:9px;white-space:nowrap}.cb-s span{display:flex;flex-direction:column;line-height:1.2}.cb-s b{font-size:13px;font-weight:600}.cb-s small{font-size:11.5px;color:rgba(233,242,236,.6)}
+.cb-s i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(233,242,236,.35);flex:none;position:relative}.cb-s.done i{background:#22c55e;border-color:#22c55e}.cb-s.done b{color:#9fe3b8}
+.cb-s.now i{background:#F5C518;border-color:#F5C518;box-shadow:0 0 0 0 rgba(245,197,24,.6);animation:cbp 1.8s infinite}.cb-s.now b{color:#F5C518}.cb-s.now small{color:rgba(245,197,24,.8)}.cb-s.nx{opacity:.6}
+@keyframes cbp{0%{box-shadow:0 0 0 0 rgba(245,197,24,.55)}70%{box-shadow:0 0 0 9px rgba(245,197,24,0)}100%{box-shadow:0 0 0 0 rgba(245,197,24,0)}}
+.cb-ln{flex:1;min-width:24px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(233,242,236,.25) 0 6px,transparent 6px 11px)}.cb-ln.done{background:linear-gradient(90deg,#22c55e,#F5C518)}
+.cb-x{display:flex;align-items:center;gap:10px;padding:14px 22px;border-left:1px solid rgba(233,242,236,.1)}.cb-x svg{color:#22c55e;flex:none}.cb-x span{display:flex;flex-direction:column;line-height:1.25;font-size:12.5px;white-space:nowrap}.cb-x small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(233,242,236,.55)}.cb-x b{color:#fff;font-weight:600}
+@media(max-width:820px){.cb-tl{min-width:100%;order:3}.cb-x{border-left:0}}
+.cic-card{background:radial-gradient(130% 120% at 0% 0%,#14301f 0%,#0d1410 60%,#0b0f0d 100%);color:#e9f2ec;border-color:transparent}.cic-card .card-h{border-color:rgba(233,242,236,.1)}.cic-card .card-h h3{color:#fff}.cic-card .cic-auto,.cic-card .cic-top small,.cic-card .cic-tl span,.cic-card .cic-tl em,.cic-card .cic-aj summary{color:rgba(233,242,236,.6)}.cic-card .cic-top b{color:#fff}.cic-card .cic-top b span{color:rgba(233,242,236,.45)}
+.cic-card .cic-st.an{background:rgba(245,197,24,.15);color:#F5C518}.cic-card .cic-st.env{background:rgba(34,197,94,.15);color:#4ade80}.cic-card .cic-tl li:not(:last-child)::before{background:rgba(233,242,236,.15)}.cic-card .cic-tl i{background:transparent;border-color:rgba(233,242,236,.35)}.cic-card .cic-tl li.ok i{background:#22c55e;border-color:#22c55e}.cic-card .cic-tl li.ok em{color:#4ade80}.cic-card .cic-tl li.now i{background:#F5C518;border-color:#F5C518;animation:cbp 1.8s infinite}.cic-card .cic-tl li.now em,.cic-card .cic-tl li.now b{color:#F5C518}.cic-card .cic-aj{border-color:rgba(233,242,236,.12)}.cic-card input{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(233,242,236,.2)}
+.adm-g2{align-items:start}.adm-g2>*:nth-child(n+3){grid-column:1/-1}.adm-g2>*:nth-child(-n+2){align-self:stretch;display:flex;flex-direction:column}.adm-g2>*:nth-child(-n+2)>.card-b{flex:1;display:flex;flex-direction:column}.adm-g2>*:first-child .card-b>div:last-child{margin-top:auto}.adm-g2 .imp-box{flex:1;align-content:stretch;margin:14px 0 16px}.adm-g2 .imp-box>div{justify-content:center;gap:6px;padding:16px 18px}.adm-g2 .imp-box b{font-size:16px}.imp-box em{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-2);color:var(--muted);margin-bottom:6px}.imp-box>div.ok em{background:rgba(0,158,60,.1);border-color:rgba(0,158,60,.3);color:#009E3C}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2158,7 +2170,7 @@ const PAPEIS={admin:'Administrador',gerente:'Gerente',monitor:'Monitor',consulta
 let ADM={hub:null,imp:null};
 function pgAdmin(){
   const adm=ME?.papel==='admin', ges=adm||ME?.papel==='gerente';
-  setHead('Administração','Ciclo atual, base de entregas do SIPLAM e quem tem acesso ao GEMONIT.');
+  setHead('Administração','Planilhas, ciclo, IA e acessos.');
   const mesOpt=MESESL.map((m,i)=>`<option value="${i+1}" ${i+1===CUR?'selected':''}>${m}</option>`).join('');
   const bi=BASEINFO;
   const membros=MEMBROS.map(m=>`<tr><td><div class="t-main">${esc(m.nome)}</div><div class="t-sub mono">${esc(m.usuario)}</div></td>
@@ -2167,8 +2179,8 @@ function pgAdmin(){
     <td>${adm?`<label class="chk"><input type="checkbox" data-mb="${esc(m.usuario)}" data-k="ativo" ${m.ativo?'checked':''}> Ativo</label>`:(m.ativo?'Ativo':'Inativo')}</td></tr>`).join('');
   page(`<div class="adm-g adm-g2">
    <div class="card"><div class="card-h"><h3>Importar planilhas</h3><a href="javascript:void 0" class="imp-hl" data-act="impHist">${ic('clock',13)} Ver histórico</a></div><div class="card-b">
-     <p class="t-sub" style="margin-top:0">Planilha <b>Institucional</b> (uma linha por órgão) ou de <b>Iniciativas</b> (uma linha por entrega), para todos os órgãos ou para um órgão. A planilha mais nova atualiza os dados do SIPLAM; a análise dos monitores não muda. A de <b>Recebimento mensal</b> marca quem enviou o ciclo de ${MESESL[CUR-1].toLowerCase()}, com as datas e a ressalva de retorno.</p>
-     <div class="imp-box">${[['inst','Institucional'],['ini','Iniciativas'],['rec','Recebimento mensal']].map(([t,l])=>{ const u=impUlt(t); return `<div><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
+     <p class="t-sub" style="margin-top:0">Planilhas do SIPLAM. A mais nova atualiza os dados; as análises dos monitores não mudam.</p>
+     <div class="imp-box">${[['inst','Institucional','doc'],['ini','Iniciativas','db'],['rec','Recebimento mensal','send']].map(([t,l,icn])=>{ const u=impUlt(t); return `<div class="${u?'ok':''}"><em>${ic(icn,16)}</em><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
      ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impTres">${ic('db',14)} Importar as 3 planilhas</button><button class="btn" data-act="impAll">Importar uma planilha</button><button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button></div>`:''}</div></div>
    <div class="card cic-card"><div class="card-h"><h3>Ciclo atual</h3><span class="cic-auto">${ic('cyc',12)} automático</span></div><div class="card-b">
      ${(()=>{ const px=proxCiclo(), aj=PRAZO_ANALISE!==prazoAuto(ANO,CUR), enc=hojeISO()>PRAZO_ANALISE; const ab=`01/${String(CUR%12+1).padStart(2,'0')}`;
@@ -2389,7 +2401,7 @@ function pgMeus(){
 function pgConsulta(){
   ui.from='consulta';
   const f=ui.ciclo; const cy=S.ciclos[S.cyc];
-  setHead('Consulta geral','Consulte qualquer órgão acompanhado pela gerência: situação no ciclo, o que foi enviado, a análise e o histórico. Órgãos de outros monitores abrem <b>somente para leitura</b>.','Todos os órgãos');
+  setHead('Consulta geral','Qualquer órgão: situação, envio, análise e histórico. Órgãos de outros monitores abrem só para leitura.','Todos os órgãos');
   const base=S.orgs.filter(o=>(!f.mon||o.mon===f.mon)&&(!f.q||(o.sig+' '+o.nome+' '+o.cod).toLowerCase().includes(f.q.toLowerCase())));
   const list=base.filter(o=>!f.sit||(cy[o.cod]?.st||'aguardando')===f.sit).sort((a,b)=>a.sig.localeCompare(b.sig));
   page(`<div class="card toolbar tb2"><div class="tb-s">${ic('search',16)}<input id="c-q" data-f="c-q" value="${esc(f.q)}" placeholder="Buscar por sigla, nome ou código" aria-label="Buscar órgão"></div>${sel('c-mon',MON,f.mon,'Todos os monitores','Monitor')}${viewSeg('ciclo',ui.ciclo.view)}</div>
@@ -2479,7 +2491,7 @@ function pgAnalise(cod){
 /* Entrada da Análise: escolher o órgão (gerência vê a equipe toda) */
 function pgAnaliseLista(base){
   const cy=S.ciclos[S.cyc]; const f=ui.al||(ui.al={mon:'',sit:'',org:''});
-  setHead('Análise',(isGer()?`Andamento da análise de cada órgão. Abra um órgão para ver a análise do monitor.`:`Escolha um dos seus órgãos para analisar.`)+cicloInfo(),'');
+  setHead('Análise',(isGer()?`Andamento de cada órgão.`:`Escolha um dos seus órgãos para analisar.`)+cicloInfo(),'');
   const rows=base.filter(o=>cy[o.cod]?.st!=='encerrado'&&(!f.mon||o.mon===f.mon)&&(!f.org||String(o.cod)===String(f.org))&&(!f.sit||(cy[o.cod]?.st||'aguardando')===f.sit)).map(o=>{const p=progOrg(o.cod); const ins=nivelStatus('inst',o.cod); return {o,c:cy[o.cod]||{},p,ins,pc:Math.round(100*p.done/Math.max(1,p.n))};});
   const pend=rows.filter(r=>['analise','reanalise'].includes(r.c.st)&&r.p.done<r.p.n);
   let page2='';
@@ -2540,12 +2552,12 @@ function instTab(cod,ro){
       <div><span>Liquidado</span><b>${brlC(liq)}</b><small>até ${MESESL[S.cyc-1].toLowerCase()}</small></div>
       <div><span>% liquidado</span><b>${dot?Math.round(100*liq/dot)+'%':'—'}</b><small>do valor autorizado</small>${dot?`<span class="mbar"><i style="width:${Math.min(100,Math.round(100*liq/dot))}%"></i></span>`:''}</div>
       <div class="${sal>0?'w':''}"><span>Saldo a distribuir</span><b>${sal>0?brlC(sal):'Nenhum'}</b><small>${sal>0?'precisa ser distribuído nos meses':'financeiro distribuído'}</small></div></div></section></div><p class="srcnote">${ic('db',12)} Realizado: relatório do SIPLAM. Previsto (meta e dotação): simulado neste protótipo.</p>`;
-  return `<div class="tabhead"><div><h2>Análise institucional</h2><p>Como na linha “INSTITUCIONAL” da aba do órgão na planilha: a situação do texto institucional e, campo a campo, o que está OK e o que precisa de ajuste.</p></div>
+  return `<div class="tabhead"><div><h2>Análise institucional</h2><p>Avalie campo a campo o que está OK e o que precisa de ajuste.</p></div>
     <div class="th-r"><span class="prog-s"><b>${ins.d}/${ins.n}</b> campos avaliados</span>${ro?'':`<button class="btn sm" data-act="iaAll:inst">${ic('spark',13)} Pré-análise com IA</button>`}${!ro&&ins.d<ins.n?`<button class="btn sm" data-act="allOkInst:${cod}">Marcar restantes como OK</button>`:''}<button class="btn pri sm" data-act="devol:${cod}">${ic('send',14)} Gerar devolutiva</button></div></div>
-  ${blk('desc','O que o órgão escreveu sobre a gestão','Os 8 campos da Descrição Analítica Institucional no SIPLAM. Para cada um, decida se está OK ou se o órgão precisa ajustar.',
+  ${blk('desc','O que o órgão escreveu sobre a gestão','Os 8 campos do SIPLAM: marque OK ou Ajuste em cada um.',
     `<div class="alist"><div class="arow head"><span></span><span>Campo do SIPLAM</span><span>Texto enviado pelo órgão</span><span>Sua decisão</span></div>${INST_F.map(f=>fieldRow(cod,'inst',cod,f,ro)).join('')}</div>`)}
   ${instSit(cod,ro)}
-  ${blk('quant','Números do órgão no exercício','Para conferir se o texto institucional condiz com a execução das entregas.',tiles)}`;
+  ${blk('quant','Números do órgão no exercício','Para conferir se o texto condiz com a execução.',tiles)}`;
 }
 function instSit(cod,ro){ const c=S.ciclos[S.cyc][cod]||{}; const opts=[['Completo','OK'],['Parcial','Preenchimento parcial'],['Não preenchido','Institucional incompleto']];
   return `<section class="isit"><div><b>Conclusão sobre o institucional</b><small>Depois de avaliar os campos, marque a situação geral do texto. O comentário vai para a devolutiva ao órgão.</small></div><div class="seg">${opts.map(([v,l])=>`<button class="${c.inst===v?'on':''}" ${ro?'disabled':''} data-act="instSet:${cod}:${v}">${l}</button>`).join('')}</div>
@@ -2562,15 +2574,15 @@ function iniTab(cod,ro){
       <div class="qe-m"><div class="qe-k"><span>Físico <small>(${esc(e.um.toLowerCase())})</small></span><b>${nf.format(e.fisAc)} <em>de ${fmtMeta(p.meta)}</em></b><span class="mbar ${pm<100?'w':''}"><i style="width:${Math.min(100,pm)}%"></i></span><small class="${pm<100?'twn':'tok'}">${p.meta?`${pm}% do pactuado entregue`:'meta pactuada não importada'}${e.nloc>1?` · soma dos ${e.nloc} municípios/localidades`:''}</small></div>
         <div class="qe-k"><span>Financeiro</span>${p.dot?`<dl class="qe-dl"><div><dt>Dotação autorizada</dt><dd>${brlC(p.dot)}</dd></div><div><dt>Liquidado</dt><dd>${brlC(e.liq)}</dd></div>${e.saldo>0?`<div><dt>Saldo a distribuir</dt><dd class="twn">${brlC(e.saldo)}</dd></div>`:''}</dl><span class="mbar ${pl<90?'w':''}"><i style="width:${Math.min(100,pl)}%"></i></span><small class="${pl<90?'twn':'tok'}">${pl}% liquidado</small>`:`<b class="t-sub" style="font-size:14px">Sem dotação própria</b>`}</div></div>
       <input class="qin" ${ro?'disabled':''} data-ef="${e.cod}|qt" value="${esc(a.qt||'')}" placeholder="Observação sobre os números" aria-label="Observação sobre os números da entrega ${e.cod}"></article>`; }).join('');
-  return `<div class="tabhead"><div><h2>Análise das iniciativas</h2><p>Escolha uma iniciativa. A análise qualitativa e quantitativa é feita em cada entrega, como na planilha.</p></div>
+  return `<div class="tabhead"><div><h2>Análise das iniciativas</h2><p>Escolha uma iniciativa e analise o texto e cada entrega.</p></div>
     <div class="th-r"><button class="btn pri sm" data-act="devol:${cod}">${ic('send',14)} Gerar devolutiva</button></div></div>
   <div class="inilay">
     <nav class="inilist" aria-label="Iniciativas"><span class="il-t">Iniciativas do órgão</span>${gs.map(g=>{const x=st(g); const pc=Math.round(100*x.d/x.n); return `<button class="ini-i ${g===cur?'on':''}" data-act="iniSel:${g.ini}"><span class="ii-c">Iniciativa ${g.ini}</span><span class="ii-n">${esc(g.nome)}</span><span class="ii-p"><span class="oc-bar"><i style="width:${pc}%"></i></span><small>${x.d}/${x.n}${x.aj?` · ${x.aj} ajuste(s)`:''}</small></span></button>`;}).join('')}</nav>
     <div class="inimain">
       <div class="inih"><span class="ii-c">Iniciativa ${cur.ini} · ${cur.ents.length} entrega(s)</span><h3>${esc(cur.nome)}</h3><span class="prog-s"><b>${s.d}/${s.n}</b> itens avaliados</span></div>
-      ${blk('desc','Iniciativa: o que o órgão escreveu','Os campos da iniciativa no SIPLAM. Decida se cada um está OK ou se precisa de ajuste.',
+      ${blk('desc','Iniciativa: o que o órgão escreveu','Marque OK ou Ajuste em cada campo.',
         `<div class="alist">${INI_F.map(f=>fieldRow(cod,'ini',cur.ini,f,ro)).join('')}</div>`)}
-      ${blk('quant',`Entregas desta iniciativa · ${cur.ents.length}`,'Como nas linhas da aba do órgão na planilha: para cada entrega, análise qualitativa, análise quantitativa, finalizada, necessidade de adequação e categoria. Abra a entrega para ver a ficha completa.',
+      ${blk('quant',`Entregas desta iniciativa · ${cur.ents.length}`,'Para cada entrega, análise qualitativa, análise quantitativa, finalizada, necessidade de adequação e categoria. Abra a entrega para ver a ficha completa.',
         `<div class="ebar"><span>${cur.ents.filter(e=>S.an[e.cod]?.fin).length} de ${cur.ents.length} entregas finalizadas</span>${ro?'':`<button class="btn sm" data-act="iaAll:ent">${ic('spark',13)} Pré-análise de todas as entregas</button>`}</div><div class="alist">${cur.ents.map(e=>entRow(e,ro)).join('')}</div><p class="srcnote">${ic('db',12)} Realizado: relatório do SIPLAM. Previsto (meta e dotação): simulado neste protótipo.</p>`)}
     </div></div>`;
 }
@@ -2805,14 +2817,14 @@ function orgKanban(list,showMon){
 }
 function penOrgTab(cod,ro){
   const list=S.P.filter(p=>p.org===cod);
-  return `<div class="tabhead"><div><h2>Pendências deste órgão</h2><p>Ações que ainda precisam ser feitas para resolver algum problema com o órgão. Cada item diz o que fazer, quem faz e até quando.</p></div>
+  return `<div class="tabhead"><div><h2>Pendências deste órgão</h2><p>O que falta resolver, quem faz e até quando.</p></div>
     <div class="th-r"><button class="chipt ${ui.pen.done?'on':''}" data-act="penShowDone" aria-pressed="${!!ui.pen.done}">${ic(ui.pen.done?'eye':'check',14)} ${ui.pen.done?'Ocultar resolvidas':'Mostrar resolvidas'}</button>${ro?'':`<button class="btn pri sm" data-act="newPen:${cod}">${ic('plus',14)} Registrar pendência</button>`}</div></div><div class="pad">${penGroups(list)}</div>`;
 }
 /* ----- Acompanhamento ----- */
 function acompTab(cod,ro){
   const f=ui.ws.tlf||'all'; const tl=timeline(cod).filter(x=>f==='all'||x.k===f);
   const n=k=>timeline(cod).filter(x=>x.k===k).length;
-  return `<div class="tabhead"><div><h2>Acompanhamento</h2><p>Tudo o que aconteceu com o órgão ao longo do processo: a situação em cada ciclo, os contatos com o ponto focal e as alterações feitas no sistema (quem fez, quando, antes e depois).</p></div>
+  return `<div class="tabhead"><div><h2>Acompanhamento</h2><p>Situação em cada ciclo, contatos e alterações no sistema.</p></div>
     <div class="th-r">${ro?'':`<button class="btn pri sm" data-act="newInt:${cod}">${ic('plus',14)} Registrar contato com o órgão</button>`}</div></div>
   <div class="pad"><h4 class="sub-h">Situação em cada ciclo</h4><div class="cycstrip">${CICLOS_D.map(m=>{const x=S.ciclos[m][cod]||{}; return `<div class="${m===S.cyc?'cur':''}"><span>${MESESL[m-1]}</span>${sitPill(x.st)}<small>${x.env?'Enviado '+fdate(x.data).slice(0,5):'Não enviado'}</small></div>`;}).join('')}</div>
     <h4 class="sub-h">Linha do tempo</h4><div class="chips" style="margin-bottom:12px">${[['all','Tudo'],['con',`Contatos com o órgão (${n('con')})`],['alt',`Alterações no sistema (${n('alt')})`],['exc',`Itens excluídos (${n('exc')})`]].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="tlF:${k}">${l}</button>`).join('')}</div>
@@ -2822,7 +2834,7 @@ function acompTab(cod,ro){
 /* ----- Pendências (página geral) ----- */
 function pgPen(){
   const f=ui.pen; const base=visP();
-  setHead('Pendências','Ações que ainda precisam ser feitas para resolver problemas com os órgãos. Cada item mostra <b>o que fazer</b> (próximo passo), <b>quem resolve</b> e <b>até quando</b>. Quando a ação for concluída, marque como resolvida.',isGer()?'Todas as pendências':'Pendências dos seus órgãos');
+  setHead('Pendências','O que falta resolver com os órgãos, o próximo passo e o prazo.',isGer()?'Todas as pendências':'Pendências dos seus órgãos');
   const list=base.filter(p=>(!f.crit||p.crit===f.crit)&&(!f.org||p.org==f.org)&&(!f.q||(p.tit+' '+(p.prov||'')+' '+(OB[p.org]?.sig||'')).toLowerCase().includes(f.q.toLowerCase())));
   const ab=base.filter(isOpen);
   $('#pextra').innerHTML=`<div class="hstats"><div><b class="tc">${ab.filter(vencida).length}</b><span>vencidas</span></div><div><b class="twn">${ab.filter(p=>!vencida(p)&&p.prazo&&diasPara(p.prazo)<=7).length}</b><span>vencem em 7 dias</span></div><div><b>${ab.length}</b><span>em aberto</span></div><div><b>${base.length-ab.length}</b><span>resolvidas</span></div></div>`;
@@ -2990,7 +3002,7 @@ function pgDash(){
   const al=[]; ativos.filter(o=>devSeguidos(o.cod)>=3).forEach(o=>al.push([`${o.sig}: devolvido em ${devSeguidos(o.cod)} ciclos seguidos`,'warn',`#orgao-${o.cod}`]));
   pens.filter(vencida).forEach(p=>al.push([`Prazo vencido: ${p.tit}`,'crit',null,p.id]));
   const hm=os.slice().sort((a,b)=>a.mon.localeCompare(b.mon)||a.sig.localeCompare(b.sig));
-  page(`${intro('Visão da gerência sobre o ciclo: quantos órgãos já enviaram, quanto cada monitor já analisou, a situação de cada órgão mês a mês e os alertas que pedem ação. Clique em um órgão no mapa para abri-lo.')}<div class="card"><div class="filters">${sel('d-mon',MON,f.mon,'Todos','Monitor')}</div></div>
+  page(`${''}<div class="card"><div class="filters">${sel('d-mon',MON,f.mon,'Todos','Monitor')}</div></div>
   <div class="bento">
     <section class="kp hero"><header><span>Entregas analisadas</span></header>${gauge(Math.round(100*conc/Math.max(1,ents.length)),'do ciclo',210)}<small>${conc} de ${ents.length} entregas</small></section>
     <section class="kp"><header><span class="kp-ic">${ic('home',17)}</span></header><b>${ativos.length}</b><span>órgãos acompanhados</span><small>${os.length-ativos.length} encerrados</small></section>
@@ -3060,7 +3072,7 @@ function setSit(cod,k,silent){
 }
 const ORG_FIELDS=[{k:'mon',l:'Responsável (GEMONIT)',t:'select',opts:MON,req:1},{k:'sub',l:'Substituto',t:'select',opts:MON,req:1},{k:'focal',l:'Ponto focal no órgão',req:1,full:1}];
 const PERF_FIELDS=[{k:'focal',l:'Ponto focal no órgão',full:1},{k:'perfil',l:'Perfil do órgão',t:'textarea',full:1,hint:'Como o órgão costuma responder ao monitoramento (ex.: envia no prazo, precisa de apoio, troca muito de equipe).'},{k:'estrat',l:'Estratégia usada para captar e preencher as informações',t:'textarea',full:1},{k:'valid',l:'Responsáveis pela validação das informações (nome e cargo)',t:'textarea',full:1}];
-function editPerfil(cod){ const o=OB[cod]; openDrawer({title:`Perfil do órgão · ${o.sig}`,sub:'Informações de contexto que antes ficavam na aba “Descrição Analítica” da planilha.',fields:PERF_FIELDS,value:o,onSave:v=>{ const ch=diffs(PERF_FIELDS,o,v); if(ch.length){ Object.assign(o,v); audit('orgao',cod,`${o.sig} · perfil`,'Edição',ch,cod);} return true; }}); }
+function editPerfil(cod){ const o=OB[cod]; openDrawer({title:`Perfil do órgão · ${o.sig}`,sub:'Informações de contexto do órgão.',fields:PERF_FIELDS,value:o,onSave:v=>{ const ch=diffs(PERF_FIELDS,o,v); if(ch.length){ Object.assign(o,v); audit('orgao',cod,`${o.sig} · perfil`,'Edição',ch,cod);} return true; }}); }
 function editOrg(cod){ const o=OB[cod]; openDrawer({title:`Cadastro · ${o.sig}`,sub:esc(o.nome),fields:ORG_FIELDS,value:o,onSave:v=>{ if(v.mon===v.sub){ toast('Responsável e substituto precisam ser pessoas diferentes.'); return false;} const ch=diffs(ORG_FIELDS,o,v); if(ch.length){ Object.assign(o,v); audit('orgao',cod,`${o.sig} · cadastro`,'Edição',ch,cod);} return true; }}); }
 
 /* ============================================================
@@ -3089,7 +3101,7 @@ function newInt(org){ openDrawer({title:`Registrar interação · ${OB[org].sig}
 function editInt(id){ const i=S.I.find(x=>x.id==id); openDrawer({title:`Interação · ${OB[i.org].sig}`,fields:INT_FIELDS,value:i,onSave:v=>{ const ch=diffs(INT_FIELDS,i,v); if(ch.length){ Object.assign(i,v); audit('interacao',i.id,`Interação · ${OB[i.org].sig}`,'Edição',ch,i.org);} return true; },onDelete:()=>softDelete('I',i,`Interação · ${OB[i.org].sig} · ${fdate(i.data)}`,'interacao')}); }
 const MEL_FIELDS=[{k:'sug',l:'Sugestão',t:'textarea',req:1,full:1},{k:'alvo',l:'SIPLAM ou BI',t:'select',opts:['SIPLAM','BI'],req:1},{k:'data',l:'Data',t:'date',req:1},{k:'ideal',l:'Idealizador(a)',req:1},{k:'st',l:'Situação',t:'select',opts:MST,req:1},{k:'aprov',l:'Aprovada pela SMA?',t:'select',opts:['S','N']},{k:'enc',l:'Encaminhada para alteração?',t:'select',opts:['S','N']},{k:'resp',l:'Responsável pela demanda'},{k:'obs',l:'Observações',t:'textarea',full:1},{k:'link',l:'Link no SharePoint',full:1,hint:'Cole o endereço do documento da sugestão.'}];
 function pgMel(){ setHead('Melhorias SIPLAM e BI','Sugestões da equipe para o SIPLAM e os painéis');
-  page(`${intro('Sugestões da equipe para melhorar o SIPLAM e os painéis de BI, como erros encontrados ou relatórios que faltam, com a situação de cada uma. Todos os monitores podem sugerir.')}<div class="grid g-kpi">${MST.map(s=>`<div class="card kpi"><span class="l">${s}</span><span class="v">${S.M.filter(m=>m.st===s).length}</span></div>`).join('')}</div><div class="card"><div class="card-h"><h3>Sugestões</h3><div class="r"><button class="btn pri sm" data-act="newMel">${ic('plus',14)} Nova sugestão</button></div></div><div class="tw"><table><thead><tr><th>Sugestão</th><th>Alvo</th><th>Data</th><th>Idealizador(a)</th><th>Aprovada SMA</th><th>Encaminhada</th><th>Responsável</th><th>Situação</th></tr></thead><tbody>${S.M.slice().sort((a,b)=>b.data.localeCompare(a.data)).map(m=>`<tr class="click" data-act="editMel:${m.id}"><td style="max-width:480px"><div class="t-main clamp">${esc(m.sug)}</div>${m.obs?`<div class="t-sub">${esc(m.obs)}</div>`:''}</td><td><span class="tag">${esc(m.alvo)}</span></td><td>${fdate(m.data)}</td><td>${esc(m.ideal)}</td><td>${m.aprov==='S'?'Sim':m.aprov==='N'?'Não':'—'}</td><td>${m.enc==='S'?'Sim':m.enc==='N'?'Não':'—'}</td><td>${esc(m.resp||'—')}${m.link?`<div><a href="${esc(m.link)}" target="_blank" rel="noopener" data-stop="1">SharePoint</a></div>`:''}</td><td>${pill(m.st,MST_C[m.st])}</td></tr>`).join('')}</tbody></table></div></div>`); }
+  page(`${''}<div class="grid g-kpi">${MST.map(s=>`<div class="card kpi"><span class="l">${s}</span><span class="v">${S.M.filter(m=>m.st===s).length}</span></div>`).join('')}</div><div class="card"><div class="card-h"><h3>Sugestões</h3><div class="r"><button class="btn pri sm" data-act="newMel">${ic('plus',14)} Nova sugestão</button></div></div><div class="tw"><table><thead><tr><th>Sugestão</th><th>Alvo</th><th>Data</th><th>Idealizador(a)</th><th>Aprovada SMA</th><th>Encaminhada</th><th>Responsável</th><th>Situação</th></tr></thead><tbody>${S.M.slice().sort((a,b)=>b.data.localeCompare(a.data)).map(m=>`<tr class="click" data-act="editMel:${m.id}"><td style="max-width:480px"><div class="t-main clamp">${esc(m.sug)}</div>${m.obs?`<div class="t-sub">${esc(m.obs)}</div>`:''}</td><td><span class="tag">${esc(m.alvo)}</span></td><td>${fdate(m.data)}</td><td>${esc(m.ideal)}</td><td>${m.aprov==='S'?'Sim':m.aprov==='N'?'Não':'—'}</td><td>${m.enc==='S'?'Sim':m.enc==='N'?'Não':'—'}</td><td>${esc(m.resp||'—')}${m.link?`<div><a href="${esc(m.link)}" target="_blank" rel="noopener" data-stop="1">SharePoint</a></div>`:''}</td><td>${pill(m.st,MST_C[m.st])}</td></tr>`).join('')}</tbody></table></div></div>`); }
 function editMel(id){ const m=S.M.find(x=>x.id==id); openDrawer({title:'Sugestão de melhoria',fields:MEL_FIELDS,value:m,onSave:v=>{const ch=diffs(MEL_FIELDS,m,v); if(ch.length){Object.assign(m,v); audit('melhoria',m.id,`Melhoria · ${m.sug.slice(0,50)}`,'Edição',ch,null);} return true;},onDelete:()=>softDelete('M',m,`Melhoria · ${m.sug.slice(0,50)}`,'melhoria')}); }
 function newMel(){ openDrawer({title:'Nova sugestão de melhoria',fields:MEL_FIELDS,value:{sug:'',alvo:'SIPLAM',data:hoje(),ideal:S.user,st:'Em avaliação',aprov:'',resp:'',obs:''},onSave:v=>{const m={...v,id:nid()}; S.M.push(m); audit('melhoria',m.id,`Melhoria · ${m.sug.slice(0,50)}`,'Criação',[],null); toast('Sugestão registrada.'); return true;}}); }
 
@@ -3114,7 +3126,7 @@ function alertas2(os){ const cy=S.ciclos[S.cyc]; const at=os.filter(o=>cy[o.cod]
   return al; }
 function equipeRows(os){ return MON.map((m,i)=>{const mo=os.filter(o=>o.mon===m); let n=0,d=0; mo.forEach(o=>{const p=progOrg(o.cod); n+=p.n; d+=p.done;}); return {m,i,o:mo.length,env:mo.filter(o=>S.ciclos[S.cyc][o.cod]?.env).length,p:n?Math.round(100*d/n):0,pn:S.P.filter(p=>p.resp===m&&isOpen(p)).length};}).filter(r=>r.o).sort((a,b)=>b.p-a.p); }
 function pgDash(){
-  setHead('Painel gerencial',`Ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: envios, andamento da equipe e o que pede ação.`,'');
+  setHead('Painel gerencial',`Envios, andamento da equipe e o que pede ação.`+cicloInfo(),'');
   const f=ui.dash; const os=S.orgs.filter(o=>(!f.mon||o.mon===f.mon)); const cy=S.ciclos[S.cyc];
   const ativos=os.filter(o=>cy[o.cod]?.st!=='encerrado'); const ents=anEnts(os.flatMap(o=>EBO[o.cod]||[]));
   const env=ativos.filter(o=>cy[o.cod]?.env).length; const conc=ents.filter(e=>anStatus(e.cod)==='concluida').length;
@@ -3145,7 +3157,7 @@ function pgDash(){
 /* ----- Ciclos: escolher um ciclo e ver como ele foi ----- */
 function pgCiclos(m){
   if(!m||!CICLOS.includes(m)){ location.replace('#ciclos-'+S.cyc); return; }
-  setHead('Ciclos','Escolha um mês para ver como foi o ciclo: envios, situação final e cada órgão.','');
+  setHead('Ciclos','Como foi cada ciclo: envios e situação final.','');
   const at=m2=>S.orgs.filter(o=>S.ciclos[m2][o.cod]?.st!=='encerrado');
   const stat=m2=>{ const a=at(m2), cy=S.ciclos[m2]; const c=k=>a.filter(o=>(cy[o.cod]?.st||'aguardando')===k).length; const env=a.filter(o=>cy[o.cod]?.env).length; return {n:a.length,env,rec:c('recebido'),dev:c('devolvido'),ag:c('aguardando'),pe:Math.round(100*env/Math.max(1,a.length)),pr:Math.round(100*c('recebido')/Math.max(1,a.length))}; };
   const st=stat(m); const cy=S.ciclos[m]; const q=ui.cq||{sit:''}; const listAll=S.orgs.filter(o=>!q.sit||(cy[o.cod]?.st||'aguardando')===q.sit).sort((a,b)=>PRI[cy[a.cod]?.st]-PRI[cy[b.cod]?.st]||a.sig.localeCompare(b.sig)); const list=ui.cqAll?listAll:listAll.slice(0,12);
@@ -3177,7 +3189,7 @@ const ETAPAS=[['aguardando','Aguardando envio','clock','O órgão ainda não env
 function pgEnvios(){
   const f=ui.env||(ui.env={et:'',mine:!isGer(),mon:''}); if(isGer()) f.mine=false;
   const ulR=impUlt('rec');
-  setHead('Envios e devolutivas',`Em que ponto cada órgão está: quem enviou, quem recebeu devolutiva, quem reenviou e quem foi concluído.`+cicloInfo([['db','Planilha de recebimento',ulR?`<b>${impQuando(ulR)}</b> · ${esc(ulR.por)}`:'<b>Ainda não importada</b>']]),'');
+  setHead('Envios e devolutivas',`Em que ponto está cada órgão no ciclo.`+cicloInfo([['db','Planilha de recebimento',ulR?`<b>${impQuando(ulR)}</b> · ${esc(ulR.por)}`:'<b>Ainda não importada</b>']]),'');
   const base=S.orgs.filter(o=>S.ciclos[S.cyc][o.cod]?.st!=='encerrado'&&(!f.mine||canEdit(o.cod))&&(!f.mon||o.mon===f.mon));
   const rows=base.map(o=>({o,...marcos(o.cod)}));
   const n=k=>rows.filter(r=>r.st===k).length;
@@ -3538,12 +3550,20 @@ document.addEventListener('change',e=>{ if(e.target.id==='tresF'&&ui.tres&&e.tar
 function cicloChip(imp){ const prox=typeof proxCiclo==='function'?proxCiclo():null;
   return `<div class="cic-chip">${ic('cyc',14)}<span>Ciclo de referência: <b>${MESESL[CUR-1]}/${ANO}</b> · dados enviados pelos órgãos em ${MESESL[CUR%12].toLowerCase()} · ${typeof hojeISO==='function'&&hojeISO()>PRAZO_ANALISE?`envio encerrado em <b>${fdate(PRAZO_ANALISE)}</b> · análise em andamento`:`envio até <b>${fdate(PRAZO_ANALISE)}</b>`}${imp?'. Tudo o que for importado agora entra neste ciclo.':''}</span></div>`; }
 
-/* Faixa de informações do ciclo no cabeçalho das telas (organizada em blocos) */
-function cicloInfo(extra){ const enc=typeof hojeISO==='function'&&hojeISO()>PRAZO_ANALISE;
-  const it=[[ 'cyc','Ciclo em análise',`<b>${MESESL[CUR-1]}/${ANO}</b>`],
-            [ enc?'check':'clock','Envio dos órgãos',enc?`Encerrado em <b>${fdate(PRAZO_ANALISE)}</b>`:`Até <b>${fdate(PRAZO_ANALISE)}</b>`],
-            ...(extra||[])];
-  return `<div class="cinfo">${it.map(([i,l,v])=>`<div>${ic(i,14)}<span><small>${l}</small>${v}</span></div>`).join('')}</div>`; }
+/* Faixa do ciclo no cabeçalho das telas: mês, linha do tempo (envio → análise → próximo) e dados extras */
+function cicloInfo(extra){ const enc=typeof hojeISO==='function'&&hojeISO()>PRAZO_ANALISE; const px=typeof proxCiclo==='function'?proxCiclo():null;
+  const mm=String(CUR%12+1).padStart(2,'0'); const ab3=s=>s.slice(0,3);
+  return `<div class="cbar">
+    <div class="cb-m"><small>Ciclo</small><b>${ab3(MESESL[CUR-1])}</b><span>${ANO}</span></div>
+    <div class="cb-tl">
+      <div class="cb-s ${enc?'done':'now'}"><i></i><span><b>Envio</b><small>01/${mm} – ${fdate(PRAZO_ANALISE).slice(0,5)}</small></span></div>
+      <div class="cb-ln ${enc?'done':''}"></div>
+      <div class="cb-s ${enc?'now':''}"><i></i><span><b>Análise</b><small>${enc?'em andamento':'após o envio'}</small></span></div>
+      <div class="cb-ln"></div>
+      <div class="cb-s nx"><i></i><span><b>${px?MESESL[px.mes-1]:'Próximo'}</b><small>${px?'abre '+fdate(px.inicio).slice(0,5):''}</small></span></div>
+    </div>
+    ${(extra||[]).map(([ic_,l,v])=>`<div class="cb-x">${ic(ic_,15)}<span><small>${l}</small>${v}</span></div>`).join('')}
+  </div>`; }
 
 /* ===== Anexos (imagens, PDF, documentos) ===== */
 let ANX={};
@@ -3645,9 +3665,9 @@ function pgMonitor(i){
    12. EQUIPE, HISTÓRICO, LIXEIRA
    ============================================================ */
 function pgTeam(){
-  setHead('Equipe','Distribuição da equipe a partir de 01/03/2026');
+  setHead('Equipe','Quem cuida de cada órgão e o andamento de cada monitor.');
   const tot=E.length;
-  page(`${intro('Quem é responsável por cada órgão e como está o andamento de cada monitor neste ciclo. Para redistribuir um órgão, abra o órgão e clique em “redistribuir”.')}<div class="grid g-3">${MON.map(m=>{ const os=S.orgs.filter(o=>o.mon===m); const subs=S.orgs.filter(o=>o.sub===m); const es=anEnts(os.flatMap(o=>EBO[o.cod]||[])); let iN=0,iD=0; os.forEach(o=>{ const p=progOrg(o.cod); iN+=p.n; iD+=p.done; }); const pc=iN?Math.round(100*iD/iN):0; const pn=S.P.filter(p=>p.resp===m&&isOpen(p)); const last=S.H.find(h=>h.user===m);
+  page(`${''}<div class="grid g-3">${MON.map(m=>{ const os=S.orgs.filter(o=>o.mon===m); const subs=S.orgs.filter(o=>o.sub===m); const es=anEnts(os.flatMap(o=>EBO[o.cod]||[])); let iN=0,iD=0; os.forEach(o=>{ const p=progOrg(o.cod); iN+=p.n; iD+=p.done; }); const pc=iN?Math.round(100*iD/iN):0; const pn=S.P.filter(p=>p.resp===m&&isOpen(p)); const last=S.H.find(h=>h.user===m);
     return `<div class="card mcard"><div class="hd">${av(m)}<div><b style="font-size:15px">${esc(m)}</b><div class="t-sub">${os.length} órgãos titulares · substituto(a) em ${subs.length}</div></div><a class="btn sm" style="margin-left:auto" href="#monitor-${MON.indexOf(m)}">Ver detalhes</a></div>
     <div class="mstats"><div><b>${es.length}</b><span>entregas</span></div><div title="${iD} de ${iN} itens analisados (institucional, iniciativas e entregas)"><b>${pc}%</b><span>analisado · ${iD}/${iN}</span></div><div><b>${pn.length}</b><span>pendências</span></div></div>${pbar(pc)}
     <div class="t-sub" style="margin:0">${os.map(o=>`<a href="#orgao-${o.cod}" style="text-decoration:none">${esc(o.sig)}</a>`).join(' · ')||'Sem órgãos titulares'}</div><div class="note">${ic('clock',14)} Última atividade: ${last?rel(last.ts):'sem registro'}</div></div>`;}).join('')}</div>
@@ -3661,7 +3681,7 @@ function pgHist(){
   const logs=S.H.filter(h=>(h.org?oset.has(h.org):(!f.mine||h.user===S.user))&&(!f.user||h.user===f.user)&&(!f.ent||h.ent===f.ent)&&(!f.acao||h.acao===f.acao)&&(!f.q||(h.label+' '+h.campo+' '+h.de+' '+h.para).toLowerCase().includes(f.q.toLowerCase())));
   const trash=S.trash.filter(t=>t.item.org?oset.has(t.item.org):(isGer()||t.by===S.user));
   const tab=(k,l,n,d)=>`<button class="${f.tab===k?'on':''}" data-act="hisTab:${k}" role="tab" aria-selected="${f.tab===k}">${l}${n!=null?`<span class="tag">${n}</span>`:''}</button>`;
-  const desc={mes:'Situação de cada órgão mês a mês: se enviou, quando, se a descrição analítica veio preenchida, quanto foi analisado e os entraves. Substitui as abas <b>LINKS GOV</b> de cada mês da planilha.',log:'Toda alteração feita no sistema: quem fez, quando, o valor anterior e o novo. Nada fica sem registro.',lix:'Itens excluídos. Nada é apagado de vez: o que está aqui pode ser restaurado.'};
+  const desc={mes:'Situação de cada órgão, mês a mês: envio, análise e entraves.',log:'Toda alteração: quem fez, quando, antes e depois.',lix:'Itens excluídos, que ainda podem ser restaurados.'};
   const scope=`<div class="card toolbar"><div class="seg" role="group" aria-label="Quais órgãos"><button class="${f.mine?'on':''}" data-act="hisMine:1" ${isGer()?'hidden':''}>Meus órgãos</button><button class="${!f.mine?'on':''}" data-act="hisMine:0" ${isGer()?'hidden':''}>Todos os órgãos</button></div>${sel('h-org',S.orgs.filter(o=>!f.mine||canEdit(o.cod)).slice().sort((a,b)=>a.sig.localeCompare(b.sig)).map(o=>[o.cod,o.sig]),f.org,'Todos','Órgão')}${!f.mine?sel('h-mon',MON,f.mon,'Todos','Responsável'):''}
     ${f.tab==='mes'?`<div class="seg" role="group" aria-label="Formato"><button class="${f.view==='mes'?'on':''}" data-act="hisView:mes">Um mês</button><button class="${f.view==='grade'?'on':''}" data-act="hisView:grade">Todos os meses</button></div>${f.view==='mes'?sel('h-m',CICLOS.map(m=>[m,MESESL[m-1]+'/'+ANO]),f.m,null,'Mês'):''}`:''}
     ${f.tab==='log'?`<div class="fld grow"><label for="h-q">Buscar</label><input id="h-q" data-f="h-q" value="${esc(f.q)}" placeholder="Registro, campo ou valor"></div>${sel('h-user',[...new Set(S.H.map(x=>x.user).filter(Boolean))].sort(),f.user,'Todos','Quem alterou')}${sel('h-ent',Object.entries(ENT_L),f.ent,'Todos','Tipo')}`:''}</div>`;
