@@ -1763,6 +1763,12 @@ body:not(.out){zoom:var(--z)}
 .cic-card{background:radial-gradient(130% 120% at 0% 0%,#14301f 0%,#0d1410 60%,#0b0f0d 100%);color:#e9f2ec;border-color:transparent}.cic-card .card-h{border-color:rgba(233,242,236,.1)}.cic-card .card-h h3{color:#fff}.cic-card .cic-auto,.cic-card .cic-top small,.cic-card .cic-tl span,.cic-card .cic-tl em,.cic-card .cic-aj summary{color:rgba(233,242,236,.6)}.cic-card .cic-top b{color:#fff}.cic-card .cic-top b span{color:rgba(233,242,236,.45)}
 .cic-card .cic-st.an{background:rgba(245,197,24,.15);color:#F5C518}.cic-card .cic-st.env{background:rgba(34,197,94,.15);color:#4ade80}.cic-card .cic-tl li:not(:last-child)::before{background:rgba(233,242,236,.15)}.cic-card .cic-tl i{background:transparent;border-color:rgba(233,242,236,.35)}.cic-card .cic-tl li.ok i{background:#22c55e;border-color:#22c55e}.cic-card .cic-tl li.ok em{color:#4ade80}.cic-card .cic-tl li.now i{background:#F5C518;border-color:#F5C518;animation:cbp 1.8s infinite}.cic-card .cic-tl li.now em,.cic-card .cic-tl li.now b{color:#F5C518}.cic-card .cic-aj{border-color:rgba(233,242,236,.12)}.cic-card input{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(233,242,236,.2)}
 .adm-g2{align-items:start}.adm-g2>*:nth-child(n+3){grid-column:1/-1}.adm-g2>*:nth-child(-n+2){align-self:stretch;display:flex;flex-direction:column}.adm-g2>*:nth-child(-n+2)>.card-b{flex:1;display:flex;flex-direction:column}.adm-g2>*:first-child .card-b>div:last-child{margin-top:auto}.adm-g2 .imp-box{flex:1;align-content:stretch;margin:14px 0 16px}.adm-g2 .imp-box>div{justify-content:center;gap:6px;padding:16px 18px}.adm-g2 .imp-box b{font-size:16px}.imp-box em{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-2);color:var(--muted);margin-bottom:6px}.imp-box>div.ok em{background:rgba(0,158,60,.1);border-color:rgba(0,158,60,.3);color:#009E3C}
+.etp{grid-template-columns:1.25fr repeat(5,1fr)!important;gap:10px!important}.etp-a{display:none!important}
+.etp-i{padding:12px 14px;border-radius:14px;gap:1px;box-shadow:none}.etp-i b{font-size:22px;margin-top:6px}.etp-i small{display:none}.etp-i>span:not(.etp-ic){font-size:12.5px;font-weight:500}.etp-ic{width:26px;height:26px;border-radius:8px}.etp-ic svg{width:13px;height:13px}
+.etp-cyc{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 16px;border-radius:14px;background:#111613;color:#fff}.etp-cyc small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}.etp-cyc b{font-family:var(--display);font-size:20px;line-height:1.15}.etp-cyc b span{color:rgba(255,255,255,.45);font-weight:500}.etp-cyc em{font-style:normal;font-size:12px;color:#4ade80;margin-top:2px}.etp-cyc i{font-style:normal;font-size:11px;color:rgba(255,255,255,.55)}
+@media(max-width:1000px){.etp{grid-template-columns:repeat(3,1fr)!important}}
+.phead>.crumbs,.phead>h1,.phead>p{grid-column:1}.phead .gtop{position:static;grid-column:2;grid-row:1;justify-self:end;align-self:start}.phead #pextra{grid-row:2/5;justify-self:end;display:flex;justify-content:flex-end}.phead .env-f{justify-content:flex-end}
+@media(max-width:820px){.phead .gtop{grid-column:1;justify-self:end}}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2316,6 +2322,9 @@ document.addEventListener('click',e=>{ const m=e.target.closest('[data-demomon]'
   const b=e.target.closest('[data-act="demoGer"],[data-act="demoMon"],[data-act="demoSai"]'); if(!b) return; e.stopImmediatePropagation();
   const a=b.dataset.act; a==='demoGer'?demoEntra():a==='demoMon'?demoEscolhe():demoSai(); },true);
 
+/* botões Melhorias e tema entram na grade do cabeçalho, para não ficarem por cima do conteúdo */
+(function(){ const g=document.querySelector('.gtop'), ph=document.querySelector('.phead'); if(g&&ph) ph.prepend(g); })();
+
 const consNL=()=>(S.cons||[]).filter(c=>c.para===S.user&&!c.lida).length;
 const visP=()=>isGer()?S.P:S.P.filter(p=>canEdit(p.org)||p.resp===S.user);
 function renderNav(r){
@@ -2491,7 +2500,7 @@ function pgAnalise(cod){
 /* Entrada da Análise: escolher o órgão (gerência vê a equipe toda) */
 function pgAnaliseLista(base){
   const cy=S.ciclos[S.cyc]; const f=ui.al||(ui.al={mon:'',sit:'',org:''});
-  setHead('Análise',(isGer()?`Andamento de cada órgão.`:`Escolha um dos seus órgãos para analisar.`)+cicloInfo(),'');
+  setHead('Análise',(isGer()?`Andamento de cada órgão.`:`Escolha um dos seus órgãos para analisar.`),'');
   const rows=base.filter(o=>cy[o.cod]?.st!=='encerrado'&&(!f.mon||o.mon===f.mon)&&(!f.org||String(o.cod)===String(f.org))&&(!f.sit||(cy[o.cod]?.st||'aguardando')===f.sit)).map(o=>{const p=progOrg(o.cod); const ins=nivelStatus('inst',o.cod); return {o,c:cy[o.cod]||{},p,ins,pc:Math.round(100*p.done/Math.max(1,p.n))};});
   const pend=rows.filter(r=>['analise','reanalise'].includes(r.c.st)&&r.p.done<r.p.n);
   let page2='';
@@ -3126,7 +3135,7 @@ function alertas2(os){ const cy=S.ciclos[S.cyc]; const at=os.filter(o=>cy[o.cod]
   return al; }
 function equipeRows(os){ return MON.map((m,i)=>{const mo=os.filter(o=>o.mon===m); let n=0,d=0; mo.forEach(o=>{const p=progOrg(o.cod); n+=p.n; d+=p.done;}); return {m,i,o:mo.length,env:mo.filter(o=>S.ciclos[S.cyc][o.cod]?.env).length,p:n?Math.round(100*d/n):0,pn:S.P.filter(p=>p.resp===m&&isOpen(p)).length};}).filter(r=>r.o).sort((a,b)=>b.p-a.p); }
 function pgDash(){
-  setHead('Painel gerencial',`Envios, andamento da equipe e o que pede ação.`+cicloInfo(),'');
+  setHead('Painel gerencial',`Envios, andamento da equipe e o que pede ação.`,'');
   const f=ui.dash; const os=S.orgs.filter(o=>(!f.mon||o.mon===f.mon)); const cy=S.ciclos[S.cyc];
   const ativos=os.filter(o=>cy[o.cod]?.st!=='encerrado'); const ents=anEnts(os.flatMap(o=>EBO[o.cod]||[]));
   const env=ativos.filter(o=>cy[o.cod]?.env).length; const conc=ents.filter(e=>anStatus(e.cod)==='concluida').length;
@@ -3188,7 +3197,9 @@ const ETAPAS=[['aguardando','Aguardando envio','clock','O órgão ainda não env
 function pgEnvios(){
   const f=ui.env||(ui.env={et:'',mine:!isGer(),mon:''}); if(isGer()) f.mine=false;
   const ulR=impUlt('rec');
-  setHead('Envios e devolutivas',`Em que ponto está cada órgão no ciclo.`+cicloInfo([['db','Planilha de recebimento',ulR?`<b>${fdate(ulR.em).slice(0,5)} às ${ulR.em.slice(11,16)}</b> por ${esc(ulR.por)}`:'<b>Ainda não importada</b>']]),'');
+  setHead('Envios e devolutivas',`Em que ponto está cada órgão no ciclo.`,'');
+  const encE=typeof hojeISO==='function'&&hojeISO()>PRAZO_ANALISE;
+  const cycCard=`<div class="etp-cyc"><small>Ciclo</small><b>${MESESL[CUR-1]}<span>/${ANO}</span></b><em>${encE?'Envio encerrado em '+fdate(PRAZO_ANALISE).slice(0,5):'Envio até '+fdate(PRAZO_ANALISE).slice(0,5)}</em>${ulR?`<i>Planilha: ${fdate(ulR.em).slice(0,5)} às ${ulR.em.slice(11,16)} · ${esc(ulR.por)}</i>`:'<i>Planilha ainda não importada</i>'}</div>`;
   const base=S.orgs.filter(o=>S.ciclos[S.cyc][o.cod]?.st!=='encerrado'&&(!f.mine||canEdit(o.cod))&&(!f.mon||o.mon===f.mon));
   const rows=base.map(o=>({o,...marcos(o.cod)}));
   const n=k=>rows.filter(r=>r.st===k).length;
@@ -3198,7 +3209,7 @@ function pgEnvios(){
   mov.sort((a,b)=>b[0].localeCompare(a[0]));
   $('#pextra').innerHTML=`<div class="env-f">${isGer()?'':`<div class="seg" role="group"><button class="${f.mine?'on':''}" data-act="envMine:1">Meus órgãos</button><button class="${!f.mine?'on':''}" data-act="envMine:0">Todos os órgãos</button></div>`}${!f.mine||isGer()?sel('e-mon',MON,f.mon,'Toda a equipe','Monitor'):''}</div>`;
   page(`
-  <div class="etp">${ETAPAS.map(([k,l,icn,sub],i)=>`<button class="etp-i et-${k} ${f.et===k?'on':''}" data-act="envEt:${f.et===k?'':k}"><span class="etp-ic">${ic(icn,16)}</span><b>${n(k)}</b><span>${l}</span><small>${sub}</small></button>${i<ETAPAS.length-1?`<span class="etp-a" aria-hidden="true">${ic('arrow',14)}</span>`:''}`).join('')}</div>
+  <div class="etp">${cycCard}${ETAPAS.map(([k,l,icn,sub],i)=>`<button class="etp-i et-${k} ${f.et===k?'on':''}" data-act="envEt:${f.et===k?'':k}"><span class="etp-ic">${ic(icn,16)}</span><b>${n(k)}</b><span>${l}</span><small>${sub}</small></button>${i<ETAPAS.length-1?`<span class="etp-a" aria-hidden="true">${ic('arrow',14)}</span>`:''}`).join('')}</div>
   <div class="env-g">
     <section class="card"><header class="dh2" style="padding:18px 20px 10px"><div><h3>${f.et?esc(ETAPAS.find(x=>x[0]===f.et)[1]):'Todos os órgãos'} <span class="tag">${list.length}</span></h3><p>Ordenado pelo tempo parado na etapa atual. Clique no órgão para abrir.</p></div>${f.et?`<button class="btn sm" data-act="envEt:">Ver todos</button>`:''}</header>
       <div class="tw"><table class="env-t"><thead><tr><th>Órgão</th><th>Etapa atual</th><th class="c">Enviou</th><th class="c">Devolutiva</th><th class="c">Reenviou</th><th class="c">Sem ajuste</th><th class="r">Parado há</th></tr></thead><tbody>
