@@ -1739,6 +1739,8 @@ body:not(.out){zoom:var(--z)}
 #demoBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;border-radius:999px;background:#111;color:#fff;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.25)}#demoBar b{color:#F5C518}#demoBar button{margin-left:6px;border:0;border-radius:999px;padding:5px 12px;background:#F5C518;color:#111;font-weight:600;cursor:pointer;font:inherit;font-weight:600}
 #usrBox{flex-wrap:wrap}.demo-row{flex-basis:100%;display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;opacity:.85}.demo-row{flex-wrap:wrap}.demo-row>span{display:flex;align-items:center;gap:4px;flex-basis:100%}.demo-row .demo-lnk{flex:1}.demo-mons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.demo-mons button{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit}.demo-mons button:hover{border-color:var(--ink)}.demo-mons span{display:flex;flex-direction:column}.demo-mons small{font-size:11.5px;color:var(--muted)}
 .demo-lnk{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 9px;border:1px dashed rgba(255,255,255,.25);border-radius:8px;background:transparent;color:inherit;opacity:.8;font:inherit;font-size:12px;cursor:pointer}.demo-lnk:hover{opacity:1;border-color:#F5C518;color:#F5C518}
+.env-f{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.env-f .fld{margin:0}
+.adm-pes>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.adm-pes>summary::-webkit-details-marker{display:none}.adm-pes-t{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}.adm-pes:not([open])>summary{border-bottom:0}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2044,13 +2046,21 @@ function pascoa(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e
 function feriados(y){ const f=new Set(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].map(x=>`${y}-${x}`)); const p=pascoa(y); const add=n=>{ const d=new Date(p); d.setUTCDate(d.getUTCDate()+n); f.add(d.toISOString().slice(0,10)); };
   [-48,-47,-2,60].forEach(add); return f; }   // carnaval (seg e ter), sexta-feira santa, Corpus Christi
 function diaUtil(y,m,n){ const fer=feriados(y); let c=0; for(let d=1;d<=31;d++){ const dt=new Date(Date.UTC(y,m-1,d)); if(dt.getUTCMonth()!==m-1) break; const w=dt.getUTCDay(), iso=dt.toISOString().slice(0,10); if(w===0||w===6||fer.has(iso)) continue; if(++c===n) return iso; } return ''; }
-function cicloAuto(ref){ const t=ref||hojeSP(); const mes=t.m===1?12:t.m-1, ano=t.m===1?t.y-1:t.y; return {ano,mes,prazo:diaUtil(t.y,t.m,10),abre:`${t.y}-${String(t.m).padStart(2,'0')}-01`}; }
-function proxCiclo(){ const t=hojeSP(); const y=t.m===12?t.y+1:t.y, m=t.m===12?1:t.m+1; return {...cicloAuto({y,m,d:1}),inicio:`${y}-${String(m).padStart(2,'0')}-01`}; }
+/* Um ciclo (mês de referência M) fica aberto até o prazo de envio: 10º dia útil do mês M+1 (ou o prazo ajustado).
+   No dia seguinte ao prazo, o ciclo passa a ser o mês M+1. */
+const ymd=t=>`${t.y}-${String(t.m).padStart(2,'0')}-${String(t.d).padStart(2,'0')}`;
+function prazoDe(ano,mes,cfg){ const y=mes===12?ano+1:ano, m=mes===12?1:mes+1; const aj=(cfg||CFG||{}).ajuste; return aj&&aj.ref===`${ano}-${mes}`&&aj.prazo?aj.prazo:diaUtil(y,m,10); }
+function prazoAuto(ano,mes){ const y=mes===12?ano+1:ano, m=mes===12?1:mes+1; return diaUtil(y,m,10); }
+function cicloAuto(cfg,ref){ const t=ref||hojeSP(), hj=ymd(t);
+  let ano=t.m===1?t.y-1:t.y, mes=t.m===1?12:t.m-1;          // mês anterior
+  if(hj>prazoDe(ano,mes,cfg)){ ano=t.y; mes=t.m; }           // prazo do mês anterior já passou: ciclo do mês atual
+  return {ano,mes,prazo:prazoDe(ano,mes,cfg),auto:prazoAuto(ano,mes)}; }
+function proxCiclo(){ const ano=CUR===12?ANO+1:ANO, mes=CUR===12?1:CUR+1; const d=new Date(PRAZO_ANALISE+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+1);
+  return {ano,mes,prazo:prazoDe(ano,mes),inicio:d.toISOString().slice(0,10)}; }
 
 function applyBase(rows){
   const cfg=(rows.find(r=>r.id==='config')||{}).dados||{};
-  const ac=cicloAuto(); ANO=ac.ano; CUR=ac.mes; CFG=cfg;
-  PRAZO_ANALISE=cfg.ajuste&&cfg.ajuste.ref===`${ANO}-${CUR}`&&cfg.ajuste.prazo?cfg.ajuste.prazo:ac.prazo;
+  CFG=cfg; const ac=cicloAuto(cfg); ANO=ac.ano; CUR=ac.mes; PRAZO_ANALISE=ac.prazo;
   const ini=Math.min(CUR,+cfg.inicio||1); CICLOS.splice(0,CICLOS.length,...Array.from({length:CUR-ini+1},(_,i)=>ini+i)); CICLOS_D.splice(0,CICLOS_D.length,...CICLOS.slice().reverse());
   const ia=rows.find(r=>r.id==='ia'); const dd=ia?.dados||{}; IA_CTX={geral:dd.geral||'',inst:dd.inst||'',ini:dd.ini||'',ent:dd.ent!=null?dd.ent:(dd.texto||''),por:dd.por||'',em:ia?.atualizado_em||''};
   const b=rows.find(r=>r.id==='entregas'); BASEINFO=b?{...b.dados,E:undefined,n:(b.dados.E||[]).length,em:b.atualizado_em}:null;
@@ -2058,7 +2068,7 @@ function applyBase(rows){
 }
 
 function buildState(rows){
-  const old=S||{}; const s=fresh(); s.drafts=old.drafts||{}; s.sess=old.sess; s.user=old.user; s.cyc=CICLOS.includes(old.cyc)?old.cyc:CUR; s.last=old.last;
+  const old=S||{}; const s=fresh(); s.drafts=old.drafts||{}; s.sess=old.sess; s.user=old.user; s.cycManual=old.cycManual; s.cyc=old.cycManual&&CICLOS.includes(old.cyc)?old.cyc:CUR; s.last=old.last;
   CICLOS.forEach(m=>s.ciclos[m]={}); ANX={}; Object.keys(SEED.anPrev).forEach(k=>delete SEED.anPrev[k]);
   const perfil={};
   rows.forEach(r=>{ const d=r.dados; const c=r.colecao;
@@ -2151,8 +2161,8 @@ function pgAdmin(){
      <div class="imp-box">${[['inst','Institucional'],['ini','Iniciativas'],['rec','Recebimento mensal']].map(([t,l])=>{ const u=impUlt(t); return `<div><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
      ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impTres">${ic('db',14)} Importar as 3 planilhas</button><button class="btn" data-act="impAll">Importar uma planilha</button><button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button></div>`:''}</div></div>
    <div class="card"><div class="card-h"><h3>Ciclo atual</h3><span class="t-sub" style="margin-left:auto;font-size:12px">automático</span></div><div class="card-b">
-     ${(()=>{ const ac=cicloAuto(), px=proxCiclo(), aj=PRAZO_ANALISE!==ac.prazo; return `<div class="cic-a"><b>${MESESL[CUR-1]}/${ANO}</b><small>Envio encerra em <b>${fdate(PRAZO_ANALISE)}</b>${aj?' (ajustado)':' · 10º dia útil'}</small></div>
-     <p class="t-sub" style="margin:8px 0 0;font-size:12px">O ciclo muda sozinho no dia 1º de cada mês. Próximo: <b>${MESESL[px.mes-1].toLowerCase()}/${px.ano}</b>, a partir de ${fdate(px.inicio)}, com envio até ${fdate(px.prazo)}.</p>
+     ${(()=>{ const px=proxCiclo(), aj=PRAZO_ANALISE!==prazoAuto(ANO,CUR); return `<div class="cic-a"><b>${MESESL[CUR-1]}/${ANO}</b><small>Envio encerra em <b>${fdate(PRAZO_ANALISE)}</b>${aj?' (ajustado)':' · 10º dia útil'}</small></div>
+     <p class="t-sub" style="margin:8px 0 0;font-size:12px">O ciclo muda sozinho no dia seguinte ao prazo de envio. Próximo: <b>${MESESL[px.mes-1].toLowerCase()}/${px.ano}</b>, a partir de ${fdate(px.inicio)}, com envio até ${fdate(px.prazo)}.</p>
      ${ges?`<details class="cic-aj"${aj?' open':''}><summary>Ajustar o prazo deste ciclo</summary><div class="fld" style="margin-top:8px"><label for="admPrazo">Novo prazo (feriado, ponto facultativo)</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}"></div>
        <div class="act" style="margin-top:8px"><button class="btn pri sm" data-act="admCfg">Salvar prazo</button>${aj?`<button class="btn sm" data-act="admCfgAuto">Voltar ao automático</button>`:''}</div></details>`:''}`; })()}
      </div></div></div>
@@ -2164,12 +2174,12 @@ function pgAdmin(){
        <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><small class="t-sub">${IA_CTX.em?`Atualizado por ${esc(IA_CTX.por||'—')} em ${new Date(IA_CTX.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:'Ainda sem contexto.'} · <span id="admIaN">${nf0.format(val(t).length)}</span>/6.000${Object.keys(D).length?' · <b>alterações não salvas</b>':''}</small>
        ${ges?`<button class="btn pri" data-act="admIa">Salvar contexto</button>`:''}</div>`; })()}
      </div></div>
-   <div class="card"><div class="card-h"><h3>Pessoas com acesso</h3><small class="t-sub">O login é o mesmo do HUB. Quem não está nesta lista não entra.</small></div>
+   <details class="card adm-pes" ${ADM.pesOpen?'open':''}><summary class="card-h"><h3>Pessoas com acesso</h3><small class="t-sub">${(()=>{ const at=MEMBROS.filter(m=>m.ativo); const c={}; at.forEach(m=>c[m.papel]=(c[m.papel]||0)+1); return `${at.length} pessoa(s) · `+Object.entries(c).map(([k,n])=>`${n} ${(PAPEIS[k]||k).toLowerCase()}${n>1&&!/r$/.test(PAPEIS[k]||'')?'':''}`).join(' · '); })()} · login do HUB</small><span class="adm-pes-t">${ADM.pesOpen?'Fechar':'Abrir'} ▾</span></summary>
     <div class="tw"><table class="adm-t"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Nome na distribuição</th><th>Situação</th></tr></thead><tbody>${membros}</tbody></table></div>
     ${adm?`<div class="card-b" style="border-top:1px solid var(--line)"><div class="fgrid"><div class="fld"><label for="admNovo">Liberar acesso para</label><select id="admNovo"><option value="">${ADM.hub?'Escolha uma pessoa do HUB':'Carregando…'}</option>${(ADM.hub||[]).filter(u=>!MEMBROS.some(m=>m.usuario===u.nome_usuario)).map(u=>`<option value="${esc(u.nome_usuario)}" data-nome="${esc(u.nome_completo)}">${esc(u.nome_completo)} · ${esc(u.unidade||'')}</option>`).join('')}</select></div>
       <div class="fld"><label for="admPapel">Perfil</label><select id="admPapel">${Object.entries(PAPEIS).map(([k,l])=>`<option value="${k}" ${k==='consulta'?'selected':''}>${l}</option>`).join('')}</select></div></div>
       <div class="act" style="margin-top:12px"><button class="btn pri" data-act="admAdd">Liberar acesso</button></div>
-      <p class="t-sub" style="margin-bottom:0"><b>Administrador</b>: tudo, inclusive esta tela. <b>Gerente</b>: visão gerencial e edição de todos os órgãos. <b>Monitor</b>: edita os órgãos em que é titular ou substituto (use o mesmo nome da distribuição). <b>Consulta</b>: só leitura.</p></div>`:''}</div>`);
+      <p class="t-sub" style="margin-bottom:0"><b>Administrador</b>: tudo, inclusive esta tela. <b>Gerente</b>: visão gerencial e edição de todos os órgãos. <b>Monitor</b>: edita os órgãos em que é titular ou substituto (use o mesmo nome da distribuição). <b>Consulta</b>: só leitura.</p></div>`:''}</details>`);
   if(adm&&!ADM.hub) sb.from('usuarios_autorizados').select('nome_usuario,nome_completo,unidade').order('nome_completo').then(({data})=>{ ADM.hub=data||[]; if(parse().base==='admin') render(true); });
 }
 
@@ -2242,6 +2252,7 @@ async function baseImportOk(){
   if(error){ console.error(error); toast('Não foi possível gravar a base.'); if(b){ b.disabled=false; b.textContent='Gravar base'; } return; }
   ADM.imp=null; await pushNow(); await pull(); render(true); toast('Base do SIPLAM atualizada.');
 }
+document.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('adm-pes')){ ADM.pesOpen=e.target.open; const t=e.target.querySelector('.adm-pes-t'); if(t) t.textContent=(e.target.open?'Fechar':'Abrir')+' ▾'; } },true);
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-iatab]'); if(!b) return; e.stopImmediatePropagation(); const ta=$('#admIa'); if(ta){ ADM.iaDraft=ADM.iaDraft||{}; if(ta.value!==(IA_CTX[ta.dataset.iak]||'')) ADM.iaDraft[ta.dataset.iak]=ta.value; } ADM.iaTab=b.dataset.iatab; render(true); },true);
 document.addEventListener('input',e=>{ if(e.target.id==='admIa'){ ADM.iaDraft=ADM.iaDraft||{}; ADM.iaDraft[e.target.dataset.iak]=e.target.value; const n=$('#admIaN'); if(n) n.textContent=nf0.format(e.target.value.length); } });
 document.addEventListener('change',e=>{ const t=e.target, d=t.dataset||{};
@@ -3160,7 +3171,8 @@ function pgEnvios(){
   const fd=d=>d?fdate(d).slice(0,5):'<span class="t-sub">—</span>';
   const mov=[]; rows.forEach(r=>{ if(r.env) mov.push([r.env,'env',r.o,'enviou o monitoramento']); if(r.dev) mov.push([r.dev,'dev',r.o,'recebeu devolutiva com ajustes']); if(r.ree) mov.push([r.ree,'ree',r.o,'reenviou com ajustes']); if(r.rec) mov.push([r.rec,'rec',r.o,'foi devolvido sem ajuste']); });
   mov.sort((a,b)=>b[0].localeCompare(a[0]));
-  page(`<div class="card toolbar">${isGer()?'':`<div class="seg" role="group"><button class="${f.mine?'on':''}" data-act="envMine:1">Meus órgãos</button><button class="${!f.mine?'on':''}" data-act="envMine:0">Todos os órgãos</button></div>`}${!f.mine||isGer()?sel('e-mon',MON,f.mon,'Toda a equipe','Monitor'):''}</div>
+  $('#pextra').innerHTML=`<div class="env-f">${isGer()?'':`<div class="seg" role="group"><button class="${f.mine?'on':''}" data-act="envMine:1">Meus órgãos</button><button class="${!f.mine?'on':''}" data-act="envMine:0">Todos os órgãos</button></div>`}${!f.mine||isGer()?sel('e-mon',MON,f.mon,'Toda a equipe','Monitor'):''}</div>`;
+  page(`
   <div class="etp">${ETAPAS.map(([k,l,icn,sub],i)=>`<button class="etp-i et-${k} ${f.et===k?'on':''}" data-act="envEt:${f.et===k?'':k}"><span class="etp-ic">${ic(icn,16)}</span><b>${n(k)}</b><span>${l}</span><small>${sub}</small></button>${i<ETAPAS.length-1?`<span class="etp-a" aria-hidden="true">${ic('arrow',14)}</span>`:''}`).join('')}</div>
   <div class="env-g">
     <section class="card"><header class="dh2" style="padding:18px 20px 10px"><div><h3>${f.et?esc(ETAPAS.find(x=>x[0]===f.et)[1]):'Todos os órgãos'} <span class="tag">${list.length}</span></h3><p>Ordenado pelo tempo parado na etapa atual. Clique no órgão para abrir.</p></div>${f.et?`<button class="btn sm" data-act="envEt:">Ver todos</button>`:''}</header>
@@ -3790,7 +3802,7 @@ function syncTop(){
   if(!S.sess) return;
   $('#usrBox').innerHTML=`${isGer()?`<span class="avatar" style="background:#009E3C;color:#fff">${ini(S.user)}</span>`:av(S.user)}<div class="un"><b>${esc(S.user)}</b><small>${{admin:'Administração',gerente:'Gerência',monitor:'Monitor',consulta:'Consulta'}[ME?.papel]||''}</small></div><button class="gbtn" data-act="logout" title="Sair do sistema">Sair</button>${typeof demoBtn==='function'?demoBtn():''}`;
 }
-$('#cycSel').addEventListener('change',e=>{ S.cyc=+e.target.value; render(true); });
+$('#cycSel').addEventListener('change',e=>{ S.cyc=+e.target.value; S.cycManual=S.cyc!==CUR; render(true); });
 document.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.instobs){ const c=S.ciclos[S.cyc][+t.dataset.instobs]; if(c&&c.instObs!==t.value){ const old=c.instObs||''; c.instObs=t.value; audit('ciclo',`${S.cyc}:${t.dataset.instobs}`,`${OB[+t.dataset.instobs].sig} · institucional`,'Edição',[{campo:'Comentário sobre o institucional',de:old,para:t.value,k:'instObs',v0:old}],+t.dataset.instobs); save(); } } });
 document.addEventListener('change',e=>{ if(e.target.dataset&&e.target.dataset.act2==='swAn'){ location.hash='#analise-'+e.target.value; } });
 document.addEventListener('change',e=>{ const d=e.target.dataset||{}; if(d.imp&&e.target.files[0]) impFile(e.target.files[0]); if(d.print&&e.target.files[0]) prFile(e.target.files[0]); if(d.anx&&e.target.files.length) anxAdd(d.anx,[...e.target.files]); });
