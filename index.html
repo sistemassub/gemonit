@@ -1737,7 +1737,8 @@ body:not(.out){zoom:var(--z)}
 .tres-i{display:grid;grid-template-columns:150px 1fr;gap:2px 12px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;margin-top:8px}.tres-i small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tres-i span{grid-column:1/-1;font-size:12.5px}.tres-i.ok{border-color:color-mix(in srgb,var(--ok,#1f9d55) 45%,transparent)}.tres-i.er span{color:var(--crit)}
 .cic-chip{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(0,158,60,.08);border:1px solid rgba(0,158,60,.35);font-size:13px;color:var(--ink);line-height:1.4}.cic-chip svg{flex:none;margin-top:2px;color:#009E3C}
 #demoBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;border-radius:999px;background:#111;color:#fff;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.25)}#demoBar b{color:#F5C518}#demoBar button{margin-left:6px;border:0;border-radius:999px;padding:5px 12px;background:#F5C518;color:#111;font-weight:600;cursor:pointer;font:inherit;font-weight:600}
-#usrBox{flex-wrap:wrap}.demo-lnk{flex-basis:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border:1px dashed rgba(255,255,255,.25);border-radius:8px;background:transparent;color:inherit;opacity:.8;font:inherit;font-size:12px;cursor:pointer}.demo-lnk:hover{opacity:1;border-color:#F5C518;color:#F5C518}
+#usrBox{flex-wrap:wrap}.demo-row{flex-basis:100%;display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;opacity:.85}.demo-row{flex-wrap:wrap}.demo-row>span{display:flex;align-items:center;gap:4px;flex-basis:100%}.demo-row .demo-lnk{flex:1}.demo-mons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.demo-mons button{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit}.demo-mons button:hover{border-color:var(--ink)}.demo-mons span{display:flex;flex-direction:column}.demo-mons small{font-size:11.5px;color:var(--muted)}
+.demo-lnk{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 9px;border:1px dashed rgba(255,255,255,.25);border-radius:8px;background:transparent;color:inherit;opacity:.8;font:inherit;font-size:12px;cursor:pointer}.demo-lnk:hover{opacity:1;border-color:#F5C518;color:#F5C518}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2254,15 +2255,23 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); i
 let DEMO=null;
 const DEMO_USER='giovanna.cintra';
 (function(){ const _from=sb.from.bind(sb); sb.from=(t)=>{ const q=_from(t); if(DEMO){ ['upsert','insert','update','delete'].forEach(k=>{ q[k]=()=>{ toast('Modo apresentação: nada é salvo.'); return Promise.resolve({data:null,error:{message:'Modo apresentação'}}); }; }); } return q; }; })();
-function demoBtn(){ if(!ME||ME.usuario!==DEMO_USER||DEMO) return ''; return `<button class="demo-lnk" data-act="demoGer" title="Mostra o sistema como o gerente vê. Nada é salvo enquanto estiver ligado.">${ic('eye',13)} Ver como gerente (apresentação)</button>`; }
-async function demoEntra(){ if(!ME||ME.usuario!==DEMO_USER) return; try{ await pushNow(); }catch(e){}
-  const g=MEMBROS.find(m=>m.usuario==='cassiano.rocha'); DEMO={sess:{...S.sess},user:S.user,papel:ME.papel};
-  S.sess={...S.sess,role:'gerente',papel:'gerente'}; S.user=g?(g.apelido||g.nome.split(' ')[0]):'Gerente'; ME.papel='gerente';
-  document.body.classList.add('demo'); demoBar(); syncTop(); location.hash='#painel'; render(true); toast('Você está vendo o sistema como o gerente. Nada é salvo.'); }
-async function demoSai(){ if(!DEMO) return; S.sess=DEMO.sess; S.user=DEMO.user; ME.papel=DEMO.papel; DEMO=null;
+function demoBtn(){ if(!ME||ME.usuario!==DEMO_USER||DEMO) return ''; return `<div class="demo-row"><span>${ic('eye',13)} Apresentação:</span><button class="demo-lnk" data-act="demoGer" title="Mostra o sistema como o gerente vê. Nada é salvo.">Gerente</button><button class="demo-lnk" data-act="demoMon" title="Mostra o sistema como um monitor vê. Nada é salvo.">Monitor</button></div>`; }
+function demoEscolhe(){ $('#modalBox').className='mb'; $('#modalBox').innerHTML=`<h3>Ver como qual monitor?</h3><p class="t-sub" style="margin-top:0">O sistema abre com os órgãos e a visão dessa pessoa. Nada é salvo enquanto o modo apresentação estiver ligado.</p>
+  <div class="demo-mons">${MON.map(m=>{ const n=S.orgs.filter(o=>o.mon===m).length; return `<button data-demomon="${esc(m)}">${av(m)}<span><b>${esc(m)}</b><small>${n} órgão(s) titular(es)</small></span></button>`; }).join('')}</div>
+  <div class="act" style="margin-top:14px"><button class="btn" data-act="mClose">Cancelar</button></div>`; $('#modal').classList.add('show'); }
+async function demoEntra(mon){ if(!ME||ME.usuario!==DEMO_USER) return; try{ await pushNow(); }catch(e){}
+  DEMO={sess:{...S.sess},user:S.user,papel:ME.papel,como:mon?'monitor':'gerente'};
+  if(mon){ S.sess={...S.sess,role:'monitor',papel:'monitor'}; S.user=mon; ME.papel='monitor'; }
+  else { const g=MEMBROS.find(m=>m.usuario==='cassiano.rocha'); S.sess={...S.sess,role:'gerente',papel:'gerente'}; S.user=g?(g.apelido||g.nome.split(' ')[0]):'Gerente'; ME.papel='gerente'; }
+  $('#modal').classList.remove('show'); ui.al=null; ui.alTodos=false; if(ui.his) ui.his.mine=null;
+  document.body.classList.add('demo'); $('#demoBar')?.remove(); demoBar(); syncTop(); location.hash=mon?'#meus':'#painel'; render(true);
+  toast(`Você está vendo o sistema como ${mon?'a monitora/o monitor '+mon:'o gerente'}. Nada é salvo.`); }
+async function demoSai(){ if(!DEMO) return; S.sess=DEMO.sess; S.user=DEMO.user; ME.papel=DEMO.papel; DEMO=null; ui.al=null; if(ui.his) ui.his.mine=null; location.hash='#painel';
   document.body.classList.remove('demo'); $('#demoBar')?.remove(); await pull(); syncTop(); render(true); toast('De volta ao seu acesso.'); }
-function demoBar(){ if($('#demoBar')) return; const d=document.createElement('div'); d.id='demoBar'; d.innerHTML=`${ic('eye',14)} <b>Modo apresentação</b> · você está vendo o GEMONIT como o gerente · nada é salvo <button data-act="demoSai">Sair</button>`; document.body.appendChild(d); }
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-act="demoGer"],[data-act="demoSai"]'); if(!b) return; e.stopImmediatePropagation(); b.dataset.act==='demoGer'?demoEntra():demoSai(); },true);
+function demoBar(){ if($('#demoBar')) return; const d=document.createElement('div'); d.id='demoBar'; d.innerHTML=`${ic('eye',14)} <b>Modo apresentação</b> · vendo como ${DEMO.como==='monitor'?esc(S.user)+' (monitor)':'o gerente'} · nada é salvo <button data-act="demoSai">Sair</button>`; document.body.appendChild(d); }
+document.addEventListener('click',e=>{ const m=e.target.closest('[data-demomon]'); if(m){ e.stopImmediatePropagation(); demoEntra(m.dataset.demomon); return; }
+  const b=e.target.closest('[data-act="demoGer"],[data-act="demoMon"],[data-act="demoSai"]'); if(!b) return; e.stopImmediatePropagation();
+  const a=b.dataset.act; a==='demoGer'?demoEntra():a==='demoMon'?demoEscolhe():demoSai(); },true);
 
 const consNL=()=>(S.cons||[]).filter(c=>c.para===S.user&&!c.lida).length;
 const visP=()=>isGer()?S.P:S.P.filter(p=>canEdit(p.org)||p.resp===S.user);
