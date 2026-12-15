@@ -2323,7 +2323,7 @@ function demoEscolhe(){ $('#modalBox').className='mb'; $('#modalBox').innerHTML=
   <div class="demo-mons">${MON.map(m=>{ const n=S.orgs.filter(o=>o.mon===m).length; return `<button data-demomon="${esc(m)}">${av(m)}<span><b>${esc(m)}</b><small>${n} órgão(s) titular(es)</small></span></button>`; }).join('')}</div>
   <div class="act" style="margin-top:14px"><button class="btn" data-act="mClose">Cancelar</button></div>`; $('#modal').classList.add('show'); }
 async function demoEntra(mon){ if(!ME||ME.usuario!==DEMO_USER) return; try{ await pushNow(); }catch(e){}
-  DEMO={sess:{...S.sess},user:S.user,papel:ME.papel,como:mon?'monitor':'gerente'};
+  DEMO={sess:{...S.sess},user:S.user,papel:ME.papel,como:mon?'monitor':'gerente'}; ME={...ME};
   if(mon){ S.sess={...S.sess,role:'monitor',papel:'monitor'}; S.user=mon; ME.papel='monitor'; }
   else { const g=MEMBROS.find(m=>m.usuario==='cassiano.rocha'); S.sess={...S.sess,role:'gerente',papel:'gerente'}; S.user=g?(g.apelido||g.nome.split(' ')[0]):'Gerente'; ME.papel='gerente'; }
   $('#modal').classList.remove('show'); ui.al=null; ui.alTodos=false; if(ui.his) ui.his.mine=null;
@@ -2338,6 +2338,9 @@ document.addEventListener('click',e=>{ const m=e.target.closest('[data-demomon]'
 
 /* botões Melhorias e tema entram na grade do cabeçalho, para não ficarem por cima do conteúdo */
 (function(){ const g=document.querySelector('.gtop'), ph=document.querySelector('.phead'); if(g&&ph) ph.prepend(g); })();
+/* modo apresentação nunca sobrevive à saída do sistema */
+function demoLimpa(){ if(DEMO){ const m=(typeof MEMBROS!=='undefined'?MEMBROS:[]).find(x=>x.usuario===DEMO_USER); if(m) m.papel=DEMO.papel; if(ME&&ME.usuario===DEMO_USER) ME.papel=DEMO.papel; } DEMO=null; document.body.classList.remove('demo'); $('#demoBar')?.remove(); }
+{ const _ls=loginScreen; loginScreen=function(...a){ demoLimpa(); return _ls.apply(this,a); }; }
 
 const consNL=()=>(S.cons||[]).filter(c=>c.para===S.user&&!c.lida).length;
 const visP=()=>isGer()?S.P:S.P.filter(p=>canEdit(p.org)||p.resp===S.user);
