@@ -1777,6 +1777,9 @@ body:not(.out){zoom:var(--z)}
 .toolbar .seg,.toolbar .vseg{height:40px;box-sizing:border-box;display:inline-flex;align-items:stretch;align-self:flex-end;margin:0!important;padding:3px}.toolbar .seg button,.toolbar .vseg button{height:auto!important;padding:0 14px!important;display:inline-flex;align-items:center;gap:6px}
 .toolbar .fld:first-child:has(input){flex:1 1 180px;min-width:180px}.toolbar .fld:has(select){min-width:130px}.toolbar .fld select{min-width:130px;width:150px}.toolbar .vseg,.toolbar .seg{padding:0!important;overflow:hidden}
 .toolbar>.btn.pri:last-child,.toolbar>.btn:last-child{margin-left:auto!important}
+.ogrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;gap:20px!important}.ocard{padding:22px!important;gap:16px!important}
+.ocard footer{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:auto}.ocard footer p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}.ocard footer p:empty{display:none}.ocard footer .btn{justify-content:center;width:100%}
+.ocard .oc-m{gap:18px}.ocard .oc-p{gap:8px}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2183,7 +2186,7 @@ async function boot(){
 const PAPEIS={admin:'Administrador',gerente:'Gerente',monitor:'Monitor',consulta:'Consulta'};
 let ADM={hub:null,imp:null};
 function pgAdmin(){
-  const adm=ME?.papel==='admin', ges=adm||ME?.papel==='gerente';
+  const adm=ME?.papel==='admin', ges=!!ME&&ME.papel!=='consulta';
   setHead('Administração','Planilhas, ciclo, IA e acessos.');
   const mesOpt=MESESL.map((m,i)=>`<option value="${i+1}" ${i+1===CUR?'selected':''}>${m}</option>`).join('');
   const bi=BASEINFO;
@@ -2195,12 +2198,12 @@ function pgAdmin(){
    <div class="card"><div class="card-h"><h3>Importar planilhas</h3><a href="javascript:void 0" class="imp-hl" data-act="impHist">${ic('clock',13)} Ver histórico</a></div><div class="card-b">
      <p class="t-sub" style="margin-top:0">Planilhas do SIPLAM. A mais nova atualiza os dados; as análises dos monitores não mudam.</p>
      <div class="imp-box">${[['inst','Institucional','doc'],['ini','Iniciativas','db'],['rec','Recebimento mensal','send']].map(([t,l,icn])=>{ const u=impUlt(t); return `<div class="${u?'ok':''}"><em>${ic(icn,16)}</em><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
-     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impTres">${ic('db',14)} Importar as 3 planilhas</button><button class="btn" data-act="impAll">Importar uma planilha</button><button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button></div>`:''}</div></div>
+     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impTres">${ic('db',14)} Importar as 3 planilhas</button><button class="btn" data-act="impAll">Importar uma planilha</button>${adm?`<button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button>`:''}</div>`:''}</div></div>
    <div class="card cic-card"><div class="card-h"><h3>Ciclo atual</h3><span class="cic-auto">${ic('cyc',12)} automático</span></div><div class="card-b">
      ${(()=>{ const px=proxCiclo(), aj=PRAZO_ANALISE!==prazoAuto(ANO,CUR), enc=hojeISO()>PRAZO_ANALISE; const ab=`01/${String(CUR%12+1).padStart(2,'0')}`;
        return `<div class="cic-top"><div><small>Mês de referência</small><b>${MESESL[CUR-1]}<span>/${ANO}</span></b></div><span class="cic-st ${enc?'an':'env'}">${enc?'Em análise':'Recebendo envios'}</span></div>
        <ol class="cic-tl">
-         <li class="${enc?'ok':'now'}"><i></i><div><b>Envio dos órgãos</b><span>${ab} a ${fdate(PRAZO_ANALISE).slice(0,5)}${aj?' · prazo ajustado':' · até o 10º dia útil'}</span></div><em>${enc?'Encerrado':'Aberto'}</em></li>
+         <li class="${enc?'ok':'now'}"><i></i><div><b>Envio dos órgãos</b><span>${ab} a ${fdate(PRAZO_ANALISE).slice(0,5)}${aj?` · ajustado${CFG.ajuste?.por?' por '+esc(CFG.ajuste.por):''}`:' · até o 10º dia útil'}</span></div><em>${enc?'Encerrado':'Aberto'}</em></li>
          <li class="${enc?'now':''}"><i></i><div><b>Análise da equipe</b><span>Devolutivas e reenvios</span></div><em>${enc?'Em andamento':'—'}</em></li>
          <li class="nx"><i></i><div><b>Próximo: ${MESESL[px.mes-1]}/${px.ano}</b><span>Começa ${fdate(px.inicio).slice(0,5)} · envio até ${fdate(px.prazo).slice(0,5)}</span></div></li>
        </ol>
@@ -2214,18 +2217,18 @@ function pgAdmin(){
        <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><small class="t-sub">${IA_CTX.em?`Atualizado por ${esc(IA_CTX.por||'—')} em ${new Date(IA_CTX.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:'Ainda sem contexto.'} · <span id="admIaN">${nf0.format(val(t).length)}</span>/6.000${Object.keys(D).length?' · <b>alterações não salvas</b>':''}</small>
        ${ges?`<button class="btn pri" data-act="admIa">Salvar contexto</button>`:''}</div>`; })()}
      </div></div>
-   <details class="card adm-pes" ${ADM.pesOpen?'open':''}><summary class="card-h"><h3>Pessoas com acesso</h3><small class="t-sub">${(()=>{ const at=MEMBROS.filter(m=>m.ativo); const c={}; at.forEach(m=>c[m.papel]=(c[m.papel]||0)+1); return `${at.length} pessoa(s) · `+Object.entries(c).map(([k,n])=>`${n} ${(PAPEIS[k]||k).toLowerCase()}${n>1&&!/r$/.test(PAPEIS[k]||'')?'':''}`).join(' · '); })()} · login do HUB</small><span class="adm-pes-t">${ADM.pesOpen?'Fechar':'Abrir'} ▾</span></summary>
+   ${adm?`   <details class="card adm-pes" ${ADM.pesOpen?'open':''}><summary class="card-h"><h3>Pessoas com acesso</h3><small class="t-sub">${(()=>{ const at=MEMBROS.filter(m=>m.ativo); const c={}; at.forEach(m=>c[m.papel]=(c[m.papel]||0)+1); return `${at.length} pessoa(s) · `+Object.entries(c).map(([k,n])=>`${n} ${(PAPEIS[k]||k).toLowerCase()}${n>1&&!/r$/.test(PAPEIS[k]||'')?'':''}`).join(' · '); })()} · login do HUB</small><span class="adm-pes-t">${ADM.pesOpen?'Fechar':'Abrir'} ▾</span></summary>
     <div class="tw"><table class="adm-t"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Nome na distribuição</th><th>Situação</th></tr></thead><tbody>${membros}</tbody></table></div>
     ${adm?`<div class="card-b adm-novo" style="border-top:1px solid var(--line)"><h4>Liberar acesso</h4><div class="adm-novo-r"><div class="fld"><label for="admNovo">Pessoa do HUB</label><select id="admNovo"><option value="">${ADM.hub?'Escolha uma pessoa do HUB':'Carregando…'}</option>${(ADM.hub||[]).filter(u=>!MEMBROS.some(m=>m.usuario===u.nome_usuario)).map(u=>`<option value="${esc(u.nome_usuario)}" data-nome="${esc(u.nome_completo)}">${esc(u.nome_completo)} · ${esc(u.unidade||'')}</option>`).join('')}</select></div>
       <div class="fld"><label for="admPapel">Perfil</label><select id="admPapel">${Object.entries(PAPEIS).map(([k,l])=>`<option value="${k}" ${k==='consulta'?'selected':''}>${l}</option>`).join('')}</select></div>
       <button class="btn pri" data-act="admAdd">Liberar acesso</button></div>
-      <div class="adm-perfis"><div><b>Administrador</b><span>Tudo, inclusive esta tela.</span></div><div><b>Gerente</b><span>Visão gerencial e edição de todos os órgãos.</span></div><div><b>Monitor</b><span>Edita os órgãos em que é titular ou substituto (use o mesmo nome da distribuição).</span></div><div><b>Consulta</b><span>Só leitura.</span></div></div></div>`:''}</details>`);
+      <div class="adm-perfis"><div><b>Administrador</b><span>Tudo, inclusive esta tela.</span></div><div><b>Gerente</b><span>Visão gerencial e edição de todos os órgãos.</span></div><div><b>Monitor</b><span>Edita os órgãos em que é titular ou substituto (use o mesmo nome da distribuição).</span></div><div><b>Consulta</b><span>Só leitura.</span></div></div></div>`:''}</details>`:''}`);
   if(adm&&!ADM.hub) sb.from('usuarios_autorizados').select('nome_usuario,nome_completo,unidade').order('nome_completo').then(({data})=>{ ADM.hub=data||[]; if(parse().base==='admin') render(true); });
 }
 
-async function admSaveCfg(auto){
+async function admSaveCfg(auto){ /* registra quem ajustou */
   const ciclo=CUR, prazo=auto?'':$('#admPrazo').value;
-  const go=async()=>{ const {error}=await sb.from('gemonit_base').upsert({id:'config',dados:{...CFG,ano:ANO,ciclo,prazo:PRAZO_ANALISE,inicio:Math.min(CICLOS[0]||ciclo,ciclo),ajuste:prazo?{ref:`${ANO}-${CUR}`,prazo}:null},atualizado_por:ME.usuario,atualizado_em:new Date().toISOString()});
+  const go=async()=>{ const {error}=await sb.from('gemonit_base').upsert({id:'config',dados:{...CFG,ano:ANO,ciclo,prazo:PRAZO_ANALISE,inicio:Math.min(CICLOS[0]||ciclo,ciclo),ajuste:prazo?{ref:`${ANO}-${CUR}`,prazo,por:ME.nome.split(' ')[0],em:new Date().toISOString()}:null},atualizado_por:ME.usuario,atualizado_em:new Date().toISOString()});
     if(error){ toast('Não foi possível salvar o prazo.'); return; } await pushNow(); await pull(); S.cyc=CUR; syncTop(); render(true); toast(prazo?'Prazo do ciclo ajustado.':'Prazo voltou ao automático (10º dia útil).'); };
   go();
 }
@@ -2297,13 +2300,16 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-iatab]');
 document.addEventListener('input',e=>{ if(e.target.id==='admIa'){ ADM.iaDraft=ADM.iaDraft||{}; ADM.iaDraft[e.target.dataset.iak]=e.target.value; const n=$('#admIaN'); if(n) n.textContent=nf0.format(e.target.value.length); } });
 document.addEventListener('change',e=>{ const t=e.target, d=t.dataset||{};
   if(d.baseimp&&t.files[0]) baseImport(t.files[0]);
-  if(d.mb) admMember(d.mb,d.k,d.k==='ativo'?t.checked:(t.value.trim()||null));
+  if(d.mb){ const m=MEMBROS.find(x=>x.usuario===d.mb); const v=d.k==='ativo'?t.checked:(t.value.trim()||null); const old=m?m[d.k]:null;
+    const txt=d.k==='papel'?`<b>${esc(m?.nome||d.mb)}</b> passa a ter o perfil <b>${esc(PAPEIS[v]||v)}</b>.`:d.k==='ativo'?`<b>${esc(m?.nome||d.mb)}</b> ${v?'volta a ter':'perde o'} acesso ao GEMONIT.`:`O nome na distribuição de <b>${esc(m?.nome||d.mb)}</b> passa a ser <b>${esc(v||'—')}</b>.`;
+    confirmBox('Confirmar alteração de acesso?',txt,'Confirmar',()=>admMember(d.mb,d.k,v)); const cancel=()=>{ if(d.k==='ativo') t.checked=!!old; else t.value=old||''; };
+    setTimeout(()=>{ const c=document.querySelector('#modalBox [data-act="mClose"]'); if(c) c.addEventListener('click',cancel,{once:true}); },0); }
 });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
-  if(a==='admIa'){ e.stopImmediatePropagation(); admSaveIa(); }
-  if(a==='admCfg'){ e.stopImmediatePropagation(); admSaveCfg(); }
-  if(a==='admCfgAuto'){ e.stopImmediatePropagation(); admSaveCfg(true); }
-  if(a==='admAdd'){ e.stopImmediatePropagation(); admAdd(); }
+  if(a==='admIa'){ e.stopImmediatePropagation(); confirmBox('Salvar o contexto da IA?','As próximas pré-análises de toda a equipe vão seguir estas orientações.','Salvar contexto',admSaveIa); }
+  if(a==='admCfg'){ e.stopImmediatePropagation(); const v=$('#admPrazo')?.value; confirmBox('Ajustar o prazo deste ciclo?',`O envio de ${MESESL[CUR-1].toLowerCase()} passa a encerrar em <b>${v?fdate(v):'—'}</b> para toda a equipe.`,'Ajustar prazo',()=>admSaveCfg()); }
+  if(a==='admCfgAuto'){ e.stopImmediatePropagation(); confirmBox('Voltar ao prazo automático?','O prazo volta a ser o 10º dia útil do mês seguinte.','Voltar ao automático',()=>admSaveCfg(true)); }
+  if(a==='admAdd'){ e.stopImmediatePropagation(); const s_=$('#admNovo'); if(!s_?.value){ toast('Escolha uma pessoa.'); return; } confirmBox('Liberar acesso?',`<b>${esc(s_.selectedOptions[0].dataset.nome)}</b> vai entrar no GEMONIT como <b>${esc(PAPEIS[$('#admPapel').value])}</b>.`,'Liberar acesso',admAdd); }
   if(a==='admImpOk'){ e.stopImmediatePropagation(); baseImportOk(); }
   if(a==='admImpCancel'){ e.stopImmediatePropagation(); ADM.imp=null; $('#admImp').innerHTML=''; }
 },true);
@@ -2338,7 +2344,7 @@ const visP=()=>isGer()?S.P:S.P.filter(p=>canEdit(p.org)||p.resp===S.user);
 function renderNav(r){
   const base=r.split('-')[0]; const cur=base==='orgao'?(ui.from||(isGer()?'consulta':'meus')):base;
   const venc=visP().filter(vencida).length, ab=visP().filter(isOpen).length;
-  $('#nav').innerHTML=(isGer()?NAV_GER:podeGerir()?NAV_MON.concat([['painel','Painel gerencial','dash','Gestão'],['ciclos','Ciclos','cyc','Gestão'],['equipe','Equipe','team','Gestão'],['admin','Administração','lock','Gestão']]):NAV_MON).map((n,i,a)=>`${!i||a[i-1][3]!==n[3]?`<span class="nsec">${n[3]}</span>`:''}<a href="#${n[0]}" class="${cur===n[0]?'on':''}" id="nav-${n[0]}" title="${n[1]}">${ic(n[2],17)}<span class="nl">${n[1]}</span>${n[0]==='meus'&&consNL()?`<span class="cnt y" title="Considerações não lidas">${consNL()}</span>`:''}${n[0]==='pendencias'&&ab?`<span class="cnt ${venc?'al':''}" title="${ab} abertas, ${venc} vencidas">${ab}</span>`:''}</a>`).join('');
+  $('#nav').innerHTML=(isGer()?NAV_GER:podeGerir()?NAV_MON.concat([['painel','Painel gerencial','dash','Gestão'],['ciclos','Ciclos','cyc','Gestão'],['equipe','Equipe','team','Gestão'],['admin','Administração','lock','Gestão']]):ME&&ME.papel!=='consulta'?NAV_MON.concat([['admin','Administração','lock','Gestão']]):NAV_MON).map((n,i,a)=>`${!i||a[i-1][3]!==n[3]?`<span class="nsec">${n[3]}</span>`:''}<a href="#${n[0]}" class="${cur===n[0]?'on':''}" id="nav-${n[0]}" title="${n[1]}">${ic(n[2],17)}<span class="nl">${n[1]}</span>${n[0]==='meus'&&consNL()?`<span class="cnt y" title="Considerações não lidas">${consNL()}</span>`:''}${n[0]==='pendencias'&&ab?`<span class="cnt ${venc?'al':''}" title="${ab} abertas, ${venc} vencidas">${ab}</span>`:''}</a>`).join('');
 }
 function setHead(t,sub,crumbs){ $('#ptitle').closest('.phead')?.classList.remove('ph-min'); $('#ptitle').textContent=t; $('#psub').innerHTML=sub||''; $('#crumbs').innerHTML=crumbs||''; $('#pextra').innerHTML=''; document.title='GEMONIT'; }
 const page=h=>{ const cb=window.__CBAR||''; window.__CBAR=''; $('#pagebox').innerHTML=cb+h; };
@@ -2348,13 +2354,13 @@ function render(keep){
   if(!S.sess){ loginScreen(); return; }
   const y=window.scrollY; const {r,base,a}=parse(); renderNav(r);
   const P={meus:pgMeus,consulta:pgConsulta,orgao:()=>pgOrg(a),painel:pgDash,pendencias:pgPen,equipe:pgTeam,melhorias:pgMel,historico:pgHist,analise:()=>pgAnalise(a),ciclos:()=>pgCiclos(a),envios:pgEnvios,admin:pgAdmin,monitor:()=>pgMonitor(a)};
-  if(['painel','equipe','ciclos','monitor','admin'].includes(base)&&!isGer()&&!podeGerir()){ semAcesso('Esta tela é exclusiva da gerência.'); return; }
+  if(base==='admin'&&ME&&ME.papel!=='consulta'){} else if(['painel','equipe','ciclos','monitor','admin'].includes(base)&&!isGer()&&!podeGerir()){ semAcesso('Esta tela é exclusiva da gerência.'); return; }
   if(base==='meus'&&isGer()){ location.hash='#painel'; return; }
   if(base==='orgao'&&!OB[a]){ location.hash='#consulta'; return; }
   (P[base]||(isGer()?pgDash:pgMeus))(); if(keep) window.scrollTo(0,y); fillThumbs();
 }
 function semAcesso(msg){ setHead('Sem acesso','',''); page(`<div class="card"><div class="empty" style="padding:48px">${ic('lock',28)}<p>${esc(msg)}</p><a class="btn pri" href="#${isGer()?'painel':'meus'}">Voltar ao início</a></div></div>`); }
-function route(){ closeDrawer(); render(false); window.scrollTo(0,0); }
+function route(){ closeDrawer(); $('#modal')?.classList.remove('show'); render(false); window.scrollTo(0,0); }
 const sel=(id,opts,val,all,lab)=>`<div class="fld"><label for="${id}">${lab}</label><select id="${id}" data-f="${id}">${all!==null?`<option value="">${all}</option>`:''}${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`}).join('')}</select></div>`;
 const eixoOpts=()=>SEED.eixos.map((e,i)=>[i,e]);
 const orgOpts=()=>{ const meus=S.orgs.filter(o=>o.mon===S.user||o.sub===S.user).sort((a,b)=>a.sig.localeCompare(b.sig)); if(isGer()||!podeGerir()) return (isGer()?S.orgs.slice().sort((a,b)=>a.sig.localeCompare(b.sig)):myOrgs().slice().sort((a,b)=>a.sig.localeCompare(b.sig))).map(o=>[o.cod,o.sig]);
@@ -3387,7 +3393,7 @@ async function impFile(f){
   if(u.tipo==='inst'&&!sh.inst.some(x=>['gestor','sintese','entregas','premios','pei'].includes(x.id))) return err(`Não encontrei os campos do institucional (gestor, aspectos gerais, PEI…).${temEnt?' Ela parece ser a de <b>iniciativas</b>: troque o tipo acima.':''}`);
   const {out,fora}=u.tipo==='ini'?(('SERVICO VINCULADO' in sh.H||'FISICO REALIZADO' in sh.H)?impIniDA(sh):impIni(sh)):impInst(sh);
   const lista=[], semPerm=[], outros=[];
-  out.forEach((r,oc)=>{ if(u.esc==='um'&&oc!==u.cod){ outros.push(oc); return; } if(!canEdit(oc)){ semPerm.push(oc); return; } r.extra=u.tipo==='ini'?`${r.n} entrega(s)`:`institucional`; lista.push({cod:oc,r,d:impDiff(r)}); });
+  out.forEach((r,oc)=>{ if(u.esc==='um'&&oc!==u.cod){ outros.push(oc); return; } if(!impGer()&&!canEdit(oc)){ semPerm.push(oc); return; } r.extra=u.tipo==='ini'?`${r.n} entrega(s)`:`institucional`; lista.push({cod:oc,r,d:impDiff(r)}); });
   lista.sort((a,b)=>OB[a.cod].sig.localeCompare(OB[b.cod].sig,'pt-BR'));
   if(!lista.length) return err(u.esc==='um'?`A planilha não tem dados de <b>${esc(OB[u.cod].sig)}</b>.`:'A planilha não tem dados dos seus órgãos.');
   u.res={lista};
@@ -3444,7 +3450,8 @@ function impUlt(tipo,cod){ const L=Object.entries(S.imp||{}).filter(([k])=>k.sta
 function impQuando(u){ const d=u.em; return `${fdate(d)}${d.length>10?' às '+d.slice(11,16):''}`; }
 
 /* ===== planilha de recebimento mensal (Proposta Mensal de Monitoramento do SIPLAM) ===== */
-function impGer(){ return !!(ME&&['admin','gerente'].includes(ME.papel)); }
+function impGer(){ return !!(ME&&ME.papel!=='consulta'); }   // toda a equipe importa (consulta não)
+function impAdm(){ return !!(ME&&ME.papel==='admin'); }
 function recData(v){ if(v==null||v==='') return ''; if(v instanceof Date&&!isNaN(v)) return v.toISOString().slice(0,10);
   if(typeof v==='number'&&v>20000){ const d=new Date(Math.round((v-25569)*864e5)); return d.toISOString().slice(0,10); }
   const m=String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
@@ -3510,7 +3517,7 @@ function delAlvo(){ const u=ui.del; const orgs=u.esc==='um'?[u.cod]:S.orgs.map(o
     const ks=Object.keys(S.txtImp||{}).filter(k=>{ const p=k.split(':'); return (p[0]==='ent'&&cods.has(+p[1]))||(p[0]==='ini'&&inis.has(+p[1])&&!outrosIni.has(+p[1])); });
     const og=new Set(es.map(e=>+e.org)); return {orgs:[...og],cods:[...cods],txt:ks,n:cods.size,txtRes:`${cods.size} entrega(s) e ${ks.length} texto(s) de ${og.size} órgão(s)`}; }
   const L=orgs.filter(c=>{ const x=S.ciclos[CUR][c]; return x&&(x.env||x.sip||x.ressalva||x.dev||x.ree||x.rec); }); return {orgs:L,n:L.length,txtRes:`situação de envio de ${MESESL[CUR-1].toLowerCase()} de ${L.length} órgão(s)`}; }
-function openDel(){ if(!impGer()){ toast('Só administradores e o gerente apagam dados importados.'); return; } ui.del={tipo:ui.del?.tipo||'ini',esc:'todos',cod:S.orgs.slice().sort((a,b)=>a.sig.localeCompare(b.sig,'pt-BR'))[0].cod}; delModal(); }
+function openDel(){ if(!impAdm()){ toast('Só administradores apagam dados importados.'); return; } ui.del={tipo:ui.del?.tipo||'ini',esc:'todos',cod:S.orgs.slice().sort((a,b)=>a.sig.localeCompare(b.sig,'pt-BR'))[0].cod}; delModal(); }
 function delModal(){ const u=ui.del, a=delAlvo(); const orgs=S.orgs.slice().sort((x,y)=>x.sig.localeCompare(y.sig,'pt-BR'));
   const seg=(act,cur,ops)=>`<div class="seg">${ops.map(([k,l])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}:${k}">${l}</button>`).join('')}</div>`;
   $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<h3 style="color:var(--crit)">${ic('trash',18)} Apagar dados importados</h3>
