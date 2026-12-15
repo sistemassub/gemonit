@@ -1741,6 +1741,7 @@ body:not(.out){zoom:var(--z)}
 .demo-lnk{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 9px;border:1px dashed rgba(255,255,255,.25);border-radius:8px;background:transparent;color:inherit;opacity:.8;font:inherit;font-size:12px;cursor:pointer}.demo-lnk:hover{opacity:1;border-color:#F5C518;color:#F5C518}
 .env-f{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.env-f .fld{margin:0}
 .adm-pes>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.adm-pes>summary::-webkit-details-marker{display:none}.adm-pes-t{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}.adm-pes:not([open])>summary{border-bottom:0}
+.cinfo{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.cinfo>div{display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface)}.cinfo>div>svg{color:var(--muted);flex:none}.cinfo span{display:flex;flex-direction:column;line-height:1.3;font-size:13px;color:var(--ink)}.cinfo small{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.cinfo b{font-weight:600}.cinfo span{white-space:nowrap}.cinfo>div:first-child{border-color:rgba(0,158,60,.35);background:rgba(0,158,60,.07)}.cinfo>div:first-child svg{color:#009E3C}
 .imp-hl{margin-left:auto;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.imp-hl:hover{color:var(--ink);text-decoration:underline}
 .imp-h td small{display:block;font-size:11.5px;color:var(--muted)}.imp-arq{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srv .aname{color:var(--muted)}.srv-tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:99px;padding:3px 10px;white-space:nowrap}.st-na{background:transparent;border:1.5px dashed var(--line)}
@@ -2465,7 +2466,7 @@ function pgAnalise(cod){
 /* Entrada da Análise: escolher o órgão (gerência vê a equipe toda) */
 function pgAnaliseLista(base){
   const cy=S.ciclos[S.cyc]; const f=ui.al||(ui.al={mon:'',sit:'',org:''});
-  setHead('Análise',cicloChip()+(isGer()?`Andamento da análise de cada órgão no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>. Abra um órgão para ver a análise do monitor.`:`Escolha um dos seus órgãos para analisar.`),'');
+  setHead('Análise',(isGer()?`Andamento da análise de cada órgão. Abra um órgão para ver a análise do monitor.`:`Escolha um dos seus órgãos para analisar.`)+cicloInfo(),'');
   const rows=base.filter(o=>cy[o.cod]?.st!=='encerrado'&&(!f.mon||o.mon===f.mon)&&(!f.org||String(o.cod)===String(f.org))&&(!f.sit||(cy[o.cod]?.st||'aguardando')===f.sit)).map(o=>{const p=progOrg(o.cod); const ins=nivelStatus('inst',o.cod); return {o,c:cy[o.cod]||{},p,ins,pc:Math.round(100*p.done/Math.max(1,p.n))};});
   const pend=rows.filter(r=>['analise','reanalise'].includes(r.c.st)&&r.p.done<r.p.n);
   let page2='';
@@ -3163,7 +3164,7 @@ const ETAPAS=[['aguardando','Aguardando envio','clock','O órgão ainda não env
 function pgEnvios(){
   const f=ui.env||(ui.env={et:'',mine:!isGer(),mon:''}); if(isGer()) f.mine=false;
   const ulR=impUlt('rec');
-  setHead('Envios e devolutivas',cicloChip()+`Acompanhe em que ponto cada órgão está no ciclo de <b>${MESESL[S.cyc-1].toLowerCase()}/${ANO}</b>: quem enviou, quem recebeu devolutiva com ajustes, quem reenviou e quem foi devolvido sem ajuste, com as datas.${ulR?`<span class="upd">${ic('clock',12)} Recebimento atualizado em ${impQuando(ulR)} por ${esc(ulR.por)}</span>`:''}`,'');
+  setHead('Envios e devolutivas',`Em que ponto cada órgão está: quem enviou, quem recebeu devolutiva, quem reenviou e quem foi concluído.`+cicloInfo([['db','Planilha de recebimento',ulR?`<b>${impQuando(ulR)}</b> · ${esc(ulR.por)}`:'<b>Ainda não importada</b>']]),'');
   const base=S.orgs.filter(o=>S.ciclos[S.cyc][o.cod]?.st!=='encerrado'&&(!f.mine||canEdit(o.cod))&&(!f.mon||o.mon===f.mon));
   const rows=base.map(o=>({o,...marcos(o.cod)}));
   const n=k=>rows.filter(r=>r.st===k).length;
@@ -3523,6 +3524,13 @@ document.addEventListener('change',e=>{ if(e.target.id==='tresF'&&ui.tres&&e.tar
 /* Ciclo de referência sempre visível */
 function cicloChip(imp){ const prox=typeof proxCiclo==='function'?proxCiclo():null;
   return `<div class="cic-chip">${ic('cyc',14)}<span>Ciclo de referência: <b>${MESESL[CUR-1]}/${ANO}</b> · dados enviados pelos órgãos em ${MESESL[CUR%12].toLowerCase()} · ${typeof hojeISO==='function'&&hojeISO()>PRAZO_ANALISE?`envio encerrado em <b>${fdate(PRAZO_ANALISE)}</b> · análise em andamento`:`envio até <b>${fdate(PRAZO_ANALISE)}</b>`}${imp?'. Tudo o que for importado agora entra neste ciclo.':''}</span></div>`; }
+
+/* Faixa de informações do ciclo no cabeçalho das telas (organizada em blocos) */
+function cicloInfo(extra){ const enc=typeof hojeISO==='function'&&hojeISO()>PRAZO_ANALISE;
+  const it=[[ 'cyc','Ciclo em análise',`<b>${MESESL[CUR-1]}/${ANO}</b>`],
+            [ enc?'check':'clock','Envio dos órgãos',enc?`Encerrado em <b>${fdate(PRAZO_ANALISE)}</b>`:`Até <b>${fdate(PRAZO_ANALISE)}</b>`],
+            ...(extra||[])];
+  return `<div class="cinfo">${it.map(([i,l,v])=>`<div>${ic(i,14)}<span><small>${l}</small>${v}</span></div>`).join('')}</div>`; }
 
 /* ===== Anexos (imagens, PDF, documentos) ===== */
 let ANX={};
