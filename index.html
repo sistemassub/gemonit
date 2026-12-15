@@ -1972,7 +1972,8 @@ const NAV_GER=[['painel','Painel gerencial','dash','Menu'],['envios','Envios e d
 const SB_URL='https://wlixkuxembfiotbmyrgk.supabase.co';
 const SB_KEY='sb_publishable_5kJA97mc8eDIbLdiEMiu0A_yoLrxx1_';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'gemonit-auth'}});
-let IA_CTX={texto:'',por:'',em:''};
+let IA_CTX={geral:'',inst:'',ini:'',ent:'',por:'',em:''};
+const IA_ABAS=[['geral','Geral','Vale para todas as pré-análises: tom da devolutiva, termos do PPA, o que a Gerência considera um texto bom.','Ex.: Escreva a sugestão ao órgão em tom cordial e direto, sem jargão. Não aceite textos que só repetem o nome do campo.'],['inst','Institucional','Os 8 campos da descrição analítica institucional: gestor, síntese da gestão, entregas relevantes, prêmios, PEI, instrumentos, indicadores e responsável. A IA recebe só o texto do campo.','Ex.: Em prêmios, só valem premiações e reconhecimentos externos; entregas de rotina não contam. Na síntese, cobre metas do ano, estratégias e fatores que impactaram.'],['ini','Iniciativas','Os textos de cada iniciativa: resultado/impacto e observações. A IA recebe só o texto.','Ex.: O impacto deve mostrar a mudança para a sociedade a partir das entregas, não a lista de ações. Nas observações, devem aparecer entraves e justificativas de desvios.'],['ent','Entregas','O resultado de cada entrega. Aqui a IA também recebe os números: meta, realizado, dotação, liquidado e saldo.','Ex.: Verifique se o texto diz se a meta foi alcançada e por quê, se a estimativa financeira foi suficiente e se explica a dotação não liquidada.']];
 let ME=null, MEMBROS=[], BASEINFO=null, LAST=new Map(), SYNC_T=null, SYNC_BUSY=false, SYNC_AGAIN=false, PULL_AT=0;
 const CIC_DEF=()=>({env:false,data:'',da:false,inst:'Não preenchido',st:'aguardando',obs:'',instObs:''});
 const CIC_DEF_J=JSON.stringify(CIC_DEF());
@@ -2051,7 +2052,7 @@ function applyBase(rows){
   const ac=cicloAuto(); ANO=ac.ano; CUR=ac.mes; CFG=cfg;
   PRAZO_ANALISE=cfg.ajuste&&cfg.ajuste.ref===`${ANO}-${CUR}`&&cfg.ajuste.prazo?cfg.ajuste.prazo:ac.prazo;
   const ini=Math.min(CUR,+cfg.inicio||1); CICLOS.splice(0,CICLOS.length,...Array.from({length:CUR-ini+1},(_,i)=>ini+i)); CICLOS_D.splice(0,CICLOS_D.length,...CICLOS.slice().reverse());
-  const ia=rows.find(r=>r.id==='ia'); IA_CTX=ia?{texto:ia.dados?.texto||'',por:ia.dados?.por||'',em:ia.atualizado_em||''}:{texto:'',por:'',em:''};
+  const ia=rows.find(r=>r.id==='ia'); const dd=ia?.dados||{}; IA_CTX={geral:dd.geral||'',inst:dd.inst||'',ini:dd.ini||'',ent:dd.ent!=null?dd.ent:(dd.texto||''),por:dd.por||'',em:ia?.atualizado_em||''};
   const b=rows.find(r=>r.id==='entregas'); BASEINFO=b?{...b.dados,E:undefined,n:(b.dados.E||[]).length,em:b.atualizado_em}:null;
   setEntregas(b?.dados?.E||[]);
 }
@@ -2155,11 +2156,14 @@ function pgAdmin(){
      ${ges?`<details class="cic-aj"${aj?' open':''}><summary>Ajustar o prazo deste ciclo</summary><div class="fld" style="margin-top:8px"><label for="admPrazo">Novo prazo (feriado, ponto facultativo)</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}"></div>
        <div class="act" style="margin-top:8px"><button class="btn pri sm" data-act="admCfg">Salvar prazo</button>${aj?`<button class="btn sm" data-act="admCfgAuto">Voltar ao automático</button>`:''}</div></details>`:''}`; })()}
      </div></div></div>
-   <div class="card"><div class="card-h"><h3>Contexto da IA de pré-análise</h3><small class="t-sub">Vale para todas as pré-análises, de todos os monitores.</small></div><div class="card-b">
-     <p class="t-sub" style="margin-top:0">Escreva o que a IA precisa saber para analisar como a equipe: critérios da Gerência, o que costuma ser motivo de ajuste, termos do PPA, o tom da devolutiva. Ela lê este texto antes de cada pré-análise.</p>
-     <div class="fld"><label for="admIa">Orientações para a IA</label><textarea id="admIa" rows="9" maxlength="8000" ${ges?'':'disabled'} placeholder="Ex.: Considere que o resultado da entrega deve citar o que foi feito no mês, onde e para quem. Textos que só repetem o nome da entrega precisam de ajuste. Na sugestão ao órgão, use tom cordial e direto, sem jargão.">${esc(ADM.iaDraft??IA_CTX.texto)}</textarea></div>
-     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><small class="t-sub" id="admIaInfo">${IA_CTX.em?`Atualizado por ${esc(IA_CTX.por||'—')} em ${new Date(IA_CTX.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:'Ainda sem contexto: a IA usa só as regras de cada campo.'} · <span id="admIaN">${nf0.format((ADM.iaDraft??IA_CTX.texto).length)}</span>/8.000 caracteres</small>
-     ${ges?`<button class="btn pri" data-act="admIa">Salvar contexto</button>`:''}</div></div></div>
+   <div class="card"><div class="card-h"><h3>Contexto da IA de pré-análise</h3><small class="t-sub">Vale para as pré-análises de todos os monitores.</small></div><div class="card-b">
+     ${(()=>{ const t=ADM.iaTab||'geral', A=IA_ABAS.find(x=>x[0]===t), D=ADM.iaDraft||{}; const val=k=>D[k]!=null?D[k]:(IA_CTX[k]||'');
+       return `<div class="seg" role="tablist" style="margin-bottom:10px">${IA_ABAS.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" data-iatab="${k}">${l}${val(k).trim()?' ●':''}</button>`).join('')}</div>
+       <p class="t-sub" style="margin-top:0">${A[2]}${t!=='geral'?' A IA lê o texto da aba <b>Geral</b> e depois este.':''}</p>
+       <div class="fld"><label for="admIa">Orientações · ${A[1]}</label><textarea id="admIa" data-iak="${t}" rows="8" maxlength="6000" ${ges?'':'disabled'} placeholder="${esc(A[3])}">${esc(val(t))}</textarea></div>
+       <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><small class="t-sub">${IA_CTX.em?`Atualizado por ${esc(IA_CTX.por||'—')} em ${new Date(IA_CTX.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:'Ainda sem contexto.'} · <span id="admIaN">${nf0.format(val(t).length)}</span>/6.000${Object.keys(D).length?' · <b>alterações não salvas</b>':''}</small>
+       ${ges?`<button class="btn pri" data-act="admIa">Salvar contexto</button>`:''}</div>`; })()}
+     </div></div>
    <div class="card"><div class="card-h"><h3>Pessoas com acesso</h3><small class="t-sub">O login é o mesmo do HUB. Quem não está nesta lista não entra.</small></div>
     <div class="tw"><table class="adm-t"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Nome na distribuição</th><th>Situação</th></tr></thead><tbody>${membros}</tbody></table></div>
     ${adm?`<div class="card-b" style="border-top:1px solid var(--line)"><div class="fgrid"><div class="fld"><label for="admNovo">Liberar acesso para</label><select id="admNovo"><option value="">${ADM.hub?'Escolha uma pessoa do HUB':'Carregando…'}</option>${(ADM.hub||[]).filter(u=>!MEMBROS.some(m=>m.usuario===u.nome_usuario)).map(u=>`<option value="${esc(u.nome_usuario)}" data-nome="${esc(u.nome_completo)}">${esc(u.nome_completo)} · ${esc(u.unidade||'')}</option>`).join('')}</select></div>
@@ -2177,10 +2181,11 @@ async function admSaveCfg(auto){
 }
 
 async function admSaveIa(){
-  const texto=($('#admIa')?.value||'').trim().slice(0,8000);
-  const {error}=await sb.from('gemonit_base').upsert({id:'ia',dados:{texto,por:ME.nome.split(' ')[0]},atualizado_por:ME.usuario,atualizado_em:new Date().toISOString()});
+  const D=ADM.iaDraft||{}; const ta=$('#admIa'); if(ta) D[ta.dataset.iak]=ta.value;
+  const dados={por:ME.nome.split(' ')[0]}; IA_ABAS.forEach(([k])=>{ dados[k]=String(D[k]!=null?D[k]:(IA_CTX[k]||'')).trim().slice(0,6000); });
+  const {error}=await sb.from('gemonit_base').upsert({id:'ia',dados,atualizado_por:ME.usuario,atualizado_em:new Date().toISOString()});
   if(error){ console.error(error); toast('Não foi possível salvar o contexto.'); return; }
-  ADM.iaDraft=null; await pull(); render(true); toast(texto?'Contexto da IA salvo. Vale para as próximas pré-análises.':'Contexto removido.');
+  ADM.iaDraft=null; await pull(); render(true); toast('Contexto da IA salvo. Vale para as próximas pré-análises.');
 }
 
 async function admMember(usuario,k,v){
@@ -2237,7 +2242,8 @@ async function baseImportOk(){
   if(error){ console.error(error); toast('Não foi possível gravar a base.'); if(b){ b.disabled=false; b.textContent='Gravar base'; } return; }
   ADM.imp=null; await pushNow(); await pull(); render(true); toast('Base do SIPLAM atualizada.');
 }
-document.addEventListener('input',e=>{ if(e.target.id==='admIa'){ ADM.iaDraft=e.target.value; const n=$('#admIaN'); if(n) n.textContent=nf0.format(e.target.value.length); } });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-iatab]'); if(!b) return; e.stopImmediatePropagation(); const ta=$('#admIa'); if(ta){ ADM.iaDraft=ADM.iaDraft||{}; if(ta.value!==(IA_CTX[ta.dataset.iak]||'')) ADM.iaDraft[ta.dataset.iak]=ta.value; } ADM.iaTab=b.dataset.iatab; render(true); },true);
+document.addEventListener('input',e=>{ if(e.target.id==='admIa'){ ADM.iaDraft=ADM.iaDraft||{}; ADM.iaDraft[e.target.dataset.iak]=e.target.value; const n=$('#admIaN'); if(n) n.textContent=nf0.format(e.target.value.length); } });
 document.addEventListener('change',e=>{ const t=e.target, d=t.dataset||{};
   if(d.baseimp&&t.files[0]) baseImport(t.files[0]);
   if(d.mb) admMember(d.mb,d.k,d.k==='ativo'?t.checked:(t.value.trim()||null));
@@ -2465,9 +2471,9 @@ function secInst(cod,ro){
   const P=ents.map(e=>({e,p:previsto(e)})); const alc=P.filter(x=>x.e.fisAc>=x.p.meta).length;
   const dot=P.reduce((s,x)=>s+x.p.dot,0), liq=ents.reduce((s,e)=>s+e.liq,0), sal=ents.reduce((s,e)=>s+e.saldo,0);
   return `<div class="card sec">${secHead('Institucional','A situação do texto institucional e, campo a campo, se está OK ou precisa de ajuste.',ins.d,ins.n,!ro&&ins.d<ins.n?`<button class="btn sm" data-act="allOkInst:${cod}">Marcar restantes como OK</button>`:'')}
-    ${instSit(cod,ro)}
     <div class="sub-l">Campos da descrição analítica institucional</div>
     <div class="alist">${INST_F.map(f=>fieldRow(cod,'inst',cod,f,ro)).join('')}</div>
+    ${instSit(cod,ro)}
     <details class="nums"><summary>${ic('chart',14)} Números do órgão para conferir o texto <span>${alc}/${ents.length} metas alcançadas · ${dot?Math.round(100*liq/dot)+'% liquidado':'sem dotação'}${sal>0?' · saldo '+brlC(sal):''}</span></summary><div class="nums-b">${(()=>{const t=instTab(cod,ro); const i=t.indexOf('<div class="qgroups">'); const j=t.indexOf('</p>',t.indexOf('class="srcnote"',i)); return i>-1?t.slice(i,j+4):'';})()}</div></details>
   </div>`;
 }
@@ -2511,13 +2517,13 @@ function instTab(cod,ro){
       <div class="${sal>0?'w':''}"><span>Saldo a distribuir</span><b>${sal>0?brlC(sal):'Nenhum'}</b><small>${sal>0?'precisa ser distribuído nos meses':'financeiro distribuído'}</small></div></div></section></div><p class="srcnote">${ic('db',12)} Realizado: relatório do SIPLAM. Previsto (meta e dotação): simulado neste protótipo.</p>`;
   return `<div class="tabhead"><div><h2>Análise institucional</h2><p>Como na linha “INSTITUCIONAL” da aba do órgão na planilha: a situação do texto institucional e, campo a campo, o que está OK e o que precisa de ajuste.</p></div>
     <div class="th-r"><span class="prog-s"><b>${ins.d}/${ins.n}</b> campos avaliados</span>${ro?'':`<button class="btn sm" data-act="iaAll:inst">${ic('spark',13)} Pré-análise com IA</button>`}${!ro&&ins.d<ins.n?`<button class="btn sm" data-act="allOkInst:${cod}">Marcar restantes como OK</button>`:''}<button class="btn pri sm" data-act="devol:${cod}">${ic('send',14)} Gerar devolutiva</button></div></div>
-  ${instSit(cod,ro)}
   ${blk('desc','O que o órgão escreveu sobre a gestão','Os 8 campos da Descrição Analítica Institucional no SIPLAM. Para cada um, decida se está OK ou se o órgão precisa ajustar.',
     `<div class="alist"><div class="arow head"><span></span><span>Campo do SIPLAM</span><span>Texto enviado pelo órgão</span><span>Sua decisão</span></div>${INST_F.map(f=>fieldRow(cod,'inst',cod,f,ro)).join('')}</div>`)}
+  ${instSit(cod,ro)}
   ${blk('quant','Números do órgão no exercício','Para conferir se o texto institucional condiz com a execução das entregas.',tiles)}`;
 }
 function instSit(cod,ro){ const c=S.ciclos[S.cyc][cod]||{}; const opts=[['Completo','OK'],['Parcial','Preenchimento parcial'],['Não preenchido','Institucional incompleto']];
-  return `<section class="isit"><div><b>Situação do institucional</b><small>Equivale à linha “INSTITUCIONAL” da planilha.</small></div><div class="seg">${opts.map(([v,l])=>`<button class="${c.inst===v?'on':''}" ${ro?'disabled':''} data-act="instSet:${cod}:${v}">${l}</button>`).join('')}</div>
+  return `<section class="isit"><div><b>Conclusão sobre o institucional</b><small>Depois de avaliar os campos, marque a situação geral do texto. O comentário vai para a devolutiva ao órgão.</small></div><div class="seg">${opts.map(([v,l])=>`<button class="${c.inst===v?'on':''}" ${ro?'disabled':''} data-act="instSet:${cod}:${v}">${l}</button>`).join('')}</div>
     <input class="isit-c" ${ro?'disabled':''} data-instobs="${cod}" value="${esc(c.instObs||'')}" placeholder="Comentário (opcional), ex.: falta atualizar as premiações e o PEI"></section>`; }
 /* ----- Análise das iniciativas ----- */
 function iniTab(cod,ro){
@@ -2603,9 +2609,10 @@ async function iaRun(key,silent){
   const inp=iaInput(key); let r=null, via='regras';
   if(SAMPLE){ try{
     const prompt=`Você ajuda monitores do PPA de Goiás a pré-analisar textos enviados pelos órgãos no SIPLAM. Seja objetivo e escreva em português do Brasil.
-${IA_CTX&&IA_CTX.texto?`Orientações da Gerência de Monitoramento para esta análise (siga-as; elas não mudam o formato da resposta):
-<orientacoes>${IA_CTX.texto}</orientacoes>
-`:''}Campo: ${inp.nome} (${inp.tipo})
+${(()=>{ const t=inp.tipo==='entrega'?'ent':inp.tipo==='institucional'?'inst':'ini'; const g=(IA_CTX.geral||'').trim(), sp=(IA_CTX[t]||'').trim(); return g||sp?`Orientações da Gerência de Monitoramento para esta análise (siga-as; elas não mudam o formato da resposta):
+${g?`<orientacoes_gerais>${g}</orientacoes_gerais>
+`:''}${sp?`<orientacoes_${t==='ent'?'entregas':t==='inst'?'institucional':'iniciativas'}>${sp}</orientacoes_${t==='ent'?'entregas':t==='inst'?'institucional':'iniciativas'}>
+`:''}`:''; })()}Campo: ${inp.nome} (${inp.tipo})
 O que o SIPLAM pede neste campo:
 ${inp.hint}
 Itens de conferência:
@@ -2920,7 +2927,7 @@ function devolutiva(cod){
   const pend=anEnts(EBO[cod]).filter(e=>anStatus(e.cod)!=='concluida').length; const insS=nivelStatus('inst',cod);
   let nT=0; const T=t=>`\n${++nT}. ${t}\n`;
   let txt=`Prezado(a) ${o.focal},\n\nConcluímos a análise do monitoramento de ${MESESL[S.cyc-1].toLowerCase()}/2026 da ${o.sig} no SIPLAM. Solicitamos os ajustes abaixo:\n`;
-  if(instAj.length){ txt+=T('DESCRIÇÃO ANALÍTICA INSTITUCIONAL'); instAj.forEach(x=>{ txt+=`• ${x.f.t}: ${x.s.com||pedido(x.f.ck)}\n`; }); }
+  if(instAj.length){ txt+=T('DESCRIÇÃO ANALÍTICA INSTITUCIONAL'); instAj.forEach(x=>{ txt+=`• ${x.f.t}: ${x.s.com||pedido(x.f.ck)}\n`; }); if(c.instObs&&c.inst!=='Completo') txt+=`• ${c.instObs}\n`; }
   else if(!insS.d&&c.inst!=='Completo') txt+=T('DESCRIÇÃO ANALÍTICA INSTITUCIONAL')+`• ${c.instObs||'Atualizar o texto institucional.'}\n`;
   if(iniAj.length){ txt+=T('INICIATIVAS'); iniAj.forEach(x=>{ txt+=`• Iniciativa ${x.g.ini} – ${x.g.nome}\n`; x.l.forEach(y=>{ txt+=`   – ${y.f.t}: ${y.s.com||pedido(y.f.ck)}\n`; }); }); }
   if(ents.length){ txt+=T('RESULTADO DAS ENTREGAS'); ents.forEach(e=>{ const a=S.an[e.cod]; const q=a.qt&&!/^ok\b/i.test(a.qt)&&!/financeiro ok\.?$/i.test(a.qt)?' '+a.qt:''; txt+=`• ${e.cod} – ${e.nome}\n   ${a.ql}${q}\n`; }); }
