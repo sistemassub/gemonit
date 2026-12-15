@@ -2048,15 +2048,15 @@ function feriados(y){ const f=new Set(['01-01','04-21','05-01','09-07','10-12','
 function diaUtil(y,m,n){ const fer=feriados(y); let c=0; for(let d=1;d<=31;d++){ const dt=new Date(Date.UTC(y,m-1,d)); if(dt.getUTCMonth()!==m-1) break; const w=dt.getUTCDay(), iso=dt.toISOString().slice(0,10); if(w===0||w===6||fer.has(iso)) continue; if(++c===n) return iso; } return ''; }
 /* Um ciclo (mês de referência M) fica aberto até o prazo de envio: 10º dia útil do mês M+1 (ou o prazo ajustado).
    No dia seguinte ao prazo, o ciclo passa a ser o mês M+1. */
+const hojeISO=()=>ymd(hojeSP());
 const ymd=t=>`${t.y}-${String(t.m).padStart(2,'0')}-${String(t.d).padStart(2,'0')}`;
 function prazoDe(ano,mes,cfg){ const y=mes===12?ano+1:ano, m=mes===12?1:mes+1; const aj=(cfg||CFG||{}).ajuste; return aj&&aj.ref===`${ano}-${mes}`&&aj.prazo?aj.prazo:diaUtil(y,m,10); }
 function prazoAuto(ano,mes){ const y=mes===12?ano+1:ano, m=mes===12?1:mes+1; return diaUtil(y,m,10); }
 function cicloAuto(cfg,ref){ const t=ref||hojeSP(), hj=ymd(t);
-  let ano=t.m===1?t.y-1:t.y, mes=t.m===1?12:t.m-1;          // mês anterior
-  if(hj>prazoDe(ano,mes,cfg)){ ano=t.y; mes=t.m; }           // prazo do mês anterior já passou: ciclo do mês atual
-  return {ano,mes,prazo:prazoDe(ano,mes,cfg),auto:prazoAuto(ano,mes)}; }
-function proxCiclo(){ const ano=CUR===12?ANO+1:ANO, mes=CUR===12?1:CUR+1; const d=new Date(PRAZO_ANALISE+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+1);
-  return {ano,mes,prazo:prazoDe(ano,mes),inicio:d.toISOString().slice(0,10)}; }
+  const ano=t.m===1?t.y-1:t.y, mes=t.m===1?12:t.m-1;        // o ciclo em análise é sempre o mês anterior
+  const prazo=prazoDe(ano,mes,cfg); return {ano,mes,prazo,auto:prazoAuto(ano,mes),encerrado:hj>prazo}; }
+function proxCiclo(){ const ano=CUR===12?ANO+1:ANO, mes=CUR===12?1:CUR+1; const y=mes===12?ano+1:ano, m=mes===12?1:mes+1;
+  return {ano,mes,prazo:prazoDe(ano,mes),inicio:`${y}-${String(m).padStart(2,'0')}-01`}; }
 
 function applyBase(rows){
   const cfg=(rows.find(r=>r.id==='config')||{}).dados||{};
@@ -2161,8 +2161,8 @@ function pgAdmin(){
      <div class="imp-box">${[['inst','Institucional'],['ini','Iniciativas'],['rec','Recebimento mensal']].map(([t,l])=>{ const u=impUlt(t); return `<div><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
      ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impTres">${ic('db',14)} Importar as 3 planilhas</button><button class="btn" data-act="impAll">Importar uma planilha</button><button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button></div>`:''}</div></div>
    <div class="card"><div class="card-h"><h3>Ciclo atual</h3><span class="t-sub" style="margin-left:auto;font-size:12px">automático</span></div><div class="card-b">
-     ${(()=>{ const px=proxCiclo(), aj=PRAZO_ANALISE!==prazoAuto(ANO,CUR); return `<div class="cic-a"><b>${MESESL[CUR-1]}/${ANO}</b><small>Envio encerra em <b>${fdate(PRAZO_ANALISE)}</b>${aj?' (ajustado)':' · 10º dia útil'}</small></div>
-     <p class="t-sub" style="margin:8px 0 0;font-size:12px">O ciclo muda sozinho no dia seguinte ao prazo de envio. Próximo: <b>${MESESL[px.mes-1].toLowerCase()}/${px.ano}</b>, a partir de ${fdate(px.inicio)}, com envio até ${fdate(px.prazo)}.</p>
+     ${(()=>{ const px=proxCiclo(), aj=PRAZO_ANALISE!==prazoAuto(ANO,CUR); return `<div class="cic-a"><b>${MESESL[CUR-1]}/${ANO}</b><small>${hojeISO()>PRAZO_ANALISE?`Envio encerrado em <b>${fdate(PRAZO_ANALISE)}</b> · análise em andamento`:`Envio até <b>${fdate(PRAZO_ANALISE)}</b>${aj?' (ajustado)':' · 10º dia útil'}`}</small></div>
+     <p class="t-sub" style="margin:8px 0 0;font-size:12px">O ciclo muda sozinho no dia 1º do mês. Próximo: <b>${MESESL[px.mes-1].toLowerCase()}/${px.ano}</b>, a partir de ${fdate(px.inicio)}, com envio até ${fdate(px.prazo)}.</p>
      ${ges?`<details class="cic-aj"${aj?' open':''}><summary>Ajustar o prazo deste ciclo</summary><div class="fld" style="margin-top:8px"><label for="admPrazo">Novo prazo (feriado, ponto facultativo)</label><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}"></div>
        <div class="act" style="margin-top:8px"><button class="btn pri sm" data-act="admCfg">Salvar prazo</button>${aj?`<button class="btn sm" data-act="admCfgAuto">Voltar ao automático</button>`:''}</div></details>`:''}`; })()}
      </div></div></div>
@@ -3522,7 +3522,7 @@ document.addEventListener('change',e=>{ if(e.target.id==='tresF'&&ui.tres&&e.tar
 
 /* Ciclo de referência sempre visível */
 function cicloChip(imp){ const prox=typeof proxCiclo==='function'?proxCiclo():null;
-  return `<div class="cic-chip">${ic('cyc',14)}<span>Ciclo de referência: <b>${MESESL[CUR-1]}/${ANO}</b> · dados enviados pelos órgãos em ${MESESL[CUR%12].toLowerCase()} · envio até <b>${fdate(PRAZO_ANALISE)}</b>${imp?'. Tudo o que for importado agora entra neste ciclo.':''}</span></div>`; }
+  return `<div class="cic-chip">${ic('cyc',14)}<span>Ciclo de referência: <b>${MESESL[CUR-1]}/${ANO}</b> · dados enviados pelos órgãos em ${MESESL[CUR%12].toLowerCase()} · ${typeof hojeISO==='function'&&hojeISO()>PRAZO_ANALISE?`envio encerrado em <b>${fdate(PRAZO_ANALISE)}</b> · análise em andamento`:`envio até <b>${fdate(PRAZO_ANALISE)}</b>`}${imp?'. Tudo o que for importado agora entra neste ciclo.':''}</span></div>`; }
 
 /* ===== Anexos (imagens, PDF, documentos) ===== */
 let ANX={};
