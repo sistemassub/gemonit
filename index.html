@@ -3087,7 +3087,7 @@ function openDrawer(o){ DR={...o,value:{...o.value}}; drawDrawer(); $('#drawer')
 function drawDrawer(){
   const {fields,value,title,sub,extra='',onDelete}=DR;
   $('#drawer').innerHTML=`<div class="dh"><div><h3>${esc(title)}</h3>${sub?`<p>${sub}</p>`:''}</div><button class="x" data-act="closeDrawer" aria-label="Fechar">${ic('x',18)}</button></div>
-  <div class="db">${DR.top?DR.top():''}<form class="form" id="drForm">${fields.map(f=>fieldHtml(f,value,'dr-')).join('')}</form>${extra}</div>
+  <div class="db">${DR.top?DR.top():''}<form class="form" id="drForm" autocomplete="off">${fields.map(f=>fieldHtml(f,value,'dr-')).join('')}</form>${extra}</div>
   <div class="df">${onDelete?`<button class="btn danger" data-act="drDelete">${ic('trash',14)} Excluir</button>`:''}<span class="note l">${ic('hist',14)} Fica no histórico em nome de ${esc(S.user)}</span><button class="btn" data-act="closeDrawer">Cancelar</button><button class="btn pri" data-act="drSave">Salvar</button></div>`;
 }
 function closeDrawer(){ $('#drawer').classList.remove('show'); $('#scrim').classList.remove('show'); $('#drawer').setAttribute('aria-hidden','true'); DR=null; }
@@ -3962,6 +3962,8 @@ function mudOrg(cod){ const keys=new Set(); (S.H||[]).forEach(h=>{ if(h.jaAn&&h.
 function mudOrgBanner(cod){ const l=mudOrg(cod); if(!l.length) return '';
   return `<div class="mud-ban">${ic('risk',16)}<div><b>${l.length} item(ns) já analisado(s) mudaram na última planilha</b><span>Eles estão marcados com "Mudou após a análise". Abra cada um para ver o antes e o depois.</span></div></div>`; }
 { const _ed=entDet; entDet=function(e,a,dec,ro){ return mudBox('e:'+e.cod)+_ed.apply(this,arguments); }; }
+/* sem sugestões do navegador (preenchimento automático) nos campos dos formulários */
+new MutationObserver(()=>{ document.querySelectorAll('#drawer input:not([autocomplete]),#drawer textarea:not([autocomplete])').forEach(i=>i.setAttribute('autocomplete','off')); }).observe(document.documentElement,{childList:true,subtree:true});
 
 </script>
 </body>
