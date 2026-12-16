@@ -3516,7 +3516,7 @@ function recFile(sh,err){
       else { st=ls.length>1?'reanalise':'analise'; dev=devAnt?.ret||''; }
       const ressalva=[...ls].reverse().map(x=>x.res).find(Boolean)||'';
       novo={st,env:true,data:ls[0].env||c.data||hoje(),dev,ree,rec,ressalva,sip:{st:ul.st,envios:ls.length,ult:ul.env}}; }
-    if(m===CUR&&typeof sitNorm==='function'){ const cs=c.st||'aguardando'; const base={...c,...novo,st:(['devolvido','recebido','reanalise'].includes(cs)&&novo.st==='analise'&&(novo.sip?.envios||1)<=(c.sip?.envios||1))?cs:novo.st}; novo.st=sitNorm(o.cod,base); }
+    if(m===CUR&&typeof sitNorm==='function'){ const cs=c.st||'aguardando'; const base={...c,...novo,st:(['devolvido','recebido','reanalise'].includes(cs)&&novo.st==='analise'&&(novo.sip?.envios||1)<=(c.sip?.envios||1))?cs:novo.st}; novo.st=sitNorm(o.cod,base); if(novo.st!=='aguardando'&&!novo.env){ novo.env=true; novo.data=c.data||novo.data||''; } }
     const muda=[]; if((c.st||'aguardando')!==novo.st) muda.push(['Situação',SIT[c.st||'aguardando'].l,SIT[novo.st].l]);
     if(novo.env&&(c.data||'')!==novo.data) muda.push(['Data de envio',c.data?fdate(c.data):'—',fdate(novo.data)]);
     [['dev','Data da devolutiva'],['ree','Data do reenvio'],['rec','Data do recebimento']].forEach(([k,l])=>{ if((c[k]||'')!==(novo[k]||'')&&novo[k]) muda.push([l,c[k]?fdate(c[k]):'—',fdate(novo[k])]); });
@@ -3934,7 +3934,7 @@ function sitNorm(cod,c){ if(!c) return 'aguardando'; const st=c.st||'aguardando'
   if(!temAn(cod)){ if(['analise','devolvido','reanalise','recebido'].includes(st)&&!devGem(cod)) return c.env?'enviado':'aguardando'; return st; }
   if(st==='aguardando'||st==='enviado') return 'analise'; return st; }
 function sitAuto(cod){ if(!cod||!S.ciclos?.[CUR]) return; const c=S.ciclos[CUR][cod]||(S.ciclos[CUR][cod]=CIC_DEF()); const n=sitNorm(cod,c); if(n===(c.st||'aguardando')) return;
-  const old=c.st||'aguardando'; c.st=n; audit('ciclo',`${CUR}:${cod}`,`${OB[cod]?.sig||cod} · ciclo de ${MESESL[CUR-1].toLowerCase()}`,'Atualização automática',[{campo:'Situação',de:SIT[old]?.l||old,para:SIT[n].l,k:'st',v0:old}],cod); }
+  const old=c.st||'aguardando'; c.st=n; const ch=[{campo:'Situação',de:SIT[old]?.l||old,para:SIT[n].l,k:'st',v0:old}]; if(n!=='aguardando'&&!c.env){ c.env=true; c.data=c.data||hoje(); ch.push({campo:'Enviou',de:'Não',para:'Sim (há análise dos dados de novembro no GEMONIT)'}); } audit('ciclo',`${CUR}:${cod}`,`${OB[cod]?.sig||cod} · ciclo de ${MESESL[CUR-1].toLowerCase()}`,'Atualização automática',ch,cod); }
 { const _fd=fieldDecide2; fieldDecide2=function(k,v,org){ const r=_fd.apply(this,arguments); try{ sitAuto(+org); }catch(e){} return r; }; }
 { const _es=entSet; entSet=function(cod){ const r=_es.apply(this,arguments); try{ sitAuto(+(EBY[cod]?.org)); }catch(e){} return r; }; }
 
