@@ -2209,14 +2209,14 @@ function pgAdmin(){
        </ol>
        ${ges?`<details class="cic-aj"${aj?' open':''}><summary>${ic('clock',12)} Ajustar prazo (feriado ou ponto facultativo)</summary><div class="cic-aj-r"><input id="admPrazo" type="date" value="${esc(PRAZO_ANALISE)}"><button class="btn pri sm" data-act="admCfg">Salvar</button>${aj?`<button class="btn sm" data-act="admCfgAuto">Voltar ao automático</button>`:''}</div></details>`:''}`; })()}
      </div></div>
-   <div class="card"><div class="card-h"><h3>Contexto da IA de pré-análise</h3><small class="t-sub">Vale para as pré-análises de todos os monitores.</small></div><div class="card-b">
+   ${(ME&&['admin','gerente'].includes(ME.papel))?`<div class="card"><div class="card-h"><h3>Contexto da IA de pré-análise</h3><small class="t-sub">Vale para as pré-análises de todos os monitores.</small></div><div class="card-b">
      ${(()=>{ const t=ADM.iaTab||'geral', A=IA_ABAS.find(x=>x[0]===t), D=ADM.iaDraft||{}; const val=k=>D[k]!=null?D[k]:(IA_CTX[k]||'');
        return `<div class="seg" role="tablist" style="margin-bottom:10px">${IA_ABAS.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" data-iatab="${k}">${l}${val(k).trim()?' ●':''}</button>`).join('')}</div>
        <p class="t-sub" style="margin-top:0">${A[2]}${t!=='geral'?' A IA lê o texto da aba <b>Geral</b> e depois este.':''}</p>
        <div class="fld"><label for="admIa">Orientações · ${A[1]}</label><textarea id="admIa" data-iak="${t}" rows="8" maxlength="6000" ${ges?'':'disabled'} placeholder="${esc(A[3])}">${esc(val(t))}</textarea></div>
        <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><small class="t-sub">${IA_CTX.em?`Atualizado por ${esc(IA_CTX.por||'—')} em ${new Date(IA_CTX.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:'Ainda sem contexto.'} · <span id="admIaN">${nf0.format(val(t).length)}</span>/6.000${Object.keys(D).length?' · <b>alterações não salvas</b>':''}</small>
        ${ges?`<button class="btn pri" data-act="admIa">Salvar contexto</button>`:''}</div>`; })()}
-     </div></div>
+     </div></div>`:''}
    ${adm?`   <details class="card adm-pes" ${ADM.pesOpen?'open':''}><summary class="card-h"><h3>Pessoas com acesso</h3><small class="t-sub">${(()=>{ const at=MEMBROS.filter(m=>m.ativo); const c={}; at.forEach(m=>c[m.papel]=(c[m.papel]||0)+1); return `${at.length} pessoa(s) · `+Object.entries(c).map(([k,n])=>`${n} ${(PAPEIS[k]||k).toLowerCase()}${n>1&&!/r$/.test(PAPEIS[k]||'')?'':''}`).join(' · '); })()} · login do HUB</small><span class="adm-pes-t">${ADM.pesOpen?'Fechar':'Abrir'} ▾</span></summary>
     <div class="tw"><table class="adm-t"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Nome na distribuição</th><th>Situação</th></tr></thead><tbody>${membros}</tbody></table></div>
     ${adm?`<div class="card-b adm-novo" style="border-top:1px solid var(--line)"><h4>Liberar acesso</h4><div class="adm-novo-r"><div class="fld"><label for="admNovo">Pessoa do HUB</label><select id="admNovo"><option value="">${ADM.hub?'Escolha uma pessoa do HUB':'Carregando…'}</option>${(ADM.hub||[]).filter(u=>!MEMBROS.some(m=>m.usuario===u.nome_usuario)).map(u=>`<option value="${esc(u.nome_usuario)}" data-nome="${esc(u.nome_completo)}">${esc(u.nome_completo)} · ${esc(u.unidade||'')}</option>`).join('')}</select></div>
