@@ -2199,7 +2199,7 @@ function pgAdmin(){
    <div class="card"><div class="card-h"><h3>Importar planilhas</h3><a href="javascript:void 0" class="imp-hl" data-act="impHist">${ic('clock',13)} Ver histórico</a></div><div class="card-b">
      <p class="t-sub" style="margin-top:0">Planilhas do SIPLAM. A mais nova atualiza os dados; as análises dos monitores não mudam.</p>
      <div class="imp-box">${[['inst','Institucional','doc'],['ini','Iniciativas','db'],['rec','Recebimento mensal','send']].map(([t,l,icn])=>{ const u=impUlt(t); return `<div class="${u?'ok':''}"><em>${ic(icn,16)}</em><span>${l}</span>${u?`<b>${impQuando(u)}</b><small>por ${esc(u.por)}</small>`:'<b class="nd">Ainda não importada</b>'}</div>`; }).join('')}</div>
-     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impTres">${ic('db',14)} Importar as 3 planilhas</button><button class="btn" data-act="impAll">Importar uma planilha</button>${adm?`<button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button>`:''}</div>`:''}</div></div>
+     ${ges?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="impTres">${ic('db',14)} Importar planilha</button>${adm?`<button class="btn ghost danger imp-del" data-act="impDel">${ic('trash',14)} Apagar dados importados</button>`:''}</div>`:''}</div></div>
    <div class="card cic-card"><div class="card-h"><h3>Ciclo atual</h3><span class="cic-auto">${ic('cyc',12)} automático</span></div><div class="card-b">
      ${(()=>{ const px=proxCiclo(), aj=PRAZO_ANALISE!==prazoAuto(ANO,CUR), enc=hojeISO()>PRAZO_ANALISE; const ab=`01/${String(CUR%12+1).padStart(2,'0')}`;
        return `<div class="cic-top"><div><small>Mês de referência</small><b>${MESESL[CUR-1]}<span>/${ANO}</span></b></div><span class="cic-st ${enc?'an':'env'}">${enc?'Em análise':'Recebendo envios'}</span></div>
@@ -3587,13 +3587,12 @@ document.addEventListener('input',e=>{ if(e.target.id==='delOk'){ const g=$('#de
 const TRES_T={inst:'Institucional',ini:'Iniciativas',rec:'Recebimento mensal'};
 async function tresTipo(f){ const X=await loadXLSX(); const sh=impSheet(X.read(await f.arrayBuffer(),{type:'array'}),X); if(!sh) return null;
   if('MES DE REFERENCIA' in sh.H&&'DATA DE ENVIO' in sh.H) return 'rec'; if('ENTREGA' in sh.H) return 'ini'; if(sh.inst.length) return 'inst'; return null; }
-function openTres(){ if(!impGer()){ toast('A importação das 3 planilhas é feita pelos administradores.'); return; } ui.tres={itens:[]}; tresModal(); }
+function openTres(){ if(!impGer()){ toast('A importação de planilhas não está liberada para o seu perfil.'); return; } ui.tres={itens:[]}; tresModal(); }
 function tresModal(){ const t=ui.tres; const ok=t.itens.filter(x=>x.res);
-  $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<h3>Importar as 3 planilhas</h3>${cicloChip(true)}
-   <p class="t-sub" style="margin-top:0">Escolha juntas a <b>Institucional</b>, a de <b>Iniciativas</b> e a de <b>Recebimento mensal</b> de todos os órgãos. O sistema reconhece cada uma sozinho. O recebimento vale para o ciclo de <b>${MESESL[CUR-1].toLowerCase()}/${ANO}</b>.</p>
-   <label class="drop"><input type="file" id="tresF" multiple accept=".xlsx,.xls,.xml,.csv"><span>${ic('plus',18)} ${t.itens.length?`${t.itens.length} arquivo(s) escolhido(s)`:'Escolher as planilhas'}</span><small>Pode selecionar os 3 arquivos de uma vez (Ctrl + clique).</small></label>
-   <div id="tresL">${t.itens.map(x=>`<div class="tres-i ${x.err?'er':x.res?'ok':''}"><b>${x.tipo?TRES_T[x.tipo]:'Não reconhecida'}</b><small>${esc(x.f.name)}</small><span>${x.err?esc(x.err):x.res?esc(x.sum):'lendo…'}</span></div>`).join('')}</div>
-   ${['inst','ini','rec'].filter(k=>t.itens.length&&!t.itens.some(x=>x.tipo===k&&x.res)).length&&t.itens.every(x=>x.res||x.err)?`<p class="t-sub" style="margin:8px 0 0">${ic('info',13)} Faltou: ${['inst','ini','rec'].filter(k=>!t.itens.some(x=>x.tipo===k&&x.res)).map(k=>TRES_T[k]).join(', ')}. Dá para importar só as que vieram.</p>`:''}
+  $('#modalBox').className='mb lg'; $('#modalBox').innerHTML=`<h3>Importar planilha</h3>${cicloChip(true)}
+   <p class="t-sub" style="margin-top:0">Escolha uma ou mais planilhas do SIPLAM: <b>Institucional</b>, <b>Iniciativas</b> ou <b>Recebimento mensal</b>. O sistema reconhece cada uma sozinho e atualiza todos os órgãos. As análises da equipe não mudam.</p>
+   <label class="drop"><input type="file" id="tresF" multiple accept=".xlsx,.xls,.xml,.csv"><span>${ic('plus',18)} ${t.itens.length?`${t.itens.length} arquivo(s) escolhido(s)`:'Escolher as planilhas'}</span><small>Pode escolher mais de um arquivo de uma vez (Ctrl + clique).</small></label>
+   <div id="tresL">${t.itens.map(x=>`<div class="tres-i ${x.err?'er':x.res?'ok':''}"><b>${x.tipo?TRES_T[x.tipo]:'Não reconhecida'}</b><small>${esc(x.f.name)}</small><span>${x.err?esc(x.err):x.res?esc(x.sum):'lendo…'}</span></div>${x.extra||''}`).join('')}</div>
    <div style="display:none"><div id="impRes"></div><button id="impOk"></button></div>
    <div class="act" style="margin-top:14px"><button class="btn" data-act="mClose">Cancelar</button><button class="btn pri" id="tresOk" data-act="tresApply" ${ok.length&&t.itens.every(x=>x.res||x.err)?'':'disabled'}>Importar ${ok.length||''} planilha(s)</button></div>`;
   $('#modal').classList.add('show'); }
@@ -3604,7 +3603,7 @@ async function tresFiles(fs){ const t=ui.tres; t.itens=[...fs].slice(0,6).map(f=
     if(vistos.has(x.tipo)){ x.err=`Já há uma planilha ${TRES_T[x.tipo].toLowerCase()} na lista.`; tresModal(); continue; } vistos.add(x.tipo);
     ui.imp={tipo:x.tipo,esc:'todos',cod:S.orgs[0].cod,res:null,file:null}; tresModal();
     await impFile(x.f); const box=$('#impRes');
-    if(ui.imp.res){ x.res=ui.imp.res; x.u={...ui.imp}; x.sum=(box.querySelector('.imp-sum')?.innerText||'').replace(/\s+/g,' ').trim(); }
+    if(ui.imp.res){ x.res=ui.imp.res; x.u={...ui.imp}; x.sum=(box.querySelector('.imp-sum')?.innerText||'').replace(/\s+/g,' ').trim(); x.extra=[...box.querySelectorAll('.imp-corr')].map(el=>{ const k=el.cloneNode(true); k.querySelectorAll('input').forEach(i=>i.remove()); k.querySelectorAll('.imp-duv span').forEach(s=>s.textContent='A data de envio é do ciclo atual, mas o órgão marcou outro mês. Contam como o ciclo atual.'); return k.outerHTML; }).join(''); }
     else x.err=(box.innerText||'Não foi possível ler.').replace(/\s+/g,' ').trim();
     tresModal(); } }
 async function tresApply(){ const L=ui.tres.itens.filter(x=>x.res).sort((a,b)=>['ini','inst','rec'].indexOf(a.tipo)-['ini','inst','rec'].indexOf(b.tipo));
