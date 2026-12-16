@@ -2871,12 +2871,12 @@ function acompTab(cod,ro){
 
 /* ----- Pendências (página geral) ----- */
 function pgPen(){
-  const f=ui.pen; const base=visP();
-  setHead('Pendências','O que falta resolver com os órgãos, o próximo passo e o prazo.',isGer()?'Todas as pendências':'Pendências dos seus órgãos');
+  const f=ui.pen; if(f.mine==null) f.mine=!isGer(); const base=f.mine&&!isGer()?visP():S.P;
+  setHead('Pendências','O que falta resolver com os órgãos, o próximo passo e o prazo.',isGer()||!f.mine?'Todas as pendências':'Pendências dos seus órgãos');
   const list=base.filter(p=>(!f.crit||p.crit===f.crit)&&(!f.org||p.org==f.org)&&(!f.q||(p.tit+' '+(p.prov||'')+' '+(OB[p.org]?.sig||'')).toLowerCase().includes(f.q.toLowerCase())));
   const ab=base.filter(isOpen);
   $('#pextra').innerHTML=`<div class="hstats"><div><b class="tc">${ab.filter(vencida).length}</b><span>vencidas</span></div><div><b class="twn">${ab.filter(p=>!vencida(p)&&p.prazo&&diasPara(p.prazo)<=7).length}</b><span>vencem em 7 dias</span></div><div><b>${ab.length}</b><span>em aberto</span></div><div><b>${base.length-ab.length}</b><span>resolvidas</span></div></div>`;
-  page(`<div class="card toolbar"><div class="fld grow"><label for="p-q">Buscar</label><input id="p-q" data-f="p-q" value="${esc(f.q)}" placeholder="O que fazer, próximo passo ou órgão"></div>${sel('p-org',orgOpts(),f.org,'Todos','Órgão')}${sel('p-crit',CRIT,f.crit,'Todas','Criticidade')}
+  page(`<div class="card toolbar">${isGer()?'':`<div class="seg" role="group" aria-label="Quais pendências"><button class="${f.mine?'on':''}" data-act="penMine:1">Minhas</button><button class="${!f.mine?'on':''}" data-act="penMine:0">Todas</button></div>`}<div class="fld grow"><label for="p-q">Buscar</label><input id="p-q" data-f="p-q" value="${esc(f.q)}" placeholder="O que fazer, próximo passo ou órgão"></div>${sel('p-org',(f.mine&&!isGer()?myOrgs():S.orgs).slice().sort((a,b)=>a.sig.localeCompare(b.sig)).map(o=>[o.cod,o.sig]),f.org,'Todos','Órgão')}${sel('p-crit',CRIT,f.crit,'Todas','Criticidade')}
     ${f.view==='kanban'?'':`<button class="chipt ${f.done?'on':''}" data-act="penShowDone" aria-pressed="${!!f.done}">${ic(f.done?'eye':'check',14)} ${f.done?'Ocultar resolvidas':'Mostrar resolvidas'}</button>`}${viewSeg('pen',ui.pen.view)}<button class="btn pri" data-act="newPen">${ic('plus',14)} Registrar pendência</button></div>${ui.pen.view==='kanban'?`<p class="kb-hint">${ic('info',13)} Os cartões mudam de coluna sozinhos quando a situação da pendência é atualizada. Clique para abrir.</p>`+penKanban(list):penGroups(list)}`);
 }
 function curOrg(){ return ['orgao','analise'].includes(parse().base)?parse().a:0; }
@@ -3001,7 +3001,7 @@ function devolutiva(cod){
   const ents=(EBO[cod]||[]).filter(e=>S.an[e.cod]?.aj);
   const pend=anEnts(EBO[cod]).filter(e=>anStatus(e.cod)!=='concluida').length; const insS=nivelStatus('inst',cod);
   let nT=0; const T=t=>`\n${++nT}. ${t}\n`;
-  let txt=`Prezado(a) ${o.focal},\n\nConcluímos a análise do monitoramento de ${MESESL[S.cyc-1].toLowerCase()}/2026 da ${o.sig} no SIPLAM. Solicitamos os ajustes abaixo:\n`;
+  let txt=`Prezado(a) ${o.focal},\n\nConcluímos a análise do monitoramento de ${MESESL[S.cyc-1].toLowerCase()}/${ANO} da ${o.sig} no SIPLAM. Solicitamos os ajustes abaixo:\n`;
   if(instAj.length){ txt+=T('DESCRIÇÃO ANALÍTICA INSTITUCIONAL'); instAj.forEach(x=>{ txt+=`• ${x.f.t}: ${x.s.com||pedido(x.f.ck)}\n`; }); if(c.instObs&&c.inst!=='Completo') txt+=`• ${c.instObs}\n`; }
   else if(!insS.d&&c.inst!=='Completo') txt+=T('DESCRIÇÃO ANALÍTICA INSTITUCIONAL')+`• ${c.instObs||'Atualizar o texto institucional.'}\n`;
   if(iniAj.length){ txt+=T('INICIATIVAS'); iniAj.forEach(x=>{ txt+=`• Iniciativa ${x.g.ini} – ${x.g.nome}\n`; x.l.forEach(y=>{ txt+=`   – ${y.f.t}: ${y.s.com||pedido(y.f.ck)}\n`; }); }); }
@@ -3029,7 +3029,7 @@ function svgStackCols(series){
   return s+'</svg>';
 }
 function pgDash(){
-  setHead('Painel gerencial',`Visão da gerência · ciclo de ${MESESL[S.cyc-1].toLowerCase()}/2026`);
+  setHead('Painel gerencial',`Visão da gerência · ciclo de ${MESESL[S.cyc-1].toLowerCase()}/${ANO}`);
   const f=ui.dash; const os=S.orgs.filter(o=>(!f.mon||o.mon===f.mon)); const cy=S.ciclos[S.cyc];
   const ativos=os.filter(o=>cy[o.cod]?.st!=='encerrado'); const ents=anEnts(os.flatMap(o=>EBO[o.cod]||[]));
   const env=ativos.filter(o=>cy[o.cod]?.env).length; const conc=ents.filter(e=>anStatus(e.cod)==='concluida').length;
@@ -3859,7 +3859,7 @@ document.addEventListener('click',e=>{
     setSit:()=>{ const cod=+p1,k=p2; const c=S.ciclos[S.cyc][cod]; if(c.st===k) return; confirmBox(`Mudar a situação de ${OB[cod].sig}?`,`De <b>${SIT[c.st].l}</b> para <b>${SIT[k].l}</b>. A mudança fica registrada no histórico.`,'Mudar situação',()=>{ setSit(cod,k); render(true); }); },
     setSitNow:()=>{ $('#modal').classList.remove('show'); setSit(+p1,p2); render(true); },
     editCiclo:()=>editCiclo(+p1,p2?+p2:S.cyc), editOrg:()=>editOrg(+p1),
-    openPen:()=>{ $('#modal').classList.remove('show'); openPen(+p1); }, newPen:()=>{ $('#modal').classList.remove('show'); newPen(p1?+p1:'',p2?+p2:''); }, penVer:()=>penVer(+p1,p2?+p2:''), penInst:()=>{ const f=INST_F.find(x=>x.id===p2); newPen(+p1,'',`Institucional · ${f?f.t:''}`); }, relIni:()=>openRel(), relGera:()=>relGera(), penView:()=>{ ui.pen.view=p1; render(true); }, penCrit:()=>{ ui.pen.crit=p1; ui.pen.st='abertas'; render(true); }, penVenc:()=>{ ui.pen.st='vencidas'; ui.pen.crit=''; render(true); },
+    openPen:()=>{ $('#modal').classList.remove('show'); openPen(+p1); }, newPen:()=>{ $('#modal').classList.remove('show'); newPen(p1?+p1:'',p2?+p2:''); }, penVer:()=>penVer(+p1,p2?+p2:''), penMine:()=>{ ui.pen.mine=p1==='1'; ui.pen.org=''; render(true); }, penInst:()=>{ const f=INST_F.find(x=>x.id===p2); newPen(+p1,'',`Institucional · ${f?f.t:''}`); }, relIni:()=>openRel(), relGera:()=>relGera(), penView:()=>{ ui.pen.view=p1; render(true); }, penCrit:()=>{ ui.pen.crit=p1; ui.pen.st='abertas'; render(true); }, penVenc:()=>{ ui.pen.st='vencidas'; ui.pen.crit=''; render(true); },
     editRev:()=>editRev(+p1), newRev:()=>newRev(p1?+p1:'',p2?+p2:''), revSt:()=>{ ui.rev.st=args.join(':'); render(true); },
     newInt:()=>newInt(+p1), editInt:()=>editInt(+p1), newMel:()=>newMel(), editMel:()=>editMel(+p1),
     teamOrgs:()=>{ ui.ciclo={...ui.ciclo,mon:p1,sit:'',q:''}; location.hash='#consulta'; },
