@@ -3435,7 +3435,10 @@ function impDiff(r){ const list=[]; const nov=new Set((r.novas||[]).map(e=>e.cod
     Object.entries(IMP_NUM).forEach(([k,l])=>{ if(ne[k]!=null&&ne[k]!==''&&String(ne[k])!==String(e[k]??'')) add(ne.cod,l,e[k]??'',ne[k]); });
     ['fis','fin'].forEach(k=>ne[k].forEach((v,i)=>{ const o=(e[k]||[])[i]||0; if(Math.abs(v-o)>0.004) add(ne.cod,`${k==='fis'?'Físico':'Financeiro'} ${MESESL[i].toLowerCase()}`,o,v); })); });
   Object.entries(r.prev||{}).forEach(([cod,v])=>{ const o=S.prevImp[cod]||{}; Object.entries(IMP_PREV).forEach(([k,l])=>{ if(v[k]!=null&&String(v[k])!==String(o[k]??'')) add(+cod,l,o[k]??'',v[k]); });
-    if(v.acoes&&JSON.stringify(v.acoes)!==JSON.stringify(o.acoes||[])) add(+cod,'Ações orçamentárias',(o.acoes||[]).map(a=>a.acao).join('; '),v.acoes.map(a=>a.acao).join('; '));
+    if(v.acoes&&JSON.stringify(v.acoes)!==JSON.stringify(o.acoes||[])){ const R=x=>'R$ '+nf.format(+x||0), fa=a=>a?`${a.acao} · liquidado no exercício ${R(a.ex)}; em exercícios anteriores ${R(a.ant)}`:'—';
+      const velhas=o.acoes||[], nomes=[...new Set([...velhas,...v.acoes].map(a=>a.acao))];
+      nomes.forEach(nm=>{ const a=velhas.find(x=>x.acao===nm), b=v.acoes.find(x=>x.acao===nm); if(a&&b&&Math.abs((+a.ex||0)-(+b.ex||0))<0.005&&Math.abs((+a.ant||0)-(+b.ant||0))<0.005) return;
+        add(+cod,'Ação orçamentária',fa(a),fa(b)); }); }
     Object.entries(v.x||{}).forEach(([k,val])=>{ if(String(val)!==String((o.x||{})[k]??'')) add(+cod,k,(o.x||{})[k]??'',val); }); });
   Object.entries(r.txt||{}).forEach(([k,v])=>{ if(v!==S.txtImp[k]) add(k,k.startsWith('inst:')?'Institucional · '+(INST_F.find(f=>f.id===k.split(':')[2])?.t||''):k.startsWith('ini:')?({impacto:'Resultado / impacto da iniciativa',obs:'Observações da iniciativa',uexec:'Unidade executora',respIni:'Responsável pela iniciativa',preench:'Responsável pelo preenchimento',anexo:'Arquivo anexo da iniciativa'}[k.split(':')[2]]||'Iniciativa'):'Resultado das entregas (texto do órgão)',S.txtImp[k]??'',v); });
   return {list,n:list.length}; }
@@ -3983,7 +3986,7 @@ function mudJaAn(key){ if(!key) return ''; if(key.startsWith('e:')){ const a=S.a
   const d=ckGet(key).dec; return d==='ok'?'OK':d==='aj'?'Ajuste':''; }
 function mudUltDec(key){ const h=key.startsWith('e:')?S.H.find(x=>x.ent==='analise'&&x.ref===key.slice(2)):S.H.find(x=>x.ent==='campo'&&x.ref===key); if(h) return h.ts; if(key.startsWith('e:')){ const a=S.an[+key.slice(2)]; if(a?.data) return a.data+'T00:00'; } return ''; }
 function mudDepois(key){ if(!key) return []; const H=S.H||[]; const iDec=H.findIndex(x=>key.startsWith('e:')?(x.ent==='analise'&&x.ref===key.slice(2)):(x.ent==='campo'&&x.ref===key));
-  const out=[]; for(let i=0;i<H.length&&(iDec<0||i<iDec);i++){ const h=H[i]; if(h.item===key&&h.jaAn) out.push(h); } return out; }
+  const out=[]; for(let i=0;i<H.length&&(iDec<0||i<iDec);i++){ const h=H[i]; if(h.item===key&&h.jaAn&&String(h.de??'')!==String(h.para??'')) out.push(h); } return out; }
 function mudChip(key){ const l=mudDepois(key); return l.length?`<span class="mud-chip" title="A planilha importada mudou este item depois da sua análise">${ic('risk',12)} Mudou após a análise</span>`:''; }
 function mudBox(key){ const l=mudDepois(key); if(!l.length) return '';
   return `<div class="mud-box"><b>${ic('risk',14)} A planilha mudou este item depois da análise</b><p>A análise estava como <b>${esc(l[l.length-1].jaAn)}</b>. Confira o que mudou: se a decisão continua valendo, clique em "Manter decisão"; se não, mude a decisão. Nos dois casos o aviso some e tudo fica no histórico.</p>
