@@ -2402,7 +2402,7 @@ function orgCard(o,showMon){
     <a class="oc-link" href="#orgao-${o.cod}" aria-label="Abrir ${esc(o.sig)}"></a>
     <header><div class="oc-t"><b>${esc(o.sig)}</b><small>${esc(o.nome)}</small></div>${ring2(pct,58,ST_COL[c.st||'aguardando'])}</header>
     <div class="oc-p">${sitPill(c.st)}<small>${pr.done} de ${pr.n} itens analisados${pr.aj?` · <span class="twn">${pr.aj} com ajuste</span>`:''}</small></div>
-    <dl class="oc-m">${showMon?`<div><dt>Monitor</dt><dd>${esc(o.mon)}</dd></div>`:''}<div><dt>Envio</dt><dd>${c.env?fdate(c.data):'Não enviado'}</dd></div><div><dt>Pendências</dt><dd>${pn.length?`<span class="${pn.some(vencida)?'tc':''}">${pn.length} aberta(s)</span>`:'Nenhuma'}</dd></div></dl>
+    <dl class="oc-m">${showMon?`<div><dt>Monitor</dt><dd>${esc(o.mon)}</dd></div>`:''}<div><dt>Envio</dt><dd>${c.env?fdate(c.data):(S.cyc===CUR?naoEnviou(o.cod):'Não enviado')}</dd></div><div><dt>Pendências</dt><dd>${pn.length?`<span class="${pn.some(vencida)?'tc':''}">${pn.length} aberta(s)</span>`:'Nenhuma'}</dd></div></dl>
     <footer>${na.why&&c.st!=='aguardando'?`<p>${esc(na.why)}</p>`:'<p></p>'}${na.go?`<a class="btn ${na.sec?'':'pri'} sm" href="${na.go}">${esc(na.l)}</a>`:`<button class="btn ${na.sec?'':'pri'} sm" data-act="${na.act}">${esc(na.l)}</button>`}</footer>
   </article>`;
 }
