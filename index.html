@@ -2007,7 +2007,7 @@ async function doLogin(u,p){
   if(error){ if(b){ b.disabled=false; b.textContent='Entrar'; } $('#lgErr').textContent=/fetch|network/i.test(error.message||'')?'Sem conexão com o servidor. Tente de novo.':'Usuário ou senha incorretos.'; return; }
   await afterAuth(true);
 }
-async function logout(){ try{ await pushNow(); }catch(e){} await sb.auth.signOut(); ME=null; S=fresh(); LAST=new Map(); closeDrawer(); ui.env=null; if(ui.his) ui.his.mine=null; ui.al=null; ui.dash={mon:'',eixo:''}; loginScreen(); }
+async function logout(){ try{ await pushNow(); }catch(e){} await sb.auth.signOut(); ME=null; S=fresh(); LAST=new Map(); docsZera(); closeDrawer(); ui.env=null; if(ui.his) ui.his.mine=null; ui.al=null; ui.dash={mon:'',eixo:''}; loginScreen(); }
 
 const NAV_MON=[['meus','Meus órgãos','home','Menu'],['analise','Análise','doc','Menu'],['envios','Envios e devolutivas','send','Menu'],['consulta','Consulta geral','search','Menu'],['pendencias','Pendências','flag','Menu'],['historico','Histórico','hist','Menu']];
 const NAV_GER=[['painel','Painel gerencial','dash','Menu'],['envios','Envios e devolutivas','send','Menu'],['ciclos','Ciclos','cyc','Menu'],['consulta','Consulta geral','search','Menu'],['analise','Análise','doc','Menu'],['pendencias','Pendências','flag','Menu'],['historico','Histórico','hist','Menu'],['equipe','Equipe','team','Gestão'],['admin','Administração','lock','Gestão']];
@@ -2074,9 +2074,39 @@ async function pushNow(){
   finally{ SYNC_BUSY=false; if(SYNC_AGAIN){ SYNC_AGAIN=false; save(); } }
 }
 
-async function fetchDocs(){ let out=[], from=0;
-  for(;;){ const {data,error}=await sb.from('gemonit_docs').select('colecao,id,org,dados').order('colecao').order('id').range(from,from+999); if(error) throw error; out=out.concat(data); if(data.length<1000) break; from+=1000; }
+/* Leitura econômica: baixa tudo só na abertura; depois, apenas o que mudou.
+   DOCS guarda a versão do servidor (texto), nunca os objetos editados na tela.
+   atualizado_em é carimbado pelo banco (gatilho gemonit_docs_carimbo). */
+let DOCS=new Map(), DOCS_CIC=null, DOCS_T=null, DOCS_VISTO=0, DOCS_CHEIO=0;
+const docsZera=()=>{ DOCS=new Map(); DOCS_CIC=null; DOCS_T=null; DOCS_VISTO=0; DOCS_CHEIO=0; };
+/* textos, pré-análises, conferências e análises: só o ciclo atual e o anterior */
+const docsFiltro=q=>q.or(`colecao.not.in.(txt,ia,ck,an),id.like."${DOCS_CIC}:*",id.like."${DOCS_CIC-1}:*"`);
+async function docsPag(monta){ let out=[], from=0;
+  for(;;){ const {data,error}=await monta().range(from,from+999); if(error) throw error; out=out.concat(data); if(data.length<1000) break; from+=1000; }
   return out; }
+const docsPoe=r=>DOCS.set(r.colecao+'|'+r.id,{colecao:r.colecao,id:r.id,org:r.org,j:JSON.stringify(r.dados)});
+async function docsTudo(){
+  const u=await sb.from('gemonit_docs').select('atualizado_em').order('atualizado_em',{ascending:false}).limit(1); if(u.error) throw u.error;
+  const rows=await docsPag(()=>docsFiltro(sb.from('gemonit_docs').select('colecao,id,org,dados')).order('colecao').order('id'));
+  DOCS=new Map(); rows.forEach(docsPoe); DOCS_T=u.data[0]?.atualizado_em||null; DOCS_CHEIO=Date.now(); DOCS_VISTO=DOCS_T&&DOCS_CHEIO-Date.parse(DOCS_T)>600000?0:DOCS_CHEIO;
+}
+async function docsNovos(){
+  const c=await docsFiltro(sb.from('gemonit_docs').select('id',{count:'exact',head:true})); if(c.error||c.count==null) throw c.error||new Error('contagem');
+  const folga=Date.now()-DOCS_VISTO<60000;   // relê 30 s para não perder gravação simultânea
+  const desde=folga?new Date(Date.parse(DOCS_T)-30000).toISOString():DOCS_T;
+  const rows=await docsPag(()=>{ const q=docsFiltro(sb.from('gemonit_docs').select('colecao,id,org,dados,atualizado_em')); return (folga?q.gte('atualizado_em',desde):q.gt('atualizado_em',desde)).order('atualizado_em').order('colecao').order('id'); });
+  rows.forEach(docsPoe);
+  const ult=rows.length?rows[rows.length-1].atualizado_em:null; if(ult&&ult!==DOCS_T){ DOCS_T=ult; DOCS_VISTO=Date.now(); }
+  if(DOCS.size!==c.count){                    // algo foi excluído: confere só as chaves
+    const ks=new Set((await docsPag(()=>docsFiltro(sb.from('gemonit_docs').select('colecao,id')).order('colecao').order('id'))).map(r=>r.colecao+'|'+r.id));
+    [...DOCS.keys()].forEach(k=>{ if(!ks.has(k)) DOCS.delete(k); });
+    if([...ks].some(k=>!DOCS.has(k))) await docsTudo();
+  }
+}
+async function fetchDocs(cic){
+  if(DOCS_CIC!==cic||!DOCS_T||Date.now()-DOCS_CHEIO>12*3600e3){ docsZera(); DOCS_CIC=cic; await docsTudo(); } else await docsNovos();
+  return [...DOCS.values()].map(r=>({colecao:r.colecao,id:r.id,org:r.org,dados:JSON.parse(r.j)}));
+}
 
 function setEntregas(arr){
   E.length=0; Object.keys(EBY).forEach(k=>delete EBY[k]); Object.keys(EBO).forEach(k=>delete EBO[k]);
@@ -2142,8 +2172,9 @@ function buildState(rows){
 }
 
 async function pull(){
-  const [b,docs,m]=await Promise.all([sb.from('gemonit_base').select('id,dados,atualizado_em,atualizado_por'),fetchDocs(),sb.from('gemonit_membros').select('*').order('nome')]);
+  const [b,m]=await Promise.all([sb.from('gemonit_base').select('id,dados,atualizado_em,atualizado_por'),sb.from('gemonit_membros').select('*').order('nome')]);
   if(b.error) throw b.error; if(m.error) throw m.error;
+  const cic=cicloAuto((b.data.find(r=>r.id==='config')||{}).dados||{}).mes; const docs=await fetchDocs(cic);
   MEMBROS=m.data||[];
   applyBase(b.data||[]); buildState(docs); setMon(); LAST=snapshot(); PULL_AT=Date.now(); carregaFotos();
 }
@@ -2179,7 +2210,7 @@ async function boot(){
   loginLoading();
   const {data:{session}}=await sb.auth.getSession();
   if(session) await afterAuth(false); else loginScreen();
-  sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_OUT'&&ME){ ME=null; S=fresh(); loginScreen(); } });
+  sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_OUT'&&ME){ ME=null; S=fresh(); docsZera(); loginScreen(); } });
   /* traz o que os colegas salvaram, sem atrapalhar quem está digitando */
   const busyUI=()=>{ const a=document.activeElement; return SYNC_BUSY||SYNC_T||$('#drawer')?.classList.contains('open')||$('#modal')?.classList.contains('show')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!=='cycSel'); };
   const refresh=async()=>{ if(!ME||document.visibilityState!=='visible'||busyUI()||Date.now()-PULL_AT<40000) return; try{ await pull(); if(!busyUI()) render(true); }catch(e){} };
